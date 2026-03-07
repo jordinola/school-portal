@@ -1,0 +1,8 @@
+{
+  "name": "infrastructure",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "deploy": "echo \"Add deploy script\""
+  }
+}

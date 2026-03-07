@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm add express)",
+      "Bash(pnpm add pg @prisma/client prisma)",
+      "Bash(pnpm add jsonwebtoken bcrypt)",
+      "Bash(pnpm add dotenv cors helmet morgan)",
+      "Bash(pnpm add multer)",
+      "Bash(pnpm add nodemailer)",
+      "Bash(pnpm add socket.io)"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "database",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "migrate": "echo \"Add migrate script\"",
+    "seed": "echo \"Add seed script\""
+  }
+}
