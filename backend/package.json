@@ -2,6 +2,9 @@
   "name": "backend",
   "version": "0.0.1",
   "private": true,
+  "prisma": {
+    "seed": "ts-node --compiler-options '{\"module\":\"commonjs\",\"esModuleInterop\":true}' prisma/seed.ts"
+  },
   "scripts": {
     "dev": "nodemon --watch src --ext ts --exec ts-node src/index.ts",
     "build": "tsc",
@@ -12,6 +15,7 @@
     "prisma:studio": "prisma studio"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.4.2",
     "@prisma/client": "^7.4.2",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
