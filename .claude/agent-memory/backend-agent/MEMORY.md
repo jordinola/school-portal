@@ -60,6 +60,53 @@ Then run `prisma migrate dev --name <name>`.
 - `backend/src/lib/prisma.ts` — Singleton PrismaClient with globalThis caching
 - `backend/prisma/seed.ts` — Reference data seed (roles, academic year, terms, dept, course)
 
+## Backend Architecture Patterns
+
+### Layered Architecture (confirmed)
+Routes → Controllers → Services; no repository layer currently.
+- Routes: `backend/src/routes/*.routes.ts` — registered in `app.ts` under `/api/<resource>`
+- Controllers: `backend/src/controllers/*.controller.ts` — thin HTTP layer, delegates to service
+- Services: `backend/src/services/*.service.ts` — all business logic and Prisma calls
+- Middleware: `backend/src/middleware/*.ts` — cross-cutting concerns
+
+### Express Type Augmentation + ts-node Compatibility
+`src/types/express.d.ts` augments `Express.Request`. Must export `{}` to be a proper module augmentation.
+ts-node does NOT reliably pick up `.d.ts` from `include` globs. Fix: add triple-slash reference in every file that uses the augmented property:
+```typescript
+/// <reference path="../types/express.d.ts" />
+```
+Add this in: middleware/authenticate.ts, middleware/authorize.ts, controllers/auth.controller.ts.
+
+### Auth Middleware
+- `authenticate`: reads `Authorization: Bearer <token>`, verifies JWT, sets `req.user`. Returns 401.
+- `authorize(...roles)`: factory that checks `req.user.roles`. Returns 403.
+- Both in `backend/src/middleware/`.
+
+### Config Access Pattern
+Always import from `backend/src/config/env.ts` (not directly from `process.env`) in service/utility code. The `config` object is already loaded at startup with dotenv.
+
+### Prisma select vs omit
+Use explicit `select` (not `omit`) to exclude sensitive fields like `passwordHash`. Prisma 7 omit has inconsistent TS support.
+
+### Port
+Backend server runs on port 3000 (not 5000). Dev: `pnpm dev` in `backend/`.
+
+### Express 5 Router Typing
+Always declare `const router: IRouter = Router()` (not `const router = Router()`). Without the explicit `IRouter` annotation, tsc TS2742 fires because the inferred type references a deep pnpm path. Pattern from `auth.routes.ts`:
+```typescript
+import { Router, IRouter } from 'express';
+const router: IRouter = Router();
+```
+
+### Express 5 ParamsDictionary — `req.params` is `string | string[]`
+`@types/express-serve-static-core@5.x` types `ParamsDictionary` as `{ [key: string]: string | string[] }`. Always index params with bracket notation and cast: `req.params['id'] as string`. This applies to all controllers reading route params.
+
+### Express 5 Query Params — `req.query` values
+`req.query['key']` returns `string | string[] | ParsedQs | ParsedQs[] | undefined`. Always cast: `req.query['key'] as string | undefined`.
+
+### Triple-slash reference scope
+Only files that directly access `req.user` need `/// <reference path="../types/express.d.ts" />`. Controllers that use `req.user!` require it; those that don't, skip it.
+
 ## Schema Conventions
 - `@@map("sql_table_name")` on every model
 - `@map("sql_column_name")` on every field

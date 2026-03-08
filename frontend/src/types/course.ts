@@ -1,0 +1,41 @@
+export interface Course {
+  courseId: number;
+  courseCode: string;
+  courseName: string;
+  description?: string;
+  credits?: number;
+  gradeLevel?: string;
+  department?: string;
+  isMandatory: boolean;
+  status: 'Active' | 'Inactive';
+}
+
+export interface Teacher {
+  teacherId: number;
+  firstName: string;
+  lastName: string;
+  email?: string;
+}
+
+export interface Term {
+  termId: number;
+  termName: string;
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+}
+
+export interface ClassSection {
+  classId: number;
+  className: string;
+  section?: string;
+  roomNumber?: string;
+  scheduleDays?: string;
+  startTime?: string;
+  endTime?: string;
+  maxCapacity?: number;
+  currentEnrollment?: number;
+  course: Course;
+  term: Term;
+  teacher: Teacher;
+}

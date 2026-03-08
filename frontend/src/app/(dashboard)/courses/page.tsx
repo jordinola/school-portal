@@ -1,8 +1,120 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import apiClient from '@/lib/axios';
+import { useAuthStore } from '@/store/authStore';
+import { CourseCard } from '@/components/courses/CourseCard';
+import { CourseFilters } from '@/components/courses/CourseFilters';
+import { SkeletonCard } from '@/components/common/SkeletonCard';
+import { EmptyState } from '@/components/common/EmptyState';
+import { Alert } from '@/components/ui/Alert';
+import type { Course } from '@/types/course';
+
+type StatusFilter = 'All' | 'Active' | 'Inactive';
+
+const SKELETON_COUNT = 6;
+
 export default function CoursesPage() {
+  const { user } = useAuthStore();
+  const isAdministrator = user?.roles?.includes('Administrator') ?? false;
+
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const params: Record<string, string> = {};
+        if (statusFilter !== 'All') {
+          params.status = statusFilter;
+        }
+        const response = await apiClient.get<{ data: Course[] }>('/api/courses', { params });
+        setCourses(response.data.data);
+      } catch {
+        setError('Failed to load courses. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCourses();
+  }, [statusFilter]);
+
+  /** Client-side name filter applied on top of the server status filter */
+  const filteredCourses = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return courses;
+    return courses.filter(
+      (c) =>
+        c.courseName.toLowerCase().includes(term) ||
+        c.courseCode.toLowerCase().includes(term)
+    );
+  }, [courses, search]);
+
   return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Courses</h2>
-      <p className="text-gray-500">Course list will be displayed here.</p>
+    <div className="max-w-7xl mx-auto space-y-6">
+      {/* Page header */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">Courses</h1>
+        {isAdministrator && (
+          <button
+            type="button"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+            onClick={() => {
+              /* TODO: open CourseForm modal */
+            }}
+          >
+            + Add Course
+          </button>
+        )}
+      </div>
+
+      {/* Filters */}
+      <CourseFilters
+        search={search}
+        status={statusFilter}
+        onSearchChange={setSearch}
+        onStatusChange={setStatusFilter}
+      />
+
+      {/* Error */}
+      {error && <Alert variant="error" message={error} />}
+
+      {/* Loading skeletons */}
+      {isLoading && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
+      )}
+
+      {/* Course grid */}
+      {!isLoading && !error && filteredCourses.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredCourses.map((course) => (
+            <CourseCard key={course.courseId} course={course} />
+          ))}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!isLoading && !error && filteredCourses.length === 0 && (
+        <EmptyState
+          title="No courses found"
+          description={
+            search
+              ? `No courses match "${search}". Try a different search term.`
+              : 'No courses are available for the selected status.'
+          }
+        />
+      )}
     </div>
   );
 }

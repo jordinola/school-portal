@@ -1,0 +1,219 @@
+import { prisma } from '../lib/prisma';
+import { hashPassword } from '../utils/hash';
+
+export interface CreateTeacherInput {
+  // User fields
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  // Teacher fields
+  employeeNumber: string;
+  hireDate: string; // ISO date
+  department?: string;
+  specialization?: string;
+  qualification?: string;
+  yearsOfExperience?: number;
+  salary?: number;
+  employmentType?: 'FullTime' | 'PartTime' | 'Contract';
+}
+
+export interface TeacherFilters {
+  search?: string;
+  department?: string;
+  page?: number;
+  limit?: number;
+}
+
+// List all teachers with user info
+export async function findAll(filters: TeacherFilters = {}) {
+  const { search, department, page = 1, limit = 20 } = filters;
+  const skip = (page - 1) * limit;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const where: any = {};
+  if (department) where.department = { contains: department, mode: 'insensitive' };
+  if (search) {
+    where.user = {
+      OR: [
+        { firstName: { contains: search, mode: 'insensitive' } },
+        { lastName: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+      ],
+    };
+  }
+
+  const [data, total] = await Promise.all([
+    prisma.teacher.findMany({
+      where,
+      skip,
+      take: limit,
+      orderBy: { user: { lastName: 'asc' } },
+      include: {
+        user: {
+          select: {
+            userId: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            phoneNumber: true,
+            profilePictureUrl: true,
+            status: true,
+          },
+        },
+      },
+    }),
+    prisma.teacher.count({ where }),
+  ]);
+
+  return { data, total, page, limit, hasMore: skip + data.length < total };
+}
+
+// Full teacher profile
+export async function findById(teacherId: number) {
+  const teacher = await prisma.teacher.findUnique({
+    where: { teacherId },
+    include: {
+      user: {
+        select: {
+          userId: true,
+          username: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          phoneNumber: true,
+          dateOfBirth: true,
+          gender: true,
+          address: true,
+          city: true,
+          state: true,
+          postalCode: true,
+          country: true,
+          profilePictureUrl: true,
+          status: true,
+          createdAt: true,
+        },
+      },
+      classes: {
+        include: { course: true, term: true },
+        orderBy: { classId: 'desc' },
+        take: 10,
+      },
+    },
+  });
+  if (!teacher) throw new Error('Teacher not found');
+  return teacher;
+}
+
+// Create user + teacher atomically
+export async function create(input: CreateTeacherInput) {
+  const existing = await prisma.teacher.findUnique({
+    where: { employeeNumber: input.employeeNumber },
+  });
+  if (existing) throw new Error(`Employee number ${input.employeeNumber} already exists`);
+
+  const existingUser = await prisma.user.findFirst({
+    where: { OR: [{ username: input.username }, { email: input.email }] },
+  });
+  if (existingUser) throw new Error('Username or email already exists');
+
+  const teacherRole = await prisma.role.findUnique({ where: { roleName: 'Teacher' } });
+  if (!teacherRole) throw new Error('Teacher role not found');
+
+  const passwordHash = await hashPassword(input.password);
+
+  return await prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        username: input.username,
+        email: input.email,
+        passwordHash,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        phoneNumber: input.phoneNumber,
+        roles: { create: [{ roleId: teacherRole.roleId }] },
+      },
+    });
+
+    return tx.teacher.create({
+      data: {
+        userId: user.userId,
+        employeeNumber: input.employeeNumber,
+        hireDate: new Date(input.hireDate),
+        department: input.department,
+        specialization: input.specialization,
+        qualification: input.qualification,
+        yearsOfExperience: input.yearsOfExperience,
+        salary: input.salary,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        employmentType: input.employmentType as any,
+      },
+      include: { user: true },
+    });
+  });
+}
+
+// Update teacher + user fields
+export async function update(teacherId: number, data: Partial<CreateTeacherInput>) {
+  const teacher = await prisma.teacher.findUnique({ where: { teacherId } });
+  if (!teacher) throw new Error('Teacher not found');
+
+  return await prisma.$transaction(async (tx) => {
+    if (data.firstName || data.lastName || data.phoneNumber) {
+      await tx.user.update({
+        where: { userId: teacher.userId },
+        data: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          phoneNumber: data.phoneNumber,
+        },
+      });
+    }
+
+    return tx.teacher.update({
+      where: { teacherId },
+      data: {
+        department: data.department,
+        specialization: data.specialization,
+        qualification: data.qualification,
+        yearsOfExperience: data.yearsOfExperience,
+        salary: data.salary,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        employmentType: data.employmentType as any,
+      },
+      include: { user: true },
+    });
+  });
+}
+
+// Soft delete — set status = Resigned
+export async function remove(teacherId: number) {
+  const teacher = await prisma.teacher.findUnique({ where: { teacherId } });
+  if (!teacher) throw new Error('Teacher not found');
+  await prisma.teacher.update({
+    where: { teacherId },
+    data: { status: 'Resigned' },
+  });
+}
+
+// Get all classes taught by teacher
+export async function getClasses(teacherId: number) {
+  return prisma.class.findMany({
+    where: { teacherId },
+    include: { course: true, term: true },
+    orderBy: { classId: 'desc' },
+  });
+}
+
+// Get teacher's schedule for the current term
+export async function getSchedule(teacherId: number) {
+  return prisma.class.findMany({
+    where: { teacherId, term: { isCurrent: true } },
+    include: {
+      course: { select: { courseName: true, courseCode: true } },
+    },
+    orderBy: [{ scheduleDays: 'asc' }, { startTime: 'asc' }],
+  });
+}
