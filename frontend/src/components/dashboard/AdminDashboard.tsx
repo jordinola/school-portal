@@ -68,20 +68,20 @@ export function AdminDashboard() {
 
         const [overviewRes, trendRes, attendanceRes, gradesRes, topClassesRes] =
           await Promise.all([
-            axiosInstance.get<AdminOverview>('/api/analytics/admin/overview'),
-            axiosInstance.get<EnrollmentTrendPoint[]>('/api/analytics/admin/enrollment-trend'),
-            axiosInstance.get<AdminAttendanceSummary>('/api/analytics/admin/attendance'),
-            axiosInstance.get<GradeDistributionPoint[]>('/api/analytics/admin/grades'),
-            axiosInstance.get<TopClass[]>('/api/analytics/admin/top-classes'),
+            axiosInstance.get<{ data: AdminOverview }>('/api/analytics/admin/overview'),
+            axiosInstance.get<{ data: EnrollmentTrendPoint[] }>('/api/analytics/admin/enrollment-trend'),
+            axiosInstance.get<{ data: AdminAttendanceSummary }>('/api/analytics/admin/attendance'),
+            axiosInstance.get<{ data: GradeDistributionPoint[] }>('/api/analytics/admin/grades'),
+            axiosInstance.get<{ data: TopClass[] }>('/api/analytics/admin/top-classes'),
           ]);
 
         if (!cancelled) {
           setData({
-            overview: overviewRes.data,
-            enrollmentTrend: trendRes.data,
-            attendance: attendanceRes.data,
-            grades: gradesRes.data,
-            topClasses: topClassesRes.data,
+            overview: overviewRes.data.data,
+            enrollmentTrend: trendRes.data.data ?? [],
+            attendance: attendanceRes.data.data,
+            grades: gradesRes.data.data ?? [],
+            topClasses: topClassesRes.data.data ?? [],
           });
         }
       } catch {
@@ -121,10 +121,10 @@ export function AdminDashboard() {
 
   // Build pie data from attendance summary
   const attendancePieData = [
-    { name: 'Present', value: attendance.presentCount },
-    { name: 'Absent', value: attendance.absentCount },
-    { name: 'Late', value: attendance.lateCount },
-    { name: 'Excused', value: attendance.excusedCount },
+    { name: 'Present', value: attendance.presentCount ?? 0 },
+    { name: 'Absent', value: attendance.absentCount ?? 0 },
+    { name: 'Late', value: attendance.lateCount ?? 0 },
+    { name: 'Excused', value: attendance.excusedCount ?? 0 },
   ];
 
   return (
@@ -133,13 +133,13 @@ export function AdminDashboard() {
       {/* Row 1 — Overview stat cards                                          */}
       {/* ------------------------------------------------------------------ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard title="Total Students" value={overview.totalStudents} color="blue" />
-        <StatCard title="Total Teachers" value={overview.totalTeachers} color="green" />
-        <StatCard title="Total Courses" value={overview.totalCourses} color="purple" />
-        <StatCard title="Total Classes" value={overview.totalClasses} color="orange" />
+        <StatCard title="Total Students" value={overview.totalStudents ?? 0} color="blue" />
+        <StatCard title="Total Teachers" value={overview.totalTeachers ?? 0} color="green" />
+        <StatCard title="Total Courses" value={overview.totalCourses ?? 0} color="purple" />
+        <StatCard title="Total Classes" value={overview.totalClasses ?? 0} color="orange" />
         <StatCard
           title="Active Enrollments"
-          value={overview.activeEnrollments}
+          value={overview.activeEnrollments ?? 0}
           color="red"
         />
       </div>
@@ -197,7 +197,7 @@ export function AdminDashboard() {
             Attendance Breakdown
           </h3>
           <p className="text-xs text-gray-400 mb-4">
-            Overall rate: {attendance.attendanceRate.toFixed(1)}%
+            Overall rate: {(attendance.attendanceRate ?? 0).toFixed(1)}%
           </p>
           {attendance.totalRecords === 0 ? (
             <EmptyState title="No attendance records available" />
@@ -308,7 +308,7 @@ export function AdminDashboard() {
                     </td>
                     <td className="py-3 pr-4 text-right">
                       <span className="font-semibold text-indigo-600">
-                        {cls.averageGrade.toFixed(1)}
+                        {(cls.averageGrade ?? 0).toFixed(1)}
                       </span>
                     </td>
                     <td className="py-3 text-right text-gray-600">{cls.studentCount}</td>

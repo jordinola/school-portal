@@ -29,8 +29,8 @@ export default function StudentsPage() {
       if (search) params.set('search', search);
       if (status) params.set('status', status);
       const res = await apiClient.get(`/api/students?${params}`);
-      setStudents(res.data.data.data);
-      setTotal(res.data.data.total);
+      setStudents(res.data?.data ?? []);
+      setTotal(res.data?.total ?? 0);
     } catch {
       // Errors are handled globally by the axios interceptor (401 redirect)
     } finally {

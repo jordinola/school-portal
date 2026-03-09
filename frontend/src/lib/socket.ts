@@ -28,7 +28,7 @@ export function connectSocket(token: string): Socket {
     console.log('Socket connected:', socket?.id);
   });
 
-  socket.on('connect_error', (err) => {
+  socket.on('connect_error', (err: Error) => {
     console.error('Socket connection error:', err.message);
   });
 
