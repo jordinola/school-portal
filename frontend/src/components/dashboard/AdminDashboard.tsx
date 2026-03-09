@@ -1,0 +1,324 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  BarChart,
+  Bar,
+} from 'recharts';
+import axiosInstance from '@/lib/axios';
+import { Spinner } from '@/components/ui/Spinner';
+import { EmptyState } from '@/components/common/EmptyState';
+import { StatCard } from '@/components/dashboard/StatCard';
+import type {
+  AdminOverview,
+  AdminAttendanceSummary,
+  EnrollmentTrendPoint,
+  GradeDistributionPoint,
+  TopClass,
+} from '@/types/analytics';
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+const ATTENDANCE_COLORS: Record<string, string> = {
+  Present: '#22c55e',
+  Absent: '#ef4444',
+  Late: '#eab308',
+  Excused: '#3b82f6',
+};
+
+const GRADE_BAR_COLOR = '#6366f1';
+
+// ---------------------------------------------------------------------------
+// Component
+// ---------------------------------------------------------------------------
+
+interface AdminDashboardData {
+  overview: AdminOverview;
+  enrollmentTrend: EnrollmentTrendPoint[];
+  attendance: AdminAttendanceSummary;
+  grades: GradeDistributionPoint[];
+  topClasses: TopClass[];
+}
+
+export function AdminDashboard() {
+  const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchAll() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const [overviewRes, trendRes, attendanceRes, gradesRes, topClassesRes] =
+          await Promise.all([
+            axiosInstance.get<AdminOverview>('/api/analytics/admin/overview'),
+            axiosInstance.get<EnrollmentTrendPoint[]>('/api/analytics/admin/enrollment-trend'),
+            axiosInstance.get<AdminAttendanceSummary>('/api/analytics/admin/attendance'),
+            axiosInstance.get<GradeDistributionPoint[]>('/api/analytics/admin/grades'),
+            axiosInstance.get<TopClass[]>('/api/analytics/admin/top-classes'),
+          ]);
+
+        if (!cancelled) {
+          setData({
+            overview: overviewRes.data,
+            enrollmentTrend: trendRes.data,
+            attendance: attendanceRes.data,
+            grades: gradesRes.data,
+            topClasses: topClassesRes.data,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setError('Failed to load analytics data. Please try again later.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchAll();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="py-12">
+        <EmptyState title="Unable to load dashboard" description={error ?? undefined} />
+      </div>
+    );
+  }
+
+  const { overview, enrollmentTrend, attendance, grades, topClasses } = data;
+
+  // Build pie data from attendance summary
+  const attendancePieData = [
+    { name: 'Present', value: attendance.presentCount },
+    { name: 'Absent', value: attendance.absentCount },
+    { name: 'Late', value: attendance.lateCount },
+    { name: 'Excused', value: attendance.excusedCount },
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* ------------------------------------------------------------------ */}
+      {/* Row 1 — Overview stat cards                                          */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <StatCard title="Total Students" value={overview.totalStudents} color="blue" />
+        <StatCard title="Total Teachers" value={overview.totalTeachers} color="green" />
+        <StatCard title="Total Courses" value={overview.totalCourses} color="purple" />
+        <StatCard title="Total Classes" value={overview.totalClasses} color="orange" />
+        <StatCard
+          title="Active Enrollments"
+          value={overview.activeEnrollments}
+          color="red"
+        />
+      </div>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* Row 2 — Enrollment trend line chart                                  */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-base font-semibold text-gray-700 mb-4">Enrollment Trend</h3>
+        {enrollmentTrend.length === 0 ? (
+          <EmptyState title="No enrollment trend data available" />
+        ) : (
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={enrollmentTrend}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis
+                dataKey="month"
+                tick={{ fontSize: 12, fill: '#6b7280' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 12, fill: '#6b7280' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: '8px',
+                  border: '1px solid #e5e7eb',
+                  fontSize: '12px',
+                }}
+              />
+              <Line
+                type="monotone"
+                dataKey="count"
+                stroke="#3b82f6"
+                strokeWidth={2}
+                dot={{ r: 4, fill: '#3b82f6' }}
+                activeDot={{ r: 6 }}
+                name="Enrollments"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* Row 3 — Attendance pie + Grade bar side by side                      */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Attendance pie */}
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <h3 className="text-base font-semibold text-gray-700 mb-1">
+            Attendance Breakdown
+          </h3>
+          <p className="text-xs text-gray-400 mb-4">
+            Overall rate: {attendance.attendanceRate.toFixed(1)}%
+          </p>
+          {attendance.totalRecords === 0 ? (
+            <EmptyState title="No attendance records available" />
+          ) : (
+            <ResponsiveContainer width="100%" height={280}>
+              <PieChart>
+                <Pie
+                  data={attendancePieData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={3}
+                  dataKey="value"
+                >
+                  {attendancePieData.map((entry) => (
+                    <Cell
+                      key={entry.name}
+                      fill={ATTENDANCE_COLORS[entry.name] ?? '#9ca3af'}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '8px',
+                    border: '1px solid #e5e7eb',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend
+                  iconType="circle"
+                  iconSize={10}
+                  wrapperStyle={{ fontSize: '12px' }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* Grade distribution bar */}
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <h3 className="text-base font-semibold text-gray-700 mb-4">
+            Grade Distribution
+          </h3>
+          {grades.length === 0 ? (
+            <EmptyState title="No grade data available" />
+          ) : (
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={grades} barSize={40}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis
+                  dataKey="range"
+                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '8px',
+                    border: '1px solid #e5e7eb',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="count" fill={GRADE_BAR_COLOR} radius={[4, 4, 0, 0]} name="Students" />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* Row 4 — Top classes table                                            */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-base font-semibold text-gray-700 mb-4">Top Performing Classes</h3>
+        {topClasses.length === 0 ? (
+          <EmptyState title="No class data available" />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="border-b border-gray-100">
+                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide">
+                    Class Name
+                  </th>
+                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide">
+                    Course Code
+                  </th>
+                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                    Avg Grade
+                  </th>
+                  <th className="pb-3 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                    Students
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {topClasses.map((cls) => (
+                  <tr key={cls.classId} className="hover:bg-gray-50 transition-colors">
+                    <td className="py-3 pr-4 font-medium text-gray-800">{cls.className}</td>
+                    <td className="py-3 pr-4 text-gray-500 font-mono text-xs">
+                      {cls.courseCode}
+                    </td>
+                    <td className="py-3 pr-4 text-right">
+                      <span className="font-semibold text-indigo-600">
+                        {cls.averageGrade.toFixed(1)}
+                      </span>
+                    </td>
+                    <td className="py-3 text-right text-gray-600">{cls.studentCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

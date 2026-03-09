@@ -56,6 +56,7 @@ interface AuthState {
 - react-hook-form ^7.71.2, @hookform/resolvers ^5.2.2, yup ^1.7.1
 - zustand ^5.0.11, axios ^1.13.6, date-fns ^4.1.0
 - recharts ^3.8.0, next 16.1.6, react 19.2.3
+- socket.io-client ^4.8.1 (added Task 13)
 - TailwindCSS v4 (@tailwindcss/postcss), TypeScript ^5
 
 ## i18Next Status
@@ -116,3 +117,36 @@ interface AuthState {
 - Two state vars: `searchInput` (bound to input) and `search` (drives API fetch)
 - `useEffect` with 300 ms `setTimeout` propagates `searchInput` → `search` and resets page to 1
 - `fetchStudents`/`fetchTeachers` wrapped in `useCallback([page, search, filter])`
+
+## Communication System Types & Components
+- `frontend/src/types/announcement.ts` — `Announcement` interface
+- `frontend/src/types/message.ts` — `Message`, `InboxThread` interfaces
+- `frontend/src/types/notification.ts` — `Notification` interface
+- `frontend/src/components/notifications/NotificationBell.tsx` — bell with polling, dropdown, mark-read
+- Messages page: `frontend/src/app/(dashboard)/messages/page.tsx`
+
+## NotificationBell Patterns
+- Polling: `setInterval(fetchUnreadCount, 30_000)` inside `useEffect`, cleared on unmount
+- Outside-click close: `useRef` on panel + button; `document.addEventListener('mousedown', handler)`
+- Silent API failures for bell (no disruptive error UI)
+- Mounted inside `Header.tsx` between role badge and Logout button
+
+## Messages Page Patterns
+- Two-panel layout: fixed 288px inbox (`w-72`) + flex-1 conversation
+- `ConversationPanel` uses `key={partnerId}` to fully reset on thread switch
+- Mark messages read on load: fire all PATCH calls in `Promise.allSettled` for unread where `receiverId === currentUserId`
+- Send on Enter key (`e.key === 'Enter' && !e.shiftKey`); Shift+Enter for newline
+- Auto-scroll: `useRef` on sentinel div + `scrollIntoView({ behavior: 'smooth' })` in `useEffect` on messages change
+- Full-page height: `h-[calc(100vh-10rem)]` on the panel container
+
+## Inline Skeleton Pattern
+- For list-style pages (e.g. announcements), prefer inline `animate-pulse` divs matching card shape over generic `SkeletonCard`
+- `SkeletonCard` is better suited for grid layouts (courses, teachers)
+
+## Socket.io Real-Time Integration (Task 13)
+- Singleton: `frontend/src/lib/socket.ts` — `connectSocket(token)`, `getSocket()`, `disconnectSocket()`
+- Connection hook: `frontend/src/hooks/useSocket.ts` — called from `SocketProvider`; does NOT disconnect on unmount (intentional)
+- `SocketProvider`: `frontend/src/components/layout/SocketProvider.tsx` — thin `'use client'` wrapper so Server Component layouts can bootstrap the socket
+- Lifecycle: connect on login, persist across page navigations, disconnect in `authStore.logout()` via `disconnectSocket()`
+- Feature hooks: `useAttendanceSocket(classId)` — joins/leaves class rooms; `useNotificationSocket()` — unread count
+- Always guard `getSocket()` for null before attaching listeners (socket may not be ready on first render)

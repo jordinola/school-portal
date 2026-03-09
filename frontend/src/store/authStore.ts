@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { disconnectSocket } from '@/lib/socket';
 
 export interface User {
   id: number;
@@ -24,7 +25,11 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       isAuthenticated: false,
       login: (token, user) => set({ token, user, isAuthenticated: true }),
-      logout: () => set({ token: null, user: null, isAuthenticated: false }),
+      logout: () => {
+        // Tear down the socket connection before clearing auth state
+        disconnectSocket();
+        set({ token: null, user: null, isAuthenticated: false });
+      },
     }),
     {
       name: 'auth-storage',

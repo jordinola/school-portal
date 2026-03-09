@@ -1,8 +1,428 @@
-export default function AnnouncementsPage() {
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import apiClient from '@/lib/axios';
+import { useAuthStore } from '@/store/authStore';
+import { Badge } from '@/components/common/Badge';
+import { EmptyState } from '@/components/common/EmptyState';
+import { Alert } from '@/components/ui/Alert';
+import type { Announcement } from '@/types/announcement';
+import { formatDistanceToNow } from 'date-fns';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+type TargetRole = 'All' | 'Administrator' | 'Teacher' | 'Student' | 'Parent';
+
+interface AnnouncementFormValues {
+  title: string;
+  content: string;
+  targetRole: TargetRole;
+  expiresAt?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Validation schema
+// ---------------------------------------------------------------------------
+
+const announcementSchema = yup.object({
+  title: yup.string().required('Title is required').max(200, 'Title must be at most 200 characters'),
+  content: yup.string().required('Content is required'),
+  targetRole: yup
+    .mixed<TargetRole>()
+    .oneOf(['All', 'Administrator', 'Teacher', 'Student', 'Parent'])
+    .required(),
+  expiresAt: yup.string().optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Map a targetRole string to a Badge variant. */
+function roleBadgeVariant(role?: string): 'blue' | 'green' | 'yellow' | 'red' | 'gray' {
+  switch (role) {
+    case 'Administrator':
+      return 'red';
+    case 'Teacher':
+      return 'blue';
+    case 'Student':
+      return 'green';
+    case 'Parent':
+      return 'yellow';
+    default:
+      return 'gray';
+  }
+}
+
+/** Truncate text to a given character length. */
+function truncate(text: string, maxLength = 200): string {
+  return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
+}
+
+// ---------------------------------------------------------------------------
+// AnnouncementCard sub-component
+// ---------------------------------------------------------------------------
+
+interface AnnouncementCardProps {
+  announcement: Announcement;
+}
+
+function AnnouncementCard({ announcement }: AnnouncementCardProps) {
+  const authorName = announcement.author
+    ? `${announcement.author.firstName} ${announcement.author.lastName}`
+    : 'System';
+
+  const timeAgo = formatDistanceToNow(new Date(announcement.createdAt), { addSuffix: true });
+
   return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Announcements</h2>
-      <p className="text-gray-500">Announcements will be displayed here.</p>
+    <article className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 space-y-3 hover:shadow-md transition-shadow">
+      {/* Header row */}
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-semibold text-gray-900 leading-snug flex-1">
+          {announcement.title}
+        </h2>
+        {announcement.targetRole && announcement.targetRole !== 'All' && (
+          <Badge
+            variant={roleBadgeVariant(announcement.targetRole)}
+            label={announcement.targetRole}
+          />
+        )}
+        {(!announcement.targetRole || announcement.targetRole === 'All') && (
+          <Badge variant="gray" label="All" />
+        )}
+      </div>
+
+      {/* Body */}
+      <p className="text-sm text-gray-600 leading-relaxed">
+        {truncate(announcement.content)}
+      </p>
+
+      {/* Class tag */}
+      {announcement.class && (
+        <div className="flex items-center gap-1.5">
+          <svg
+            className="h-3.5 w-3.5 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+            />
+          </svg>
+          <span className="text-xs text-gray-500">{announcement.class.className}</span>
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="flex items-center justify-between pt-1 border-t border-gray-50">
+        <span className="text-xs text-gray-400">
+          By{' '}
+          <span className="font-medium text-gray-500">{authorName}</span>
+        </span>
+        <span className="text-xs text-gray-400">{timeAgo}</span>
+      </div>
+    </article>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// New Announcement Modal
+// ---------------------------------------------------------------------------
+
+interface NewAnnouncementModalProps {
+  onClose: () => void;
+  onCreated: () => void;
+}
+
+function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps) {
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<AnnouncementFormValues>({
+    resolver: yupResolver(announcementSchema),
+    defaultValues: { targetRole: 'All' },
+  });
+
+  const onSubmit = async (values: AnnouncementFormValues) => {
+    setSubmitError(null);
+    try {
+      const payload: Record<string, unknown> = {
+        title: values.title,
+        content: values.content,
+        targetRole: values.targetRole,
+      };
+      if (values.expiresAt) {
+        payload.expiresAt = values.expiresAt;
+      }
+      await apiClient.post('/api/announcements', payload);
+      onCreated();
+    } catch {
+      setSubmitError('Failed to create announcement. Please try again.');
+    }
+  };
+
+  return (
+    /* Backdrop */
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl">
+        {/* Modal header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <h2 id="modal-title" className="text-lg font-semibold text-gray-900">
+            New Announcement
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+            aria-label="Close modal"
+          >
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-4">
+          {submitError && <Alert variant="error" message={submitError} />}
+
+          {/* Title */}
+          <div>
+            <label
+              htmlFor="ann-title"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Title <span className="text-red-500">*</span>
+            </label>
+            <input
+              id="ann-title"
+              type="text"
+              {...register('title')}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              placeholder="Enter announcement title"
+            />
+            {errors.title && (
+              <p className="mt-1 text-xs text-red-600">{errors.title.message}</p>
+            )}
+          </div>
+
+          {/* Content */}
+          <div>
+            <label
+              htmlFor="ann-content"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Content <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              id="ann-content"
+              rows={5}
+              {...register('content')}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+              placeholder="Write your announcement here…"
+            />
+            {errors.content && (
+              <p className="mt-1 text-xs text-red-600">{errors.content.message}</p>
+            )}
+          </div>
+
+          {/* Target Role */}
+          <div>
+            <label
+              htmlFor="ann-targetRole"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Target Audience
+            </label>
+            <select
+              id="ann-targetRole"
+              {...register('targetRole')}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+            >
+              <option value="All">All</option>
+              <option value="Administrator">Administrators</option>
+              <option value="Teacher">Teachers</option>
+              <option value="Student">Students</option>
+              <option value="Parent">Parents</option>
+            </select>
+            {errors.targetRole && (
+              <p className="mt-1 text-xs text-red-600">{errors.targetRole.message}</p>
+            )}
+          </div>
+
+          {/* Expires At */}
+          <div>
+            <label
+              htmlFor="ann-expiresAt"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Expires At{' '}
+              <span className="text-xs font-normal text-gray-400">(optional)</span>
+            </label>
+            <input
+              id="ann-expiresAt"
+              type="date"
+              {...register('expiresAt')}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            >
+              {isSubmitting ? 'Publishing…' : 'Publish'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+
+export default function AnnouncementsPage() {
+  const { user } = useAuthStore();
+  const canCreate =
+    user?.roles?.some((r) => ['Administrator', 'Teacher'].includes(r)) ?? false;
+
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+
+  const fetchAnnouncements = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiClient.get<{ data: Announcement[] }>(
+        '/api/announcements/my'
+      );
+      setAnnouncements(response.data.data);
+    } catch {
+      setError('Failed to load announcements. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAnnouncements();
+  }, [fetchAnnouncements]);
+
+  const handleCreated = () => {
+    setShowModal(false);
+    fetchAnnouncements();
+  };
+
+  // -------------------------------------------------------------------------
+  // Render
+  // -------------------------------------------------------------------------
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Page header */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">Announcements</h1>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+          >
+            + New Announcement
+          </button>
+        )}
+      </div>
+
+      {/* Error */}
+      {error && <Alert variant="error" message={error} />}
+
+      {/* Loading skeletons */}
+      {isLoading && (
+        <div className="space-y-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 space-y-3 animate-pulse"
+            >
+              <div className="flex items-center justify-between">
+                <div className="h-4 bg-gray-200 rounded w-2/3" />
+                <div className="h-5 bg-gray-100 rounded-full w-16" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 bg-gray-200 rounded w-full" />
+                <div className="h-3 bg-gray-200 rounded w-5/6" />
+                <div className="h-3 bg-gray-200 rounded w-4/6" />
+              </div>
+              <div className="flex justify-between pt-1 border-t border-gray-50">
+                <div className="h-3 bg-gray-100 rounded w-24" />
+                <div className="h-3 bg-gray-100 rounded w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Announcements list */}
+      {!isLoading && !error && announcements.length > 0 && (
+        <div className="space-y-4">
+          {announcements.map((ann) => (
+            <AnnouncementCard key={ann.announcementId} announcement={ann} />
+          ))}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!isLoading && !error && announcements.length === 0 && (
+        <EmptyState
+          title="No announcements"
+          description="There are no announcements for you right now. Check back later."
+        />
+      )}
+
+      {/* New Announcement Modal */}
+      {showModal && (
+        <NewAnnouncementModal
+          onClose={() => setShowModal(false)}
+          onCreated={handleCreated}
+        />
+      )}
     </div>
   );
 }

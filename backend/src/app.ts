@@ -1,6 +1,5 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
 import { createServer } from 'http';
-import { Server } from 'socket.io';
 import { applyMiddleware } from './middleware';
 import healthRouter from './routes/health';
 import authRouter from './routes/auth.routes';
@@ -22,20 +21,25 @@ import announcementRouter from './routes/announcement.routes';
 import messageRouter from './routes/message.routes';
 import notificationRouter from './routes/notification.routes';
 import analyticsRouter from './routes/analytics.routes';
-import { config } from './config/env';
+import calendarEventRouter from './routes/calendarEvent.routes';
+import { initSocket } from './socket';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger';
 
 const app: Express = express();
 const httpServer = createServer(app);
 
-const io = new Server(httpServer, {
-  cors: {
-    origin: config.cors.origin,
-    methods: ['GET', 'POST'],
-    credentials: true,
-  },
-});
+// Initialize Socket.io with auth middleware and event handlers
+const io = initSocket(httpServer);
 
 applyMiddleware(app);
+
+// API Documentation
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get('/api/docs.json', (_req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(swaggerSpec);
+});
 
 // Routes
 app.use('/health', healthRouter);
@@ -58,20 +62,12 @@ app.use('/api/announcements', announcementRouter);
 app.use('/api/messages', messageRouter);
 app.use('/api/notifications', notificationRouter);
 app.use('/api/analytics', analyticsRouter);
+app.use('/api/calendar', calendarEventRouter);
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);
   res.status(500).json({ error: err.message || 'Internal server error' });
-});
-
-// Socket.io connection
-io.on('connection', (socket) => {
-  console.log(`Socket connected: ${socket.id}`);
-
-  socket.on('disconnect', () => {
-    console.log(`Socket disconnected: ${socket.id}`);
-  });
 });
 
 export { app, httpServer, io };

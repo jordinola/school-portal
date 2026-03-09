@@ -107,6 +107,20 @@ const router: IRouter = Router();
 ### Triple-slash reference scope
 Only files that directly access `req.user` need `/// <reference path="../types/express.d.ts" />`. Controllers that use `req.user!` require it; those that don't, skip it.
 
+## Testing Patterns (Jest + Supertest)
+
+- Test stack: `jest` + `ts-jest` + `supertest` + `@types/jest` + `@types/supertest` (all devDeps)
+- Config: `backend/jest.config.ts` — preset `ts-jest`, env `node`, `setupFiles` (not setupFilesAfterFramework)
+- Tests live in `backend/src/__tests__/*.test.ts`
+- Global Prisma mock in `src/__tests__/setup.ts` via `jest.mock('../lib/prisma', ...)` — runs before test framework via `setupFiles`
+- Setup file must also set `process.env.DATABASE_URL` and `process.env.JWT_SECRET` or lib/prisma.ts and jwt.ts throw at import
+- `loginUser` accepts `{ username, password }` NOT `{ email, password }` — Prisma query: `findUnique({ where: { username } })`
+- `student.service.findById` throws `'Student not found'` — does NOT return null. Use `rejects.toThrow()` in tests.
+- Response envelope: controllers wrap data as `{ data: result }` — tests must check `res.body.data.token`, not `res.body.token`
+- `user.status` field (not `isActive`) — login checks `status !== 'Active'`
+- Spy JWT utils per-test: `jest.spyOn(jwtUtils, 'verifyToken').mockReturnValue(...)` — clearMocks:true resets between tests
+- `prisma.attendance.count` called 5x in getAttendanceSummary → use `.mockResolvedValueOnce()` chaining
+
 ## Schema Conventions
 - `@@map("sql_table_name")` on every model
 - `@map("sql_column_name")` on every field

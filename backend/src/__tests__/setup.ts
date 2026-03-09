@@ -1,0 +1,83 @@
+/**
+ * Global test setup file.
+ *
+ * Loaded via `setupFiles` in jest.config.ts — runs before the test framework
+ * is installed, so jest.mock() calls made here apply to every test file.
+ *
+ * We set minimal environment variables so that modules that read them at
+ * import time (config/env.ts, lib/prisma.ts) do not throw.
+ *
+ * Prisma is mocked entirely so no real database connection is required.
+ */
+
+// ─── Environment variables ────────────────────────────────────────────────────
+process.env['DATABASE_URL'] = 'postgresql://test:test@localhost:5432/test_db';
+process.env['JWT_SECRET'] = 'test-jwt-secret-for-unit-tests';
+process.env['JWT_EXPIRES_IN'] = '1h';
+process.env['NODE_ENV'] = 'test';
+
+// ─── Prisma mock ─────────────────────────────────────────────────────────────
+// Replace the entire lib/prisma module with a mock object. Every service
+// imports { prisma } from '../lib/prisma', so this single mock intercepts all
+// Prisma calls across all tests.
+jest.mock('../lib/prisma', () => ({
+  prisma: {
+    user: {
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      count: jest.fn(),
+    },
+    student: {
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      count: jest.fn(),
+    },
+    teacher: {
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      count: jest.fn(),
+    },
+    role: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+    },
+    course: {
+      count: jest.fn(),
+    },
+    class: {
+      count: jest.fn(),
+      findMany: jest.fn(),
+    },
+    enrollment: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      count: jest.fn(),
+    },
+    attendance: {
+      count: jest.fn(),
+      findMany: jest.fn(),
+    },
+    term: {
+      findFirst: jest.fn(),
+    },
+    grade: {
+      findMany: jest.fn(),
+    },
+    userRole: {
+      create: jest.fn(),
+      findFirst: jest.fn(),
+    },
+    $transaction: jest.fn(),
+  },
+}));

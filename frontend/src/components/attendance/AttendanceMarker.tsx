@@ -5,6 +5,7 @@ import apiClient from '@/lib/axios';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
 import { EmptyState } from '@/components/common/EmptyState';
+import { useAttendanceSocket } from '@/hooks/useAttendanceSocket';
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Excused';
 
@@ -47,6 +48,9 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  // Real-time attendance updates from other connected users
+  const { lastUpdate } = useAttendanceSocket(classId ?? null);
 
   useEffect(() => {
     if (!classId || !date) return;
@@ -116,6 +120,31 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
     load();
   }, [classId, date]);
 
+  /**
+   * Merge real-time socket updates into the local attendance state.
+   * Only merges when the update belongs to the currently loaded classId and
+   * the status value is one of the known Status options (defensive guard).
+   */
+  useEffect(() => {
+    if (!lastUpdate) return;
+    if (lastUpdate.classId !== classId) return;
+
+    const validStatuses: Status[] = ['Present', 'Absent', 'Late', 'Excused'];
+    if (!validStatuses.includes(lastUpdate.status as Status)) return;
+
+    setAttendance((prev) => {
+      // Only update if the enrollment is already in the local map
+      if (!(lastUpdate.enrollmentId in prev)) return prev;
+      return {
+        ...prev,
+        [lastUpdate.enrollmentId]: {
+          ...prev[lastUpdate.enrollmentId],
+          status: lastUpdate.status as Status,
+        },
+      };
+    });
+  }, [lastUpdate, classId]);
+
   const setStatus = (enrollmentId: number, status: Status) => {
     setAttendance((prev) => ({
       ...prev,
@@ -184,7 +213,19 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
           <thead>
             <tr className="bg-gray-50 border-b border-gray-100">
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Student
+                <div className="flex items-center gap-2">
+                  <span>Student</span>
+                  {/* Live indicator — visible when a socket connection is active */}
+                  {lastUpdate !== null && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-700">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-600" />
+                      </span>
+                      Live
+                    </span>
+                  )}
+                </div>
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Status

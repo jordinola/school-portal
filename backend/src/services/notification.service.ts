@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { NotificationType } from '@prisma/client';
+import { getIO } from '../socket';
 
 export interface CreateNotificationInput {
   userId: number;
@@ -33,7 +34,7 @@ export async function getUnreadCount(userId: number) {
 }
 
 export async function create(data: CreateNotificationInput) {
-  return prisma.notification.create({
+  const saved = await prisma.notification.create({
     data: {
       userId: data.userId,
       title: data.title,
@@ -42,6 +43,15 @@ export async function create(data: CreateNotificationInput) {
       link: data.link,
     },
   });
+
+  try {
+    const io = getIO();
+    io.to(`user:${data.userId}`).emit('notification:new', saved);
+  } catch {
+    // Socket not initialized in test environment, ignore
+  }
+
+  return saved;
 }
 
 export async function markRead(notificationId: number, userId: number) {
@@ -75,4 +85,20 @@ export async function createBulk(
       link: data.link,
     })),
   });
+
+  // Emit real-time notification to each user's personal room
+  try {
+    const io = getIO();
+    for (const userId of userIds) {
+      io.to(`user:${userId}`).emit('notification:new', {
+        userId,
+        title: data.title,
+        message: data.message,
+        notificationType: data.type ?? 'System',
+        link: data.link,
+      });
+    }
+  } catch {
+    // Socket not initialized in test environment, ignore
+  }
 }

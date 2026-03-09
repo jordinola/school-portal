@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthStore } from "@/store/authStore";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 export default function Header() {
   const { user, logout } = useAuthStore();
@@ -20,6 +21,7 @@ export default function Header() {
             </span>
           )}
         </div>
+        <NotificationBell />
         <button
           onClick={logout}
           className="text-sm text-gray-500 hover:text-red-600 transition-colors"
