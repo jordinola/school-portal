@@ -9,11 +9,15 @@ RUN npm install -g pnpm
 ARG NEXT_PUBLIC_API_URL=http://localhost:4000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-# Copy workspace manifests and lockfile so pnpm can resolve the full workspace
+# Copy workspace root manifests + lockfile
+# pnpm needs ALL workspace package.json files present to validate the lockfile
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY frontend/package.json ./frontend/package.json
+COPY backend/package.json ./backend/package.json
+COPY database/package.json ./database/package.json
+COPY infrastructure/package.json ./infrastructure/package.json
 
-# Install only frontend dependencies using the workspace lockfile
+# Install only frontend deps using the workspace lockfile (exact versions, no drift)
 RUN pnpm install --frozen-lockfile --filter frontend --ignore-scripts
 
 # Copy frontend source

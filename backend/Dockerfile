@@ -4,18 +4,18 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-# Copy package manifest and install all deps (dev included for build)
-# --ignore-scripts prevents postinstall (prisma generate) from running before prisma/ is copied
+# Copy manifest and install ALL deps (dev included — needed for tsc, ts-node, etc.)
+# --ignore-scripts: prevents postinstall prisma generate before schema is present
 COPY package.json ./
 RUN pnpm install --no-frozen-lockfile --ignore-scripts
 
-# Copy source
+# Copy full source (includes prisma/ schema and prisma.config.ts)
 COPY . .
 
-# Generate Prisma client BEFORE compiling TypeScript (tsc needs Prisma types)
+# Generate Prisma client (schema now present) — must run before tsc
 RUN pnpm exec prisma generate
 
-# Compile TypeScript
+# Compile TypeScript → dist/
 RUN pnpm run build
 
 # Stage 2: Production
@@ -24,20 +24,21 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-# Install only production dependencies
+# Install production dependencies only
+# --ignore-scripts: skip postinstall so we control when prisma generate runs
 COPY package.json ./
 RUN pnpm install --no-frozen-lockfile --prod --ignore-scripts
 
-# Copy compiled output
+# Copy compiled output from builder
 COPY --from=builder /app/dist ./dist
 
-# Copy Prisma schema and config (needed at runtime for migrations)
+# Copy Prisma schema + config so we can generate the client
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
-# Copy generated Prisma client from builder
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client
+# Generate Prisma client in the runner using the production prisma CLI
+# (prisma is in dependencies so it is available after --prod install)
+RUN pnpm exec prisma generate
 
 EXPOSE 4000
 
