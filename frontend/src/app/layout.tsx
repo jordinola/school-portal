@@ -27,7 +27,7 @@ export default function RootLayout({
     // lang="es" is the static server-rendered default.
     // The LanguageSelector calls document.documentElement.lang = lang
     // on the client to keep it in sync after hydration.
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme-storage');var theme=t?JSON.parse(t)?.state?.theme:null;var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;if(theme==='dark'||(theme!=='light'&&prefersDark)){document.documentElement.classList.add('dark');}}catch(e){}})();` }} />
       </head>
