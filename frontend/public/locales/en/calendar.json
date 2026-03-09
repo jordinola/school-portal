@@ -1,0 +1,32 @@
+{
+  "title": "Calendar",
+  "addEvent": "+ Add Event",
+  "addNewEvent": "Add New Event",
+  "upcomingEvents": "Upcoming Events",
+  "noUpcomingEvents": "No upcoming events",
+  "noUpcomingDesc": "There are no events scheduled in the near future.",
+  "eventTitle": "Title",
+  "eventType": "Type",
+  "startDate": "Start Date",
+  "endDateOptional": "End Date",
+  "locationOptional": "Location",
+  "descriptionOptional": "Description",
+  "allDay": "All-day event",
+  "saving": "Saving…",
+  "addEvent2": "Add Event",
+  "loadError": "Failed to load calendar events. Please try again.",
+  "createError": "Failed to create event. Please try again.",
+  "noEventsTitle": "No events",
+  "noEventsDescription": "No events scheduled",
+  "today": "Today",
+  "month": "Month",
+  "week": "Week",
+  "day": "Day",
+  "types": {
+    "Holiday": "Holiday",
+    "Exam": "Exam",
+    "Assignment": "Assignment",
+    "Meeting": "Meeting",
+    "Other": "Other"
+  }
+}

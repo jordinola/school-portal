@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Spinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
@@ -34,6 +35,8 @@ function percentBg(pct: number): string {
 }
 
 export function AttendanceReport({ classId }: AttendanceReportProps) {
+  const { t } = useTranslation('attendance');
+
   const [rows, setRows] = useState<AttendanceReportRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,13 +51,13 @@ export function AttendanceReport({ classId }: AttendanceReportProps) {
         );
         setRows(res.data.data);
       } catch {
-        setError('Failed to load attendance report. Please try again.');
+        setError(t('loadError'));
       } finally {
         setLoading(false);
       }
     };
     fetch();
-  }, [classId]);
+  }, [classId, t]);
 
   if (loading) {
     return (
@@ -71,8 +74,8 @@ export function AttendanceReport({ classId }: AttendanceReportProps) {
   if (!rows.length) {
     return (
       <EmptyState
-        title="No attendance data"
-        description="No attendance records have been submitted for this class yet."
+        title={t('noAttendanceData')}
+        description={t('noAttendanceDataDescription')}
       />
     );
   }
@@ -83,19 +86,19 @@ export function AttendanceReport({ classId }: AttendanceReportProps) {
         <thead>
           <tr className="bg-bg-subtle border-b border-border-subtle">
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Student
+              {t('student')}
             </th>
             <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-              Present
+              {t('present')}
             </th>
             <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-              Absent
+              {t('absent')}
             </th>
             <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-              Late
+              {t('late')}
             </th>
             <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-              Excused
+              {t('excused')}
             </th>
             <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Total

@@ -1,0 +1,21 @@
+{
+  "title": "Materials",
+  "addCourseMaterial": "Add Course Material",
+  "addMaterial": "Add Material",
+  "adding": "Adding...",
+  "addError": "Failed to add material. Please try again.",
+  "materialTitle": "Title",
+  "type": "Type",
+  "storageProvider": "Storage Provider",
+  "fileUrl": "File URL",
+  "fileSizeMb": "File Size (MB)",
+  "noMaterialsTitle": "No materials",
+  "noMaterialsDescription": "No materials available for this course",
+  "upload": "Upload File",
+  "download": "Download",
+  "fileName": "File Name",
+  "fileType": "Type",
+  "uploadedBy": "Uploaded by",
+  "uploadDate": "Upload Date",
+  "deleteConfirm": "Are you sure you want to delete this material?"
+}

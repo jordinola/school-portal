@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { GradeTable } from '@/components/grades/GradeTable';
@@ -45,6 +46,8 @@ interface RosterStudent {
 }
 
 function TeacherGradesView() {
+  const { t } = useTranslation('grades');
+
   const [classes, setClasses] = useState<ClassSection[]>([]);
   const [classesLoading, setClassesLoading] = useState(true);
   const [classesError, setClassesError] = useState<string | null>(null);
@@ -77,13 +80,13 @@ function TeacherGradesView() {
         const res = await apiClient.get<{ data: ClassSection[] }>('/api/classes');
         setClasses(res.data.data);
       } catch {
-        setClassesError('Failed to load classes.');
+        setClassesError(t('loadClassesError'));
       } finally {
         setClassesLoading(false);
       }
     };
     fetchClasses();
-  }, []);
+  }, [t]);
 
   // Load assignments + roster + grades when class changes
   const loadClassData = useCallback(async (classId: number) => {
@@ -118,12 +121,12 @@ function TeacherGradesView() {
       setSelectedEnrollmentId(rosterData[0]?.enrollmentId ?? null);
       setClassGrades(gradesRes.data.data);
     } catch {
-      setAssignmentsError('Failed to load class data. Please try again.');
+      setAssignmentsError(t('loadClassError'));
     } finally {
       setAssignmentsLoading(false);
       setGradesLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (selectedClassId) loadClassData(selectedClassId);
@@ -145,12 +148,12 @@ function TeacherGradesView() {
     <div className="space-y-6">
       {/* Class selector */}
       <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-semibold text-text-secondary">Select Class</h2>
+        <h2 className="text-sm font-semibold text-text-secondary">{t('selectClass')}</h2>
         {classesError && <Alert variant="error" message={classesError} />}
         {classesLoading ? (
           <div className="flex items-center gap-2 text-sm text-text-muted">
             <Spinner size="sm" />
-            Loading classes...
+            {t('loadingClasses')}
           </div>
         ) : (
           <select
@@ -158,7 +161,7 @@ function TeacherGradesView() {
             onChange={(e) => setSelectedClassId(Number(e.target.value) || null)}
             className="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
-            <option value="">-- Choose a class --</option>
+            <option value="">{t('chooseClass')}</option>
             {classes.map((c) => (
               <option key={c.classId} value={c.classId}>
                 {c.course.courseName} ({c.className})
@@ -173,13 +176,13 @@ function TeacherGradesView() {
           {/* Assignments section */}
           <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-text-secondary">Assignments</h2>
+              <h2 className="text-sm font-semibold text-text-secondary">{t('assignments')}</h2>
               <button
                 type="button"
                 onClick={() => setShowAssignmentForm((v) => !v)}
                 className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover transition-colors"
               >
-                {showAssignmentForm ? 'Cancel' : '+ New Assignment'}
+                {showAssignmentForm ? t('creating') : `+ ${t('newAssignment')}`}
               </button>
             </div>
 
@@ -202,8 +205,8 @@ function TeacherGradesView() {
               </div>
             ) : assignments.length === 0 ? (
               <EmptyState
-                title="No assignments yet"
-                description="Create an assignment above to get started."
+                title={t('noAssignments')}
+                description={t('noAssignmentsDescription')}
               />
             ) : (
               <>
@@ -211,7 +214,7 @@ function TeacherGradesView() {
                 {roster.length > 0 && (
                   <div className="flex items-center gap-3">
                     <label className="text-xs font-medium text-text-secondary">
-                      Grade student:
+                      {t('gradeStudent')}
                     </label>
                     <select
                       value={selectedEnrollmentId ?? ''}
@@ -249,22 +252,22 @@ function TeacherGradesView() {
                     <thead>
                       <tr className="bg-bg-subtle border-b border-border-subtle">
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                          Title
+                          {t('assignment')}
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                          Type
+                          {t('type')}
                         </th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-                          Points
+                          {t('points')}
                         </th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-                          Weight
+                          {t('weight')}
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                          Due Date
+                          {t('dueDate')}
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                          Actions
+                          {t('actions')}
                         </th>
                       </tr>
                     </thead>
@@ -315,12 +318,12 @@ function TeacherGradesView() {
                                   )}
                                   {isOverdue && (
                                     <span className="ml-1.5 inline-flex items-center rounded-full bg-red-100 px-1.5 py-0.5 text-xs text-red-700">
-                                      Overdue
+                                      {t('overdue')}
                                     </span>
                                   )}
                                 </span>
                               ) : (
-                                <span className="text-text-muted">No due date</span>
+                                <span className="text-text-muted">{t('noDueDate')}</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
@@ -338,7 +341,7 @@ function TeacherGradesView() {
                                 }}
                                 className="rounded-md bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 transition-colors"
                               >
-                                Grade
+                                {t('grade')}
                               </button>
                             </td>
                           </tr>
@@ -353,7 +356,7 @@ function TeacherGradesView() {
 
           {/* Class grades table */}
           <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
-            <h2 className="text-sm font-semibold text-text-secondary">All Grades for Class</h2>
+            <h2 className="text-sm font-semibold text-text-secondary">{t('allGradesForClass')}</h2>
             {gradesLoading ? (
               <div className="flex justify-center py-6">
                 <Spinner size="md" />
@@ -367,8 +370,8 @@ function TeacherGradesView() {
 
       {!selectedClassId && !classesLoading && (
         <EmptyState
-          title="Select a class to view grades"
-          description="Choose a class from the selector above to see assignments and grades."
+          title={t('selectClassToView')}
+          description={t('selectClassDescription')}
         />
       )}
     </div>
@@ -389,6 +392,8 @@ interface StudentEnrollmentSummary {
 }
 
 function StudentGradesView() {
+  const { t } = useTranslation('grades');
+
   const [enrollments, setEnrollments] = useState<StudentEnrollmentSummary[]>([]);
   const [enrollmentsLoading, setEnrollmentsLoading] = useState(true);
   const [enrollmentsError, setEnrollmentsError] = useState<string | null>(null);
@@ -409,13 +414,13 @@ function StudentGradesView() {
           setSelectedEnrollmentId(res.data.data[0].enrollmentId);
         }
       } catch {
-        setEnrollmentsError('Failed to load enrollments.');
+        setEnrollmentsError(t('loadEnrollmentsError'));
       } finally {
         setEnrollmentsLoading(false);
       }
     };
     fetchEnrollments();
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!selectedEnrollmentId) return;
@@ -428,13 +433,13 @@ function StudentGradesView() {
         );
         setGrades(res.data.data);
       } catch {
-        setGradesError('Failed to load grades.');
+        setGradesError(t('loadError'));
       } finally {
         setGradesLoading(false);
       }
     };
     fetchGrades();
-  }, [selectedEnrollmentId]);
+  }, [selectedEnrollmentId, t]);
 
   if (enrollmentsLoading) {
     return (
@@ -453,8 +458,8 @@ function StudentGradesView() {
   if (!enrollments.length) {
     return (
       <EmptyState
-        title="No enrollments found"
-        description="You are not enrolled in any classes yet."
+        title={t('noEnrollments')}
+        description={t('noEnrollmentsDescription')}
       />
     );
   }
@@ -463,7 +468,7 @@ function StudentGradesView() {
     <div className="space-y-6">
       {/* Enrollment tabs */}
       <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-semibold text-text-secondary">Your Enrolled Classes</h2>
+        <h2 className="text-sm font-semibold text-text-secondary">{t('enrolledClasses')}</h2>
         <select
           value={selectedEnrollmentId ?? ''}
           onChange={(e) => setSelectedEnrollmentId(Number(e.target.value) || null)}
@@ -479,7 +484,7 @@ function StudentGradesView() {
 
       {/* Grades table */}
       <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
-        <h2 className="text-sm font-semibold text-text-secondary">Grades</h2>
+        <h2 className="text-sm font-semibold text-text-secondary">{t('title')}</h2>
         {gradesError && <Alert variant="error" message={gradesError} />}
         {gradesLoading ? (
           <div className="flex justify-center py-6">
@@ -498,6 +503,7 @@ function StudentGradesView() {
 // ---------------------------------------------------------------------------
 
 export default function GradesPage() {
+  const { t } = useTranslation('grades');
   const user = useAuthStore((s) => s.user);
   const isTeacherOrAdmin = user?.roles?.some((r) =>
     ['Teacher', 'Administrator'].includes(r)
@@ -505,7 +511,7 @@ export default function GradesPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-text-primary">Grades</h1>
+      <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
       {isTeacherOrAdmin ? <TeacherGradesView /> : <StudentGradesView />}
     </div>
   );

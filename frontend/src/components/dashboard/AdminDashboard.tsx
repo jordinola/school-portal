@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   LineChart,
   Line,
@@ -54,6 +55,7 @@ interface AdminDashboardData {
 }
 
 export function AdminDashboard() {
+  const { t } = useTranslation('dashboard');
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +88,7 @@ export function AdminDashboard() {
         }
       } catch {
         if (!cancelled) {
-          setError('Failed to load analytics data. Please try again later.');
+          setError(t('loadError'));
         }
       } finally {
         if (!cancelled) {
@@ -112,7 +114,7 @@ export function AdminDashboard() {
   if (error || !data) {
     return (
       <div className="py-12">
-        <EmptyState title="Unable to load dashboard" description={error ?? undefined} />
+        <EmptyState title={t('unableToLoad')} description={error ?? undefined} />
       </div>
     );
   }
@@ -133,12 +135,12 @@ export function AdminDashboard() {
       {/* Row 1 — Overview stat cards                                          */}
       {/* ------------------------------------------------------------------ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard title="Total Students" value={overview.totalStudents ?? 0} color="blue" />
-        <StatCard title="Total Teachers" value={overview.totalTeachers ?? 0} color="green" />
-        <StatCard title="Total Courses" value={overview.totalCourses ?? 0} color="purple" />
-        <StatCard title="Total Classes" value={overview.totalClasses ?? 0} color="orange" />
+        <StatCard title={t('totalStudents')} value={overview.totalStudents ?? 0} color="blue" />
+        <StatCard title={t('totalTeachers')} value={overview.totalTeachers ?? 0} color="green" />
+        <StatCard title={t('totalCourses')} value={overview.totalCourses ?? 0} color="purple" />
+        <StatCard title={t('totalClasses')} value={overview.totalClasses ?? 0} color="orange" />
         <StatCard
-          title="Active Enrollments"
+          title={t('activeEnrollments')}
           value={overview.activeEnrollments ?? 0}
           color="red"
         />
@@ -148,9 +150,9 @@ export function AdminDashboard() {
       {/* Row 2 — Enrollment trend line chart                                  */}
       {/* ------------------------------------------------------------------ */}
       <div className="bg-bg-surface rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-text-secondary mb-4">Enrollment Trend</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('enrollmentTrend')}</h3>
         {enrollmentTrend.length === 0 ? (
-          <EmptyState title="No enrollment trend data available" />
+          <EmptyState title={t('noEnrollmentData')} />
         ) : (
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={enrollmentTrend}>
@@ -180,7 +182,7 @@ export function AdminDashboard() {
                 strokeWidth={2}
                 dot={{ r: 4, fill: '#3b82f6' }}
                 activeDot={{ r: 6 }}
-                name="Enrollments"
+                name={t('enrollments')}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -194,13 +196,13 @@ export function AdminDashboard() {
         {/* Attendance pie */}
         <div className="bg-bg-surface rounded-xl shadow-sm p-6">
           <h3 className="text-base font-semibold text-text-secondary mb-1">
-            Attendance Breakdown
+            {t('attendanceBreakdown')}
           </h3>
           <p className="text-xs text-text-muted mb-4">
-            Overall rate: {(attendance.attendanceRate ?? 0).toFixed(1)}%
+            {t('overallRate', { rate: (attendance.attendanceRate ?? 0).toFixed(1) })}
           </p>
           {attendance.totalRecords === 0 ? (
-            <EmptyState title="No attendance records available" />
+            <EmptyState title={t('noAttendanceData')} />
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
@@ -240,10 +242,10 @@ export function AdminDashboard() {
         {/* Grade distribution bar */}
         <div className="bg-bg-surface rounded-xl shadow-sm p-6">
           <h3 className="text-base font-semibold text-text-secondary mb-4">
-            Grade Distribution
+            {t('gradeDistribution')}
           </h3>
           {grades.length === 0 ? (
-            <EmptyState title="No grade data available" />
+            <EmptyState title={t('noGradeData')} />
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={grades} barSize={40}>
@@ -266,7 +268,7 @@ export function AdminDashboard() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="count" fill={GRADE_BAR_COLOR} radius={[4, 4, 0, 0]} name="Students" />
+                <Bar dataKey="count" fill={GRADE_BAR_COLOR} radius={[4, 4, 0, 0]} name={t('students')} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -277,25 +279,25 @@ export function AdminDashboard() {
       {/* Row 4 — Top classes table                                            */}
       {/* ------------------------------------------------------------------ */}
       <div className="bg-bg-surface rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-text-secondary mb-4">Top Performing Classes</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('topClasses')}</h3>
         {topClasses.length === 0 ? (
-          <EmptyState title="No class data available" />
+          <EmptyState title={t('noClassData')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead>
                 <tr className="border-b border-border-subtle">
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
-                    Class Name
+                    {t('className')}
                   </th>
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
-                    Course Code
+                    {t('courseCode')}
                   </th>
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    Avg Grade
+                    {t('avgGrade')}
                   </th>
                   <th className="pb-3 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    Students
+                    {t('students')}
                   </th>
                 </tr>
               </thead>

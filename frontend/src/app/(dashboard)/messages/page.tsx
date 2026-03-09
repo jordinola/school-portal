@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -133,6 +134,7 @@ function ConversationPanel({
   partnerName,
   currentUserId,
 }: ConversationPanelProps) {
+  const { t } = useTranslation('messages');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -153,11 +155,11 @@ function ConversationPanel({
       );
       setMessages(response.data.data);
     } catch {
-      setError('Failed to load conversation.');
+      setError(t('loadError'));
     } finally {
       setIsLoading(false);
     }
-  }, [partnerId]);
+  }, [partnerId, t]);
 
   useEffect(() => {
     fetchMessages();
@@ -209,7 +211,7 @@ function ConversationPanel({
       setNewMessage('');
       inputRef.current?.focus();
     } catch {
-      setSendError('Failed to send message. Please try again.');
+      setSendError(t('sendError'));
     } finally {
       setIsSending(false);
     }
@@ -231,7 +233,6 @@ function ConversationPanel({
         </div>
         <div>
           <p className="text-sm font-semibold text-text-primary">{partnerName}</p>
-          <p className="text-xs text-text-muted">Conversation</p>
         </div>
       </div>
 
@@ -250,7 +251,7 @@ function ConversationPanel({
         {!isLoading && !error && messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full py-16 text-center">
             <p className="text-sm text-text-muted">
-              No messages yet. Start the conversation!
+              {t('noMessages')}
             </p>
           </div>
         )}
@@ -284,7 +285,7 @@ function ConversationPanel({
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={`Message ${partnerName}… (Enter to send, Shift+Enter for newline)`}
+            placeholder={t('typeMessage')}
             className="flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 max-h-32 overflow-y-auto"
           />
           <button
@@ -292,7 +293,7 @@ function ConversationPanel({
             onClick={handleSend}
             disabled={!newMessage.trim() || isSending}
             className="shrink-0 rounded-xl bg-primary p-2.5 text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="Send message"
+            aria-label={t('send')}
           >
             {isSending ? (
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -323,6 +324,7 @@ function ConversationPanel({
 // ---------------------------------------------------------------------------
 
 export default function MessagesPage() {
+  const { t } = useTranslation('messages');
   const { user } = useAuthStore();
   const currentUserId = user?.id ?? 0;
 
@@ -345,12 +347,12 @@ export default function MessagesPage() {
         setActiveThread(data[0]);
       }
     } catch {
-      setInboxError('Failed to load inbox.');
+      setInboxError(t('loadError'));
     } finally {
       setIsLoadingInbox(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchInbox();
@@ -360,8 +362,8 @@ export default function MessagesPage() {
   const handleSelectThread = (thread: InboxThread) => {
     setActiveThread(thread);
     setThreads((prev) =>
-      prev.map((t) =>
-        t.partnerId === thread.partnerId ? { ...t, unreadCount: 0 } : t
+      prev.map((th) =>
+        th.partnerId === thread.partnerId ? { ...th, unreadCount: 0 } : th
       )
     );
   };
@@ -369,7 +371,7 @@ export default function MessagesPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">Messages</h1>
+        <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
       </div>
 
       <div className="flex h-[calc(100vh-10rem)] rounded-2xl border border-border-subtle bg-bg-surface shadow-sm overflow-hidden">
@@ -379,7 +381,7 @@ export default function MessagesPage() {
         <div className="w-72 shrink-0 flex flex-col border-r border-border-subtle">
           {/* Inbox header */}
           <div className="px-4 py-3 border-b border-border-subtle">
-            <h2 className="text-sm font-semibold text-text-secondary">Inbox</h2>
+            <h2 className="text-sm font-semibold text-text-secondary">{t('inbox')}</h2>
           </div>
 
           {/* Thread list */}
@@ -399,8 +401,8 @@ export default function MessagesPage() {
             {!isLoadingInbox && !inboxError && threads.length === 0 && (
               <div className="px-4 py-8">
                 <EmptyState
-                  title="No messages"
-                  description="Your inbox is empty."
+                  title={t('noMessages')}
+                  description={t('noMessagesDescription')}
                 />
               </div>
             )}
@@ -432,8 +434,8 @@ export default function MessagesPage() {
           ) : (
             <div className="flex h-full items-center justify-center">
               <EmptyState
-                title="Select a conversation"
-                description="Choose a message from your inbox to start chatting."
+                title={t('selectConversation')}
+                description={t('selectConversationDesc')}
               />
             </div>
           )}

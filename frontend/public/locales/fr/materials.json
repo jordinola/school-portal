@@ -1,0 +1,21 @@
+{
+  "title": "Matériaux",
+  "addCourseMaterial": "Ajouter un matériau de cours",
+  "addMaterial": "Ajouter un matériau",
+  "adding": "Ajout en cours...",
+  "addError": "Échec de l'ajout du matériau. Veuillez réessayer.",
+  "materialTitle": "Titre",
+  "type": "Type",
+  "storageProvider": "Fournisseur de stockage",
+  "fileUrl": "URL du fichier",
+  "fileSizeMb": "Taille du fichier (Mo)",
+  "noMaterialsTitle": "Aucun matériau",
+  "noMaterialsDescription": "Aucun matériau disponible pour ce cours",
+  "upload": "Téléverser un fichier",
+  "download": "Télécharger",
+  "fileName": "Nom du fichier",
+  "fileType": "Type",
+  "uploadedBy": "Téléversé par",
+  "uploadDate": "Date de téléversement",
+  "deleteConfirm": "Êtes-vous sûr de vouloir supprimer ce matériau ?"
+}

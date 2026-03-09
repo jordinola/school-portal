@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
@@ -41,6 +42,8 @@ interface AttendanceMarkerProps {
 }
 
 export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
+  const { t } = useTranslation('attendance');
+
   const [students, setStudents] = useState<Student[]>([]);
   const [attendance, setAttendance] = useState<Record<number, AttendanceState>>({});
   const [loading, setLoading] = useState(true);
@@ -112,14 +115,14 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
 
         setAttendance(init);
       } catch {
-        setMessage({ type: 'error', text: 'Failed to load attendance data.' });
+        setMessage({ type: 'error', text: t('loadError') });
       } finally {
         setLoading(false);
       }
     };
 
     load();
-  }, [classId, date]);
+  }, [classId, date, t]);
 
   /**
    * Merge real-time socket updates into the local attendance state.
@@ -180,11 +183,22 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
       const axiosError = err as { response?: { data?: { error?: string } } };
       setMessage({
         type: 'error',
-        text: axiosError.response?.data?.error ?? 'Failed to save attendance.',
+        text: axiosError.response?.data?.error ?? t('saveError'),
       });
     } finally {
       setSaving(false);
     }
+  };
+
+  /** Map Status enum value to translation key */
+  const statusLabel = (st: Status): string => {
+    const keyMap: Record<Status, string> = {
+      Present: 'present',
+      Absent: 'absent',
+      Late: 'late',
+      Excused: 'excused',
+    };
+    return t(keyMap[st]);
   };
 
   if (loading) {
@@ -198,8 +212,8 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
   if (!students.length) {
     return (
       <EmptyState
-        title="No students enrolled"
-        description="There are no students enrolled in this class."
+        title={t('noStudentsEnrolled')}
+        description={t('noStudentsEnrolledDescription')}
       />
     );
   }
@@ -215,7 +229,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
             <tr className="bg-bg-subtle border-b border-border-subtle">
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 <div className="flex items-center gap-2">
-                  <span>Student</span>
+                  <span>{t('student')}</span>
                   {/* Live indicator — visible when a socket connection is active */}
                   {lastUpdate !== null && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-700">
@@ -229,10 +243,10 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                 </div>
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Status
+                {t('status')}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider w-56">
-                Notes
+                {t('notes')}
               </th>
             </tr>
           </thead>
@@ -290,7 +304,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                               : 'bg-bg-surface text-text-muted border-border hover:border-border hover:text-text-secondary'
                           }`}
                         >
-                          {st}
+                          {statusLabel(st)}
                         </button>
                       ))}
                     </div>
@@ -302,7 +316,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                       type="text"
                       value={state.notes}
                       onChange={(e) => setNotes(s.enrollmentId, e.target.value)}
-                      placeholder="Optional notes..."
+                      placeholder={t('notes')}
                       className="w-full text-xs rounded border border-border px-2 py-1.5 bg-bg-surface text-text-primary focus:border-blue-400 focus:outline-none"
                     />
                   </td>
@@ -322,7 +336,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
         >
           {saving && <Spinner size="sm" />}
-          {saving ? 'Saving...' : 'Save Attendance'}
+          {saving ? t('saving') : t('save')}
         </button>
       </div>
     </div>

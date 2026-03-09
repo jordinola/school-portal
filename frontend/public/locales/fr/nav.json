@@ -1,0 +1,20 @@
+{
+  "appName": "SchoolPortal",
+  "dashboard": "Tableau de bord",
+  "students": "Étudiants",
+  "teachers": "Professeurs",
+  "courses": "Cours",
+  "attendance": "Présence",
+  "grades": "Notes",
+  "announcements": "Annonces",
+  "calendar": "Calendrier",
+  "messages": "Messages",
+  "settings": "Paramètres",
+  "logout": "Déconnexion",
+  "notifications": "Notifications",
+  "markAllRead": "Tout marquer comme lu",
+  "noNotifications": "Vous n'avez aucune notification.",
+  "notificationsError": "Impossible de charger les notifications.",
+  "showingLatest": "Affichage des dernières {{count}} notification",
+  "showingLatest_other": "Affichage des dernières {{count}} notifications"
+}

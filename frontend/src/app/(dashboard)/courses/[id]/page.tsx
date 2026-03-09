@@ -2,6 +2,7 @@
 
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Badge } from '@/components/common/Badge';
 import { Spinner } from '@/components/ui/Spinner';
@@ -41,6 +42,8 @@ function formatDate(dateStr?: string): string {
 
 export default function CourseDetailPage({ params }: CourseDetailPageProps) {
   const { id } = use(params);
+  const { t } = useTranslation('courses');
+  const { t: tCommon } = useTranslation('common');
 
   const [course, setCourse] = useState<(Course & { classSections?: ClassSection[] }) | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -56,14 +59,14 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
         const response = await apiClient.get<CourseDetailResponse>(`/api/courses/${id}`);
         setCourse(response.data.data);
       } catch {
-        setError('Failed to load course details. Please try again.');
+        setError(t('loadError'));
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchCourse();
-  }, [id]);
+  }, [id, t]);
 
   if (isLoading) {
     return (
@@ -76,12 +79,12 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
   if (error || !course) {
     return (
       <div className="max-w-4xl mx-auto space-y-4">
-        <Alert variant="error" message={error ?? 'Course not found.'} />
+        <Alert variant="error" message={error ?? t('notFound')} />
         <Link
           href="/courses"
           className="inline-flex items-center gap-1 text-sm text-primary-text hover:text-primary-text font-medium"
         >
-          &larr; Back to Courses
+          &larr; {t('back')}
         </Link>
       </div>
     );
@@ -96,7 +99,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
         href="/courses"
         className="inline-flex items-center gap-1 text-sm text-primary-text hover:text-primary-text font-medium"
       >
-        &larr; Back to Courses
+        &larr; {t('back')}
       </Link>
 
       {/* Course header card */}
@@ -112,7 +115,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {course.isMandatory && <Badge variant="yellow" label="Mandatory" />}
+            {course.isMandatory && <Badge variant="yellow" label={t('mandatory')} />}
             <Badge
               variant={course.status === 'Active' ? 'green' : 'gray'}
               label={course.status}
@@ -127,21 +130,21 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
 
       {/* Info grid */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <InfoTile label="Credits" value={course.credits !== undefined ? String(course.credits) : '—'} />
-        <InfoTile label="Grade Level" value={course.gradeLevel ?? '—'} />
-        <InfoTile label="Mandatory" value={course.isMandatory ? 'Yes' : 'No'} />
-        <InfoTile label="Status" value={course.status} />
+        <InfoTile label={t('credits')} value={course.credits !== undefined ? String(course.credits) : '—'} />
+        <InfoTile label={t('gradeLevel')} value={course.gradeLevel ?? '—'} />
+        <InfoTile label={t('mandatory')} value={course.isMandatory ? 'Yes' : 'No'} />
+        <InfoTile label={tCommon('status')} value={course.status} />
       </div>
 
       {/* Class sections */}
       <div className="rounded-xl border border-border-subtle bg-bg-surface shadow-sm overflow-hidden">
         <div className="border-b border-border-subtle px-6 py-4">
-          <h2 className="text-base font-semibold text-text-primary">Class Sections</h2>
+          <h2 className="text-base font-semibold text-text-primary">{t('classes')}</h2>
         </div>
 
         {sections.length === 0 ? (
           <div className="px-6 py-10 text-center">
-            <p className="text-sm text-text-muted">No class sections are assigned to this course yet.</p>
+            <p className="text-sm text-text-muted">{t('noClassSections')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -202,7 +205,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
                             }
                             className="inline-flex items-center gap-1 rounded-md border border-border bg-bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-subtle hover:text-primary-text"
                           >
-                            {isRosterOpen ? 'Hide' : 'View Roster'}
+                            {isRosterOpen ? t('hideRoster') : t('viewRoster')}
                           </button>
                         </td>
                       </tr>
@@ -215,7 +218,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
                             className="bg-primary-subtle/40 px-6 py-4"
                           >
                             <div className="mb-2 text-sm font-semibold text-text-secondary">
-                              Roster — {section.className}
+                              {t('roster')} — {section.className}
                             </div>
                             <ClassRoster classId={section.classId} />
                           </td>

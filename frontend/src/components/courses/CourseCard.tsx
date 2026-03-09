@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/common/Badge';
 import type { Course } from '@/types/course';
 
@@ -7,6 +8,8 @@ interface CourseCardProps {
 }
 
 export function CourseCard({ course }: CourseCardProps) {
+  const { t } = useTranslation('courses');
+
   return (
     <Link
       href={`/courses/${course.courseId}`}
@@ -27,19 +30,19 @@ export function CourseCard({ course }: CourseCardProps) {
         {course.department && <p>{course.department}</p>}
         {course.gradeLevel && (
           <p>
-            Grade Level: <span className="font-medium text-text-secondary">{course.gradeLevel}</span>
+            {t('gradeLevel')}: <span className="font-medium text-text-secondary">{course.gradeLevel}</span>
           </p>
         )}
         {course.credits !== undefined && (
           <p>
-            Credits: <span className="font-medium text-text-secondary">{course.credits}</span>
+            {t('credits')}: <span className="font-medium text-text-secondary">{course.credits}</span>
           </p>
         )}
       </div>
 
       {/* Badges row */}
       <div className="mt-4 flex flex-wrap gap-2">
-        {course.isMandatory && <Badge variant="yellow" label="Mandatory" />}
+        {course.isMandatory && <Badge variant="yellow" label={t('mandatory')} />}
         <Badge
           variant={course.status === 'Active' ? 'green' : 'gray'}
           label={course.status}

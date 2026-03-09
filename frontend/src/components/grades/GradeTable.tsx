@@ -1,6 +1,7 @@
 'use client';
 
 import { format, parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/common/Badge';
 import { EmptyState } from '@/components/common/EmptyState';
 import type { Grade, AssignmentType } from '@/types/grade';
@@ -57,11 +58,13 @@ function PercentCell({ percent }: { percent: number | null }) {
 }
 
 export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
+  const { t } = useTranslation('grades');
+
   if (!grades.length) {
     return (
       <EmptyState
-        title="No grades found"
-        description="There are no grade entries to display yet."
+        title={t('noGradesFound')}
+        description={t('noGradesFoundDescription')}
       />
     );
   }
@@ -73,26 +76,26 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
           <tr className="bg-bg-subtle border-b border-border-subtle">
             {showStudent && (
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Student
+                {t('student')}
               </th>
             )}
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Assignment
+              {t('assignment')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Type
+              {t('type')}
             </th>
             <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-              Score
+              {t('score')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Grade
+              {t('grade')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Feedback
+              {t('feedback')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Date
+              {t('date')}
             </th>
           </tr>
         </thead>
@@ -136,7 +139,7 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
                   <PercentCell percent={percent} />
                 </td>
                 <td className="px-4 py-3 text-text-secondary max-w-xs truncate">
-                  {grade.feedback ?? <span className="text-text-muted italic">No feedback</span>}
+                  {grade.feedback ?? <span className="text-text-muted italic">{t('noFeedback')}</span>}
                 </td>
                 <td className="px-4 py-3 text-text-muted whitespace-nowrap">
                   {grade.gradedDate

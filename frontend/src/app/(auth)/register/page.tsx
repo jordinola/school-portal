@@ -1,49 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Spinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
 
 const ROLE_OPTIONS = [
-  { value: 'administrator', label: 'Administrator' },
-  { value: 'teacher', label: 'Teacher' },
-  { value: 'student', label: 'Student' },
-  { value: 'parent', label: 'Parent' },
-  { value: 'staff', label: 'Staff' },
+  { value: 'administrator' },
+  { value: 'teacher' },
+  { value: 'student' },
+  { value: 'parent' },
+  { value: 'staff' },
 ] as const;
 
-const schema = yup.object({
-  username: yup
-    .string()
-    .min(3, 'Username must be at least 3 characters')
-    .required('Username is required'),
-  email: yup.string().email('Invalid email address').required('Email is required'),
-  firstName: yup.string().required('First name is required'),
-  lastName: yup.string().required('Last name is required'),
-  password: yup
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .required('Password is required'),
-  confirmPassword: yup
-    .string()
-    .oneOf([yup.ref('password')], 'Passwords do not match')
-    .required('Please confirm your password'),
-  role: yup
-    .string()
-    .oneOf(
-      ROLE_OPTIONS.map((r) => r.value),
-      'Please select a valid role'
-    )
-    .required('Role is required'),
-});
+type RoleValue = (typeof ROLE_OPTIONS)[number]['value'];
 
-type FormData = yup.InferType<typeof schema>;
+type FormData = {
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  confirmPassword: string;
+  role: RoleValue;
+};
 
 interface RegisterApiResponse {
   data: {
@@ -62,6 +48,39 @@ export default function RegisterPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const { t } = useTranslation(['auth', 'common']);
+
+  const schema = useMemo(
+    () =>
+      yup.object({
+        username: yup
+          .string()
+          .min(3, t('auth:register.validation.usernameMin'))
+          .required(t('auth:register.validation.usernameRequired')),
+        email: yup
+          .string()
+          .email(t('auth:register.validation.emailInvalid'))
+          .required(t('auth:register.validation.emailRequired')),
+        firstName: yup.string().required(t('auth:register.validation.firstNameRequired')),
+        lastName: yup.string().required(t('auth:register.validation.lastNameRequired')),
+        password: yup
+          .string()
+          .min(8, t('auth:register.validation.passwordMin'))
+          .required(t('auth:register.validation.passwordRequired')),
+        confirmPassword: yup
+          .string()
+          .oneOf([yup.ref('password')], t('auth:register.validation.passwordsMustMatch'))
+          .required(t('auth:register.validation.confirmPasswordRequired')),
+        role: yup
+          .string()
+          .oneOf(
+            ROLE_OPTIONS.map((r) => r.value),
+            t('auth:register.validation.roleInvalid')
+          )
+          .required(t('auth:register.validation.roleRequired')) as yup.StringSchema<RoleValue>,
+      }),
+    [t]
+  );
 
   const {
     register,
@@ -80,7 +99,7 @@ export default function RegisterPage() {
 
     try {
       await apiClient.post<RegisterApiResponse>('/api/auth/register', payload);
-      setSuccessMessage('Account created successfully. Redirecting to sign in...');
+      setSuccessMessage(t('auth:register.successMessage'));
       setTimeout(() => {
         router.push('/login');
       }, 1500);
@@ -89,8 +108,19 @@ export default function RegisterPage() {
         err instanceof Error && 'response' in err
           ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
           : undefined;
-      setError(message ?? 'Registration failed. Please try again.');
+      setError(message ?? t('auth:register.errorFallback'));
     }
+  };
+
+  const getRoleLabel = (value: RoleValue): string => {
+    const labelMap: Record<RoleValue, string> = {
+      administrator: t('common:administrator'),
+      teacher: t('common:teacher'),
+      student: t('common:student'),
+      parent: t('common:parent'),
+      staff: t('common:staff'),
+    };
+    return labelMap[value];
   };
 
   return (
@@ -103,8 +133,8 @@ export default function RegisterPage() {
               <span className="text-white font-bold text-lg">SP</span>
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-text-primary">Create Account</h1>
-          <p className="text-sm text-text-muted">Register a new portal account</p>
+          <h1 className="text-2xl font-bold text-text-primary">{t('auth:appTitle')}</h1>
+          <p className="text-sm text-text-muted">{t('auth:register.subtitle')}</p>
         </div>
 
         {/* Feedback */}
@@ -116,7 +146,7 @@ export default function RegisterPage() {
           {/* Username */}
           <div>
             <label htmlFor="username" className="block text-sm font-medium text-text-secondary mb-1">
-              Username
+              {t('auth:register.usernameLabel')}
             </label>
             <input
               id="username"
@@ -134,7 +164,7 @@ export default function RegisterPage() {
           {/* Email */}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-text-secondary mb-1">
-              Email
+              {t('auth:register.emailLabel')}
             </label>
             <input
               id="email"
@@ -153,7 +183,7 @@ export default function RegisterPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-text-secondary mb-1">
-                First Name
+                {t('auth:register.firstNameLabel')}
               </label>
               <input
                 id="firstName"
@@ -170,7 +200,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-text-secondary mb-1">
-                Last Name
+                {t('auth:register.lastNameLabel')}
               </label>
               <input
                 id="lastName"
@@ -189,7 +219,7 @@ export default function RegisterPage() {
           {/* Role */}
           <div>
             <label htmlFor="role" className="block text-sm font-medium text-text-secondary mb-1">
-              Role
+              {t('auth:register.roleLabel')}
             </label>
             <select
               id="role"
@@ -197,10 +227,10 @@ export default function RegisterPage() {
               disabled={isSubmitting}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-bg-subtle disabled:text-text-muted bg-bg-surface"
             >
-              <option value="">Select a role...</option>
+              <option value="">{t('auth:register.selectRole')}</option>
               {ROLE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {getRoleLabel(opt.value)}
                 </option>
               ))}
             </select>
@@ -212,7 +242,7 @@ export default function RegisterPage() {
           {/* Password */}
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-text-secondary mb-1">
-              Password
+              {t('auth:register.passwordLabel')}
             </label>
             <input
               id="password"
@@ -233,7 +263,7 @@ export default function RegisterPage() {
               htmlFor="confirmPassword"
               className="block text-sm font-medium text-text-secondary mb-1"
             >
-              Confirm Password
+              {t('auth:register.confirmPasswordLabel')}
             </label>
             <input
               id="confirmPassword"
@@ -254,17 +284,17 @@ export default function RegisterPage() {
             className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting && <Spinner size="sm" />}
-            {isSubmitting ? 'Creating account...' : 'Create Account'}
+            {isSubmitting ? t('auth:register.submitting') : t('auth:register.submit')}
           </button>
         </form>
 
         <p className="text-center text-sm text-text-muted">
-          Already have an account?{' '}
+          {t('auth:register.hasAccount')}{' '}
           <Link
             href="/login"
             className="font-medium text-primary-text hover:text-primary-text transition-colors"
           >
-            Sign in
+            {t('auth:register.signIn')}
           </Link>
         </p>
       </div>

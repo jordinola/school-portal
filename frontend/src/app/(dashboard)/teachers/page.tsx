@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Teacher } from '@/types/teacher';
 import { TeacherCard } from '@/components/teachers/TeacherCard';
@@ -10,6 +11,7 @@ import { SkeletonCard } from '@/components/common/SkeletonCard';
 import apiClient from '@/lib/axios';
 
 export default function TeachersPage() {
+  const { t } = useTranslation('teachers');
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.roles?.includes('Administrator');
 
@@ -57,7 +59,7 @@ export default function TeachersPage() {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-text-primary">Teachers</h1>
+          <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
           {!loading && (
             <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
               {total}
@@ -66,7 +68,7 @@ export default function TeachersPage() {
         </div>
         {isAdmin && (
           <button className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors">
-            Add Teacher
+            {t('addTeacher')}
           </button>
         )}
       </div>
@@ -75,14 +77,14 @@ export default function TeachersPage() {
       <div className="flex flex-col sm:flex-row gap-3">
         <input
           type="text"
-          placeholder="Search by name, email, or employee number..."
+          placeholder={t('searchPlaceholder')}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
         <input
           type="text"
-          placeholder="Filter by department..."
+          placeholder={t('filterByDepartment')}
           value={department}
           onChange={(e) => {
             setDepartment(e.target.value);
@@ -102,8 +104,8 @@ export default function TeachersPage() {
       ) : teachers.length === 0 ? (
         <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm overflow-hidden">
           <EmptyState
-            title="No teachers found"
-            description="Try adjusting your search or department filter"
+            title={t('noTeachersTitle')}
+            description={t('noTeachersDescription')}
           />
         </div>
       ) : (

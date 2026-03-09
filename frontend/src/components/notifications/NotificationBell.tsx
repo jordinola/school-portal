@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { formatDistanceToNow } from 'date-fns';
 import type { Notification } from '@/types/notification';
@@ -98,6 +99,7 @@ const POLL_INTERVAL_MS = 30_000;
 const MAX_NOTIFICATIONS = 10;
 
 export function NotificationBell() {
+  const { t } = useTranslation('nav');
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -142,11 +144,11 @@ export function NotificationBell() {
       );
       setNotifications(response.data.data);
     } catch {
-      setListError('Could not load notifications.');
+      setListError(t('notificationsError'));
     } finally {
       setIsFetchingList(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (isOpen) {
@@ -222,7 +224,7 @@ export function NotificationBell() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className="relative rounded-lg p-2 text-text-muted hover:bg-bg-subtle hover:text-text-secondary transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
-        aria-label={`Notifications${hasUnread ? ` (${unreadCount} unread)` : ''}`}
+        aria-label={`${t('notifications')}${hasUnread ? ` (${unreadCount})` : ''}`}
         aria-haspopup="true"
         aria-expanded={isOpen}
       >
@@ -240,18 +242,18 @@ export function NotificationBell() {
           ref={panelRef}
           className="absolute right-0 top-full mt-2 w-80 rounded-xl bg-bg-surface shadow-xl border border-border-subtle z-50 overflow-hidden"
           role="region"
-          aria-label="Notifications panel"
+          aria-label={t('notifications')}
         >
           {/* Panel header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
-            <h3 className="text-sm font-semibold text-text-primary">Notifications</h3>
+            <h3 className="text-sm font-semibold text-text-primary">{t('notifications')}</h3>
             {hasUnread && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
                 className="text-xs text-primary-text hover:text-primary-hover font-medium transition-colors"
               >
-                Mark all read
+                {t('markAllRead')}
               </button>
             )}
           </div>
@@ -270,7 +272,7 @@ export function NotificationBell() {
 
             {!isFetchingList && !listError && notifications.length === 0 && (
               <p className="px-4 py-8 text-center text-sm text-text-muted">
-                You have no notifications.
+                {t('noNotifications')}
               </p>
             )}
 
@@ -289,8 +291,7 @@ export function NotificationBell() {
           {notifications.length > 0 && (
             <div className="border-t border-border-subtle px-4 py-2.5 text-center">
               <span className="text-xs text-text-muted">
-                Showing latest {notifications.length} notification
-                {notifications.length === 1 ? '' : 's'}
+                {t('showingLatest', { count: notifications.length })}
               </span>
             </div>
           )}

@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { Student, ReportCard, StudentEnrollment } from '@/types/student';
@@ -10,7 +11,6 @@ import { ReportCardTable } from '@/components/students/ReportCardTable';
 import { Spinner } from '@/components/ui/Spinner';
 
 type Tab = 'Overview' | 'Medical' | 'Enrollments' | 'Report Card';
-const TABS: Tab[] = ['Overview', 'Medical', 'Enrollments', 'Report Card'];
 
 type BadgeVariant = 'green' | 'red' | 'blue' | 'yellow' | 'gray';
 
@@ -27,10 +27,18 @@ export default function StudentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { t } = useTranslation('students');
   const user = useAuthStore((s) => s.user);
   const canViewMedical = user?.roles?.some((r) =>
     ['Administrator', 'Teacher'].includes(r)
   );
+
+  const TABS: { key: Tab; label: string }[] = [
+    { key: 'Overview', label: t('tabOverview') },
+    { key: 'Medical', label: t('tabMedical') },
+    { key: 'Enrollments', label: t('tabEnrollments') },
+    { key: 'Report Card', label: t('tabReportCard') },
+  ];
 
   const [student, setStudent] = useState<Student | null>(null);
   const [reportCard, setReportCard] = useState<ReportCard[]>([]);
@@ -64,9 +72,9 @@ export default function StudentDetailPage({
   if (notFound || !student) {
     return (
       <div className="text-center py-20">
-        <p className="text-text-muted">Student not found.</p>
+        <p className="text-text-muted">{t('notFound')}</p>
         <Link href="/students" className="mt-4 inline-block text-sm text-primary-text hover:underline">
-          Back to Students
+          {t('back')}
         </Link>
       </div>
     );
@@ -83,7 +91,7 @@ export default function StudentDetailPage({
         href="/students"
         className="inline-flex items-center gap-1 text-sm text-primary-text hover:underline"
       >
-        &#8592; Back to Students
+        &#8592; {t('back')}
       </Link>
 
       {/* Header card */}
@@ -119,17 +127,17 @@ export default function StudentDetailPage({
       {/* Tabs */}
       <div className="border-b border-border">
         <nav className="-mb-px flex gap-6 overflow-x-auto">
-          {TABS.map((tab) => (
+          {TABS.map(({ key, label }) => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
+              key={key}
+              onClick={() => setActiveTab(key)}
               className={`whitespace-nowrap pb-3 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === tab
+                activeTab === key
                   ? 'border-primary text-primary-text'
                   : 'border-transparent text-text-muted hover:text-text-secondary'
               }`}
             >
-              {tab}
+              {label}
             </button>
           ))}
         </nav>
@@ -141,17 +149,17 @@ export default function StudentDetailPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {(
               [
-                ['Email', student.user.email],
-                ['Phone', student.user.phoneNumber ?? '—'],
+                [t('email'), student.user.email],
+                [t('phone'), student.user.phoneNumber ?? '—'],
                 [
-                  'Enrollment Date',
+                  t('enrollmentDate'),
                   new Date(student.enrollmentDate).toLocaleDateString(),
                 ],
-                ['Blood Group', student.bloodGroup ?? '—'],
-                ['Emergency Contact', student.emergencyContactName ?? '—'],
-                ['Emergency Phone', student.emergencyContactPhone ?? '—'],
+                [t('bloodGroup'), student.bloodGroup ?? '—'],
+                [t('emergencyContact'), student.emergencyContactName ?? '—'],
+                [t('emergencyPhone'), student.emergencyContactPhone ?? '—'],
                 [
-                  'Relationship',
+                  t('relationship'),
                   student.emergencyContactRelationship ?? '—',
                 ],
               ] as [string, string][]
@@ -173,25 +181,24 @@ export default function StudentDetailPage({
             <div className="space-y-6">
               <div>
                 <p className="text-xs text-text-muted uppercase tracking-wider">
-                  Medical Conditions
+                  {t('medicalConditions')}
                 </p>
                 <p className="mt-1 text-sm text-text-primary">
-                  {student.medicalConditions ?? 'None reported'}
+                  {student.medicalConditions ?? t('noneReported')}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-text-muted uppercase tracking-wider">
-                  Allergies
+                  {t('allergies')}
                 </p>
                 <p className="mt-1 text-sm text-text-primary">
-                  {student.allergies ?? 'None reported'}
+                  {student.allergies ?? t('noneReported')}
                 </p>
               </div>
             </div>
           ) : (
             <p className="text-center text-text-muted py-8">
-              Access restricted. Only administrators and teachers can view
-              medical information.
+              {t('medicalRestricted')}
             </p>
           ))}
 
@@ -199,14 +206,14 @@ export default function StudentDetailPage({
           <>
             {!student.enrollments || student.enrollments.length === 0 ? (
               <p className="text-center text-text-muted py-8">
-                No active enrollments
+                {t('noEnrollments')}
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-border-subtle">
                   <thead className="bg-bg-subtle">
                     <tr>
-                      {['Class', 'Course', 'Term', 'Teacher'].map((h) => (
+                      {[t('class'), t('course'), t('term'), t('teacher')].map((h) => (
                         <th
                           key={h}
                           className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"

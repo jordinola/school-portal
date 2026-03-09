@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { format, parseISO, isPast } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Badge } from '@/components/common/Badge';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -40,6 +41,8 @@ export function AssignmentList({
   canGrade = false,
   onGradeSubmitted,
 }: AssignmentListProps) {
+  const { t } = useTranslation('grades');
+
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,11 +66,11 @@ export function AssignmentList({
       );
       setAssignments(res.data.data);
     } catch {
-      setError('Failed to load assignments. Please try again.');
+      setError(t('loadClassError'));
     } finally {
       setLoading(false);
     }
-  }, [classId]);
+  }, [classId, t]);
 
   useEffect(() => {
     fetchAssignments();
@@ -93,8 +96,8 @@ export function AssignmentList({
   if (!assignments.length) {
     return (
       <EmptyState
-        title="No assignments yet"
-        description="No assignments have been created for this class."
+        title={t('noAssignments')}
+        description={t('noAssignmentsDescription')}
       />
     );
   }
@@ -117,23 +120,23 @@ export function AssignmentList({
           <thead>
             <tr className="bg-bg-subtle border-b border-border-subtle">
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Title
+                {t('assignment')}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Type
+                {t('type')}
               </th>
               <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-                Points
+                {t('points')}
               </th>
               <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
-                Weight
+                {t('weight')}
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                Due Date
+                {t('dueDate')}
               </th>
               {canGrade && (
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-                  Actions
+                  {t('actions')}
                 </th>
               )}
             </tr>
@@ -176,12 +179,12 @@ export function AssignmentList({
                         {format(parseISO(assignment.dueDate), 'MMM d, yyyy h:mm a')}
                         {isOverdue && (
                           <span className="ml-1.5 inline-flex items-center rounded-full bg-red-100 px-1.5 py-0.5 text-xs text-red-700">
-                            Overdue
+                            {t('overdue')}
                           </span>
                         )}
                       </span>
                     ) : (
-                      <span className="text-text-muted">No due date</span>
+                      <span className="text-text-muted">{t('noDueDate')}</span>
                     )}
                   </td>
                   {canGrade && (
@@ -209,7 +212,7 @@ export function AssignmentList({
                         disabled={!enrollmentId}
                         className="rounded-md bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 transition-colors"
                       >
-                        Grade
+                        {t('grade')}
                       </button>
                     </td>
                   )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Spinner } from '@/components/ui/Spinner';
 import { AdminDashboard } from '@/components/dashboard/AdminDashboard';
@@ -8,6 +9,7 @@ import { StudentDashboard } from '@/components/dashboard/StudentDashboard';
 
 export default function DashboardPage() {
   const { user, isAuthenticated } = useAuthStore();
+  const { t } = useTranslation('dashboard');
 
   // Guard: Zustand persisted store hydrates asynchronously on first render.
   // Show a centered spinner until the auth state is resolved.
@@ -23,7 +25,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-text-primary mb-6">Dashboard</h2>
+      <h2 className="text-2xl font-bold text-text-primary mb-6">{t('title')}</h2>
 
       {roles.includes('Administrator') && <AdminDashboard />}
       {!roles.includes('Administrator') && roles.includes('Teacher') && <TeacherDashboard />}
@@ -37,11 +39,10 @@ export default function DashboardPage() {
         !roles.includes('Student') && (
           <div className="bg-bg-surface rounded-xl shadow-sm p-10 text-center">
             <p className="text-text-muted text-lg">
-              Welcome, <span className="font-semibold text-text-primary">{user.name}</span>!
+              {t('welcome', { name: user.name })}
             </p>
             <p className="text-sm text-text-muted mt-2">
-              Your account does not have a dashboard configured yet. Please contact an
-              administrator.
+              {t('noRoleMessage')}
             </p>
           </div>
         )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { AttendanceMarker } from '@/components/attendance/AttendanceMarker';
@@ -16,6 +17,8 @@ import type { ClassSection } from '@/types/course';
 // ---------------------------------------------------------------------------
 
 function TeacherAttendanceView() {
+  const { t } = useTranslation('attendance');
+
   const [classes, setClasses] = useState<ClassSection[]>([]);
   const [classesLoading, setClassesLoading] = useState(true);
   const [classesError, setClassesError] = useState<string | null>(null);
@@ -33,13 +36,13 @@ function TeacherAttendanceView() {
         const res = await apiClient.get<{ data: ClassSection[] }>('/api/classes');
         setClasses(res.data.data);
       } catch {
-        setClassesError('Failed to load classes.');
+        setClassesError(t('loadClassesError'));
       } finally {
         setClassesLoading(false);
       }
     };
     fetchClasses();
-  }, []);
+  }, [t]);
 
   return (
     <div className="space-y-6">
@@ -48,12 +51,11 @@ function TeacherAttendanceView() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
           {/* Class selector */}
           <div className="flex flex-col gap-1 flex-1">
-            <label className="text-sm font-medium text-text-secondary">Class</label>
+            <label className="text-sm font-medium text-text-secondary">{t('selectClass')}</label>
             {classesError && <Alert variant="error" message={classesError} />}
             {classesLoading ? (
               <div className="flex items-center gap-2 text-sm text-text-muted">
                 <Spinner size="sm" />
-                Loading classes...
               </div>
             ) : (
               <select
@@ -76,7 +78,7 @@ function TeacherAttendanceView() {
 
           {/* Date picker */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-text-secondary">Date</label>
+            <label className="text-sm font-medium text-text-secondary">{t('selectDate')}</label>
             <input
               type="date"
               value={selectedDate}
@@ -96,13 +98,13 @@ function TeacherAttendanceView() {
           {/* Report toggle */}
           <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-text-secondary">Attendance Report</h2>
+              <h2 className="text-sm font-semibold text-text-secondary">{t('attendanceReport')}</h2>
               <button
                 type="button"
                 onClick={() => setShowReport((v) => !v)}
                 className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
               >
-                {showReport ? 'Hide Report' : 'Show Report'}
+                {showReport ? t('hideReport') : t('showReport')}
               </button>
             </div>
             {showReport && <AttendanceReport classId={selectedClassId} />}
@@ -111,8 +113,8 @@ function TeacherAttendanceView() {
       ) : (
         !classesLoading && (
           <EmptyState
-            title="Select a class and date"
-            description="Choose a class and a date above to mark or view attendance."
+            title={t('selectClassAndDate')}
+            description={t('selectClassAndDateDescription')}
           />
         )
       )}
@@ -143,6 +145,8 @@ const statusBadgeClass: Record<StudentAttendanceRecord['status'], string> = {
 };
 
 function StudentAttendanceView() {
+  const { t } = useTranslation('attendance');
+
   const [records, setRecords] = useState<StudentAttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -155,13 +159,24 @@ function StudentAttendanceView() {
         );
         setRecords(res.data.data);
       } catch {
-        setError('Failed to load your attendance records.');
+        setError(t('loadRecordsError'));
       } finally {
         setLoading(false);
       }
     };
     fetch();
-  }, []);
+  }, [t]);
+
+  /** Map status value to translated label */
+  const statusLabel = (status: StudentAttendanceRecord['status']): string => {
+    const keyMap: Record<StudentAttendanceRecord['status'], string> = {
+      Present: 'present',
+      Absent: 'absent',
+      Late: 'late',
+      Excused: 'excused',
+    };
+    return t(keyMap[status]);
+  };
 
   if (loading) {
     return (
@@ -178,8 +193,8 @@ function StudentAttendanceView() {
   if (!records.length) {
     return (
       <EmptyState
-        title="No attendance records"
-        description="No attendance has been recorded for you yet."
+        title={t('noRecords')}
+        description={t('noRecordsDescription')}
       />
     );
   }
@@ -190,16 +205,16 @@ function StudentAttendanceView() {
         <thead>
           <tr className="bg-bg-subtle border-b border-border-subtle">
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Date
+              {t('date')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Class
+              {t('class')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Status
+              {t('status')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Notes
+              {t('notes')}
             </th>
           </tr>
         </thead>
@@ -223,7 +238,7 @@ function StudentAttendanceView() {
                 <span
                   className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass[r.status]}`}
                 >
-                  {r.status}
+                  {statusLabel(r.status)}
                 </span>
               </td>
               <td className="px-4 py-3 text-text-muted">
@@ -242,6 +257,7 @@ function StudentAttendanceView() {
 // ---------------------------------------------------------------------------
 
 export default function AttendancePage() {
+  const { t } = useTranslation('attendance');
   const user = useAuthStore((s) => s.user);
   const isTeacherOrAdmin = user?.roles?.some((r) =>
     ['Teacher', 'Administrator'].includes(r)
@@ -249,7 +265,7 @@ export default function AttendancePage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-text-primary">Attendance</h1>
+      <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
       {isTeacherOrAdmin ? <TeacherAttendanceView /> : <StudentAttendanceView />}
     </div>
   );

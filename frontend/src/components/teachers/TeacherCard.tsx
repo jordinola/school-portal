@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { Teacher } from '@/types/teacher';
 import { Badge } from '@/components/common/Badge';
 
@@ -12,19 +13,21 @@ const EMPLOYMENT_COLORS: Record<string, BadgeVariant> = {
   Contract: 'yellow',
 };
 
-const EMPLOYMENT_LABELS: Record<string, string> = {
-  FullTime: 'Full-time',
-  PartTime: 'Part-time',
-  Contract: 'Contract',
-};
 
 interface TeacherCardProps {
   teacher: Teacher;
 }
 
 export function TeacherCard({ teacher }: TeacherCardProps) {
+  const { t } = useTranslation('teachers');
   const initials =
     `${teacher.user.firstName[0]}${teacher.user.lastName[0]}`.toUpperCase();
+
+  const employmentLabel: Record<string, string> = {
+    FullTime: t('fullTime'),
+    PartTime: t('partTime'),
+    Contract: t('contract'),
+  };
 
   return (
     <Link
@@ -71,7 +74,7 @@ export function TeacherCard({ teacher }: TeacherCardProps) {
         {teacher.employmentType && (
           <Badge
             variant={EMPLOYMENT_COLORS[teacher.employmentType] ?? 'gray'}
-            label={EMPLOYMENT_LABELS[teacher.employmentType] ?? teacher.employmentType}
+            label={employmentLabel[teacher.employmentType] ?? teacher.employmentType}
           />
         )}
         <Badge
