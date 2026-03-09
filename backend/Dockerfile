@@ -23,7 +23,7 @@ RUN npm install -g pnpm
 
 # Install only production dependencies
 COPY package.json ./
-RUN pnpm install --no-frozen-lockfile --prod
+RUN pnpm install --no-frozen-lockfile --prod --ignore-scripts
 
 # Copy compiled output
 COPY --from=builder /app/dist ./dist
