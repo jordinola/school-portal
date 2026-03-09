@@ -46,6 +46,9 @@ describe('Analytics Service', () => {
       const result = await analyticsService.getAdminOverview();
 
       expect(result.totalStudents).toBe(0);
+      expect(result.totalTeachers).toBe(0);
+      expect(result.totalCourses).toBe(0);
+      expect(result.totalClasses).toBe(0);
       expect(result.activeEnrollments).toBe(0);
     });
 
@@ -139,6 +142,277 @@ describe('Analytics Service', () => {
       const result = await analyticsService.getAttendanceSummary();
 
       expect(result.attendanceRate).toBe(0);
+    });
+  });
+
+  // ─── getAttendanceSummary — empty database ────────────────────────────────
+
+  describe('getAttendanceSummary — empty database', () => {
+    it('should return zero counts and 0 attendanceRate when no records exist', async () => {
+      (prisma.term.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.attendance.count as jest.Mock).mockResolvedValue(0);
+
+      const result = await analyticsService.getAttendanceSummary();
+
+      expect(result.totalRecords).toBe(0);
+      expect(result.presentCount).toBe(0);
+      expect(result.absentCount).toBe(0);
+      expect(result.lateCount).toBe(0);
+      expect(result.excusedCount).toBe(0);
+      // Must not be NaN or Infinity — division by zero is guarded in the service
+      expect(result.attendanceRate).toBe(0);
+      expect(Number.isFinite(result.attendanceRate)).toBe(true);
+      expect(Number.isNaN(result.attendanceRate)).toBe(false);
+    });
+
+    it('should scope query to current term when one is active', async () => {
+      const mockTerm = { termId: 7, isCurrent: true };
+      (prisma.term.findFirst as jest.Mock).mockResolvedValue(mockTerm);
+      (prisma.attendance.count as jest.Mock).mockResolvedValue(0);
+
+      await analyticsService.getAttendanceSummary();
+
+      // All count calls should include a class.termId filter
+      const calls = (prisma.attendance.count as jest.Mock).mock.calls;
+      for (const [args] of calls) {
+        expect(args).toEqual(
+          expect.objectContaining({
+            where: expect.objectContaining({
+              class: expect.objectContaining({ termId: 7 }),
+            }),
+          })
+        );
+      }
+    });
+  });
+
+  // ─── getAdminOverview — empty database ───────────────────────────────────
+
+  describe('getAdminOverview — empty database', () => {
+    it('should return zero counts for all entities', async () => {
+      (prisma.student.count as jest.Mock).mockResolvedValue(0);
+      (prisma.teacher.count as jest.Mock).mockResolvedValue(0);
+      (prisma.course.count as jest.Mock).mockResolvedValue(0);
+      (prisma.class.count as jest.Mock).mockResolvedValue(0);
+      (prisma.enrollment.count as jest.Mock).mockResolvedValue(0);
+
+      const result = await analyticsService.getAdminOverview();
+
+      expect(result.totalStudents).toBe(0);
+      expect(result.totalTeachers).toBe(0);
+      expect(result.totalCourses).toBe(0);
+      expect(result.totalClasses).toBe(0);
+      expect(result.activeEnrollments).toBe(0);
+    });
+  });
+
+  // ─── getEnrollmentTrend ───────────────────────────────────────────────────
+
+  describe('getEnrollmentTrend', () => {
+    it('should return an array of 6 monthly data points', async () => {
+      // The service queries enrollment.count once per month for the last 6 months
+      (prisma.enrollment.count as jest.Mock)
+        .mockResolvedValueOnce(5)
+        .mockResolvedValueOnce(8)
+        .mockResolvedValueOnce(12)
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(7)
+        .mockResolvedValueOnce(10);
+
+      const result = await analyticsService.getEnrollmentTrend();
+
+      expect(result).toHaveLength(6);
+      // Each point has a month label and a numeric count
+      for (const point of result) {
+        expect(typeof point.month).toBe('string');
+        expect(point.month.length).toBeGreaterThan(0);
+        expect(typeof point.count).toBe('number');
+      }
+      // Counts should match the mock values in order
+      expect(result.map((p) => p.count)).toEqual([5, 8, 12, 3, 7, 10]);
+    });
+
+    it('should scope each count query to a single calendar month boundary', async () => {
+      (prisma.enrollment.count as jest.Mock).mockResolvedValue(0);
+
+      await analyticsService.getEnrollmentTrend();
+
+      const calls = (prisma.enrollment.count as jest.Mock).mock.calls;
+      expect(calls).toHaveLength(6);
+      // Each call must include a date range filter
+      for (const [args] of calls) {
+        expect(args).toEqual(
+          expect.objectContaining({
+            where: expect.objectContaining({
+              enrollmentDate: expect.objectContaining({
+                gte: expect.any(Date),
+                lt: expect.any(Date),
+              }),
+            }),
+          })
+        );
+      }
+    });
+  });
+
+  // ─── getEnrollmentTrend — empty database ─────────────────────────────────
+
+  describe('getEnrollmentTrend — empty database', () => {
+    it('should return 6 points all with count 0 when no enrollments exist', async () => {
+      (prisma.enrollment.count as jest.Mock).mockResolvedValue(0);
+
+      const result = await analyticsService.getEnrollmentTrend();
+
+      expect(result).toHaveLength(6);
+      expect(result.every((p) => p.count === 0)).toBe(true);
+    });
+  });
+
+  // ─── getGradeDistribution — empty database ────────────────────────────────
+
+  describe('getGradeDistribution — empty database', () => {
+    it('should return 5 buckets all with count 0 when no grades exist', async () => {
+      (prisma.grade.findMany as jest.Mock).mockResolvedValue([]);
+
+      const result = await analyticsService.getGradeDistribution();
+
+      expect(result).toHaveLength(5);
+      for (const bucket of result) {
+        expect(bucket.count).toBe(0);
+        expect(typeof bucket.range).toBe('string');
+      }
+    });
+
+    it('should not throw when grade.findMany returns an empty array', async () => {
+      (prisma.grade.findMany as jest.Mock).mockResolvedValue([]);
+
+      await expect(analyticsService.getGradeDistribution()).resolves.not.toThrow();
+    });
+  });
+
+  // ─── getTopClasses ────────────────────────────────────────────────────────
+
+  describe('getTopClasses', () => {
+    it('should return entries sorted by averageGrade descending', async () => {
+      (prisma.class.findMany as jest.Mock).mockResolvedValue([
+        {
+          classId: 1,
+          className: 'Math 101',
+          course: { courseCode: 'MATH101' },
+          enrollments: [
+            {
+              grades: [
+                { pointsEarned: '80', assignment: { totalPoints: '100' } },
+                { pointsEarned: '90', assignment: { totalPoints: '100' } },
+              ],
+            },
+          ],
+        },
+        {
+          classId: 2,
+          className: 'Science 101',
+          course: { courseCode: 'SCI101' },
+          enrollments: [
+            {
+              grades: [
+                { pointsEarned: '95', assignment: { totalPoints: '100' } },
+              ],
+            },
+          ],
+        },
+      ]);
+
+      const result = await analyticsService.getTopClasses();
+
+      // Science 101 has average 95%, Math 101 has average 85%
+      expect(result[0]?.classId).toBe(2);
+      expect(result[1]?.classId).toBe(1);
+      expect(result[0]?.averageGrade).toBeCloseTo(95);
+      expect(result[1]?.averageGrade).toBeCloseTo(85);
+    });
+
+    it('should exclude classes with no enrolled students', async () => {
+      (prisma.class.findMany as jest.Mock).mockResolvedValue([
+        {
+          classId: 1,
+          className: 'Empty Class',
+          course: { courseCode: 'EMP001' },
+          enrollments: [], // no students
+        },
+        {
+          classId: 2,
+          className: 'Active Class',
+          course: { courseCode: 'ACT001' },
+          enrollments: [
+            {
+              grades: [{ pointsEarned: '70', assignment: { totalPoints: '100' } }],
+            },
+          ],
+        },
+      ]);
+
+      const result = await analyticsService.getTopClasses();
+
+      expect(result).toHaveLength(1);
+      expect(result[0]?.classId).toBe(2);
+    });
+
+    it('should return 0 averageGrade for a class where no grades have been given', async () => {
+      (prisma.class.findMany as jest.Mock).mockResolvedValue([
+        {
+          classId: 1,
+          className: 'Ungraded Class',
+          course: { courseCode: 'UNG001' },
+          enrollments: [
+            {
+              grades: [], // enrolled but no grades yet
+            },
+          ],
+        },
+      ]);
+
+      const result = await analyticsService.getTopClasses();
+
+      expect(result).toHaveLength(1);
+      expect(result[0]?.averageGrade).toBe(0);
+      expect(Number.isNaN(result[0]?.averageGrade)).toBe(false);
+    });
+
+    it('should respect the limit parameter', async () => {
+      const manyClasses = Array.from({ length: 10 }, (_, i) => ({
+        classId: i + 1,
+        className: `Class ${i + 1}`,
+        course: { courseCode: `CRS${String(i + 1).padStart(3, '0')}` },
+        enrollments: [
+          {
+            grades: [{ pointsEarned: String(60 + i), assignment: { totalPoints: '100' } }],
+          },
+        ],
+      }));
+      (prisma.class.findMany as jest.Mock).mockResolvedValue(manyClasses);
+
+      const result = await analyticsService.getTopClasses(3);
+
+      expect(result).toHaveLength(3);
+    });
+  });
+
+  // ─── getTopClasses — empty database ──────────────────────────────────────
+
+  describe('getTopClasses — empty database', () => {
+    it('should return an empty array when no classes exist', async () => {
+      (prisma.class.findMany as jest.Mock).mockResolvedValue([]);
+
+      const result = await analyticsService.getTopClasses();
+
+      expect(result).toEqual([]);
+      expect(Array.isArray(result)).toBe(true);
+    });
+
+    it('should not throw when class.findMany returns an empty array', async () => {
+      (prisma.class.findMany as jest.Mock).mockResolvedValue([]);
+
+      await expect(analyticsService.getTopClasses()).resolves.not.toThrow();
     });
   });
 });

@@ -15,7 +15,7 @@
 - TypeScript 5.9.3, Express 5, Prisma 7.4.2, Node 20+
 - `tsconfig.json`: strict mode, `skipLibCheck: true`, includes only `src/**/*`
 - Tests: jest 30 + ts-jest 29 (version mismatch — works at runtime, but upgrade to ts-jest 30 when feasible)
-- Test setup: `src/__tests__/setup.ts` mocks Prisma globally; all 26 tests pass
+- Test setup: `src/__tests__/setup.ts` mocks Prisma globally; 40 tests pass after bug-001 expansion
 
 ### Frontend (`/Users/james.ordinola/Documents/Repos/shool-portal/frontend`)
 - Next.js 16, App Router, TypeScript, Tailwind v4
@@ -46,3 +46,15 @@
 - Frontend-only: `frontend-agent`
 - Backend/database: `backend-agent`
 - Both or 3+ workspaces: `fullstack-agent`
+
+## Backend API Response Envelope
+- ALL backend controllers respond with `res.json({ data })` — the payload is always wrapped in `{ data: T }`.
+- Axios further wraps the HTTP response body in `res.data`.
+- Therefore the actual TypeScript generic for any `axiosInstance.get<>()` call must be `{ data: T }`, not `T` directly.
+- Correct extraction pattern: `axiosInstance.get<{ data: T[] }>(url)` then `res.data.data ?? []`.
+- Wrong pattern that causes runtime crashes: `axiosInstance.get<T[]>(url)` then `res.data` (gives the envelope object instead of the array).
+- Affected file confirmed: `frontend/src/components/dashboard/AdminDashboard.tsx` (fixed in bug-002).
+
+## Branch Counter
+- Last used: `bug-002` (fix-dashboard-data-extraction-and-socket-type)
+- Next session starts at: `003`

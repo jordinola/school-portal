@@ -30,8 +30,8 @@ export default function TeachersPage() {
       if (search) params.set('search', search);
       if (department) params.set('department', department);
       const res = await apiClient.get(`/api/teachers?${params}`);
-      setTeachers(res.data.data.data);
-      setTotal(res.data.data.total);
+      setTeachers(res.data?.data ?? []);
+      setTotal(res.data?.total ?? 0);
     } catch {
       // Errors handled globally by axios interceptor (401 redirect)
     } finally {
