@@ -5,8 +5,9 @@ WORKDIR /app
 RUN npm install -g pnpm
 
 # Copy package manifest and install all deps (dev included for build)
+# --ignore-scripts prevents postinstall (prisma generate) from running before prisma/ is copied
 COPY package.json ./
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --no-frozen-lockfile --ignore-scripts
 
 # Copy source and compile TypeScript
 COPY . .
