@@ -11,6 +11,8 @@ const navItems = [
   { href: "/attendance", label: "Attendance", icon: "✅" },
   { href: "/grades", label: "Grades", icon: "📊" },
   { href: "/announcements", label: "Announcements", icon: "📢" },
+  { href: "/calendar", label: "Calendar", icon: "📅" },
+  { href: "/messages", label: "Messages", icon: "✉" },
   { href: "/settings", label: "Settings", icon: "⚙️" },
 ];
 

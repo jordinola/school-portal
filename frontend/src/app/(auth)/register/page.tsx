@@ -1,71 +1,273 @@
-"use client";
+'use client';
 
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import Link from "next/link";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import apiClient from '@/lib/axios';
+import { Spinner } from '@/components/ui/Spinner';
+import { Alert } from '@/components/ui/Alert';
+
+const ROLE_OPTIONS = [
+  { value: 'administrator', label: 'Administrator' },
+  { value: 'teacher', label: 'Teacher' },
+  { value: 'student', label: 'Student' },
+  { value: 'parent', label: 'Parent' },
+  { value: 'staff', label: 'Staff' },
+] as const;
 
 const schema = yup.object({
-  name: yup.string().required("Name is required"),
-  email: yup.string().email("Invalid email").required("Email is required"),
-  password: yup.string().min(6, "Minimum 6 characters").required("Password is required"),
+  username: yup
+    .string()
+    .min(3, 'Username must be at least 3 characters')
+    .required('Username is required'),
+  email: yup.string().email('Invalid email address').required('Email is required'),
+  firstName: yup.string().required('First name is required'),
+  lastName: yup.string().required('Last name is required'),
+  password: yup
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .required('Password is required'),
   confirmPassword: yup
     .string()
-    .oneOf([yup.ref("password")], "Passwords must match")
-    .required("Please confirm your password"),
+    .oneOf([yup.ref('password')], 'Passwords do not match')
+    .required('Please confirm your password'),
+  role: yup
+    .string()
+    .oneOf(
+      ROLE_OPTIONS.map((r) => r.value),
+      'Please select a valid role'
+    )
+    .required('Role is required'),
 });
 
 type FormData = yup.InferType<typeof schema>;
 
+interface RegisterApiResponse {
+  data: {
+    token: string;
+    user: {
+      id: number;
+      username: string;
+      email: string;
+      name: string;
+      roles: string[];
+    };
+  };
+}
+
 export default function RegisterPage() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: yupResolver(schema) });
+  } = useForm<FormData>({
+    resolver: yupResolver(schema),
+  });
 
   const onSubmit = async (data: FormData) => {
-    console.log(data);
-    // TODO: call auth API
+    setError(null);
+    setSuccessMessage(null);
+
+    // Exclude confirmPassword before sending to API
+    const { confirmPassword: _confirmPassword, ...payload } = data;
+
+    try {
+      await apiClient.post<RegisterApiResponse>('/api/auth/register', payload);
+      setSuccessMessage('Account created successfully. Redirecting to sign in...');
+      setTimeout(() => {
+        router.push('/login');
+      }, 1500);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error && 'response' in err
+          ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
+          : undefined;
+      setError(message ?? 'Registration failed. Please try again.');
+    }
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-md p-8 w-full max-w-md">
-      <h2 className="text-2xl font-bold text-gray-800 mb-1">Create account</h2>
-      <p className="text-sm text-gray-500 mb-6">Register to get started</p>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {[
-          { name: "name" as const, label: "Full Name", type: "text", placeholder: "John Doe" },
-          { name: "email" as const, label: "Email", type: "email", placeholder: "you@school.edu" },
-          { name: "password" as const, label: "Password", type: "password", placeholder: "••••••••" },
-          { name: "confirmPassword" as const, label: "Confirm Password", type: "password", placeholder: "••••••••" },
-        ].map(({ name, label, type, placeholder }) => (
-          <div key={name}>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-            <input
-              {...register(name)}
-              type={type}
-              placeholder={placeholder}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {errors[name] && <p className="text-red-500 text-xs mt-1">{errors[name]?.message}</p>}
+    <div className="w-full max-w-lg">
+      <div className="bg-white rounded-2xl shadow-lg p-8 space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-1">
+          <div className="flex items-center justify-center mb-2">
+            <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
+              <span className="text-white font-bold text-lg">SP</span>
+            </div>
           </div>
-        ))}
+          <h1 className="text-2xl font-bold text-gray-900">Create Account</h1>
+          <p className="text-sm text-gray-500">Register a new portal account</p>
+        </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
-        >
-          {isSubmitting ? "Creating account..." : "Register"}
-        </button>
-      </form>
+        {/* Feedback */}
+        {error && <Alert variant="error" message={error} />}
+        {successMessage && <Alert variant="success" message={successMessage} />}
 
-      <p className="text-sm text-center text-gray-500 mt-4">
-        Already have an account?{" "}
-        <Link href="/login" className="text-blue-600 hover:underline">Sign in</Link>
-      </p>
+        {/* Form */}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          {/* Username */}
+          <div>
+            <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
+              Username
+            </label>
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
+              {...register('username')}
+              disabled={isSubmitting}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+            />
+            {errors.username && (
+              <p className="mt-1 text-xs text-red-600">{errors.username.message}</p>
+            )}
+          </div>
+
+          {/* Email */}
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              {...register('email')}
+              disabled={isSubmitting}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+            />
+            {errors.email && (
+              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+            )}
+          </div>
+
+          {/* First name + Last name side by side */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
+                First Name
+              </label>
+              <input
+                id="firstName"
+                type="text"
+                autoComplete="given-name"
+                {...register('firstName')}
+                disabled={isSubmitting}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+              />
+              {errors.firstName && (
+                <p className="mt-1 text-xs text-red-600">{errors.firstName.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
+                Last Name
+              </label>
+              <input
+                id="lastName"
+                type="text"
+                autoComplete="family-name"
+                {...register('lastName')}
+                disabled={isSubmitting}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+              />
+              {errors.lastName && (
+                <p className="mt-1 text-xs text-red-600">{errors.lastName.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Role */}
+          <div>
+            <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
+              Role
+            </label>
+            <select
+              id="role"
+              {...register('role')}
+              disabled={isSubmitting}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500 bg-white"
+            >
+              <option value="">Select a role...</option>
+              {ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            {errors.role && (
+              <p className="mt-1 text-xs text-red-600">{errors.role.message}</p>
+            )}
+          </div>
+
+          {/* Password */}
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              {...register('password')}
+              disabled={isSubmitting}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+            />
+            {errors.password && (
+              <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+            )}
+          </div>
+
+          {/* Confirm Password */}
+          <div>
+            <label
+              htmlFor="confirmPassword"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Confirm Password
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              {...register('confirmPassword')}
+              disabled={isSubmitting}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+            />
+            {errors.confirmPassword && (
+              <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+          >
+            {isSubmitting && <Spinner size="sm" />}
+            {isSubmitting ? 'Creating account...' : 'Create Account'}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-gray-500">
+          Already have an account?{' '}
+          <Link
+            href="/login"
+            className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
+          >
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

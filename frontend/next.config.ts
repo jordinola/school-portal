@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Required for Docker standalone output (copies server.js + minimal deps)
+  output: 'standalone',
 };
 
 export default nextConfig;

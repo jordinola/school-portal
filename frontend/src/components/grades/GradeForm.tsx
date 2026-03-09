@@ -1,0 +1,188 @@
+'use client';
+
+import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { useState } from 'react';
+import apiClient from '@/lib/axios';
+import { Alert } from '@/components/ui/Alert';
+import { Spinner } from '@/components/ui/Spinner';
+import type { Assignment, GradeFormValues } from '@/types/grade';
+
+interface GradeFormProps {
+  /** The assignment being graded */
+  assignment: Assignment;
+  /** The enrollment ID of the student being graded */
+  enrollmentId: number;
+  /** Student display name shown in the form header */
+  studentName: string;
+  /** Called when a grade is successfully submitted */
+  onSuccess: () => void;
+  /** Called when the user cancels */
+  onCancel: () => void;
+}
+
+function FormField({
+  id,
+  label,
+  error,
+  registration,
+  type = 'text',
+  hint,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  registration: UseFormRegisterReturn;
+  type?: string;
+  hint?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+        {label}
+        {hint && <span className="ml-1 text-xs text-gray-400 font-normal">{hint}</span>}
+      </label>
+      <input
+        id={id}
+        type={type}
+        {...registration}
+        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+      />
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+export function GradeForm({
+  assignment,
+  enrollmentId,
+  studentName,
+  onSuccess,
+  onCancel,
+}: GradeFormProps) {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  /** Dynamic schema: pointsEarned must be 0–totalPoints */
+  const schema = yup.object({
+    pointsEarned: yup
+      .number()
+      .typeError('Must be a number')
+      .min(0, 'Cannot be negative')
+      .max(
+        assignment.totalPoints,
+        `Cannot exceed total points (${assignment.totalPoints})`
+      )
+      .required('Points earned is required'),
+    feedback: yup.string().optional(),
+  });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Pick<GradeFormValues, 'pointsEarned' | 'feedback'>>({
+    resolver: yupResolver(schema),
+    defaultValues: { pointsEarned: 0, feedback: '' },
+  });
+
+  const onSubmit = async (values: Pick<GradeFormValues, 'pointsEarned' | 'feedback'>) => {
+    setStatus('loading');
+    setErrorMessage('');
+    try {
+      await apiClient.post('/api/grades', {
+        enrollmentId,
+        assignmentId: assignment.assignmentId,
+        pointsEarned: values.pointsEarned,
+        feedback: values.feedback || undefined,
+      });
+      onSuccess();
+    } catch (err: unknown) {
+      const axiosError = err as { response?: { data?: { error?: string } } };
+      setErrorMessage(
+        axiosError.response?.data?.error ?? 'Failed to submit grade. Please try again.'
+      );
+      setStatus('error');
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
+      {/* Header */}
+      <div className="space-y-1">
+        <h3 className="text-base font-semibold text-gray-900">Grade Submission</h3>
+        <p className="text-sm text-gray-500">
+          Student: <span className="font-medium text-gray-700">{studentName}</span>
+        </p>
+        <div className="mt-2 rounded-lg bg-gray-50 border border-gray-100 px-4 py-3 text-sm space-y-1">
+          <p>
+            <span className="text-gray-500">Assignment:</span>{' '}
+            <span className="font-medium text-gray-800">{assignment.title}</span>
+          </p>
+          <p>
+            <span className="text-gray-500">Total points:</span>{' '}
+            <span className="font-medium text-gray-800">{assignment.totalPoints}</span>
+          </p>
+          {assignment.weightPercentage !== undefined && (
+            <p>
+              <span className="text-gray-500">Weight:</span>{' '}
+              <span className="font-medium text-gray-800">{assignment.weightPercentage}%</span>
+            </p>
+          )}
+          <p>
+            <span className="text-gray-500">Type:</span>{' '}
+            <span className="font-medium text-gray-800">{assignment.assignmentType}</span>
+          </p>
+        </div>
+      </div>
+
+      {status === 'error' && <Alert variant="error" message={errorMessage} />}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <FormField
+          id="pointsEarned"
+          label="Points Earned"
+          hint={`(0 – ${assignment.totalPoints})`}
+          type="number"
+          registration={register('pointsEarned', { valueAsNumber: true })}
+          error={errors.pointsEarned?.message}
+        />
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="feedback" className="text-sm font-medium text-gray-700">
+            Feedback <span className="text-xs text-gray-400 font-normal">(optional)</span>
+          </label>
+          <textarea
+            id="feedback"
+            rows={3}
+            {...register('feedback')}
+            placeholder="Write feedback for the student..."
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+          />
+          {errors.feedback && (
+            <p className="text-xs text-red-600">{errors.feedback.message}</p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={status === 'loading'}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          >
+            {status === 'loading' && <Spinner size="sm" />}
+            {status === 'loading' ? 'Submitting...' : 'Submit Grade'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

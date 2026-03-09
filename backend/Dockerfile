@@ -1,0 +1,41 @@
+# Stage 1: Build
+FROM node:20-alpine AS builder
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+# Copy package manifest and install all deps (dev included for build)
+COPY package.json ./
+RUN pnpm install --no-frozen-lockfile
+
+# Copy source and compile TypeScript
+COPY . .
+RUN pnpm run build
+
+# Generate Prisma client
+RUN pnpm exec prisma generate
+
+# Stage 2: Production
+FROM node:20-alpine AS runner
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+# Install only production dependencies
+COPY package.json ./
+RUN pnpm install --no-frozen-lockfile --prod
+
+# Copy compiled output
+COPY --from=builder /app/dist ./dist
+
+# Copy Prisma schema and config (needed at runtime for migrations)
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
+
+# Copy generated Prisma client from builder
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client
+
+EXPOSE 4000
+
+CMD ["node", "dist/index.js"]

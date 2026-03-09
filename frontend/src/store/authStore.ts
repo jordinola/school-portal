@@ -1,30 +1,39 @@
-import { create } from "zustand";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { disconnectSocket } from '@/lib/socket';
 
-interface User {
-  id: string;
-  name: string;
+export interface User {
+  id: number;
+  username: string;
   email: string;
-  role: "admin" | "teacher" | "student" | "parent";
+  name: string;
+  roles: string[];
 }
 
 interface AuthState {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
-  setUser: (user: User, token: string) => void;
+  login: (token: string, user: User) => void;
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  token: null,
-  isAuthenticated: false,
-  setUser: (user, token) => {
-    localStorage.setItem("token", token);
-    set({ user, token, isAuthenticated: true });
-  },
-  logout: () => {
-    localStorage.removeItem("token");
-    set({ user: null, token: null, isAuthenticated: false });
-  },
-}));
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+      login: (token, user) => set({ token, user, isAuthenticated: true }),
+      logout: () => {
+        // Tear down the socket connection before clearing auth state
+        disconnectSocket();
+        set({ token: null, user: null, isAuthenticated: false });
+      },
+    }),
+    {
+      name: 'auth-storage',
+      // Persists token and user across page refreshes via localStorage
+    }
+  )
+);
