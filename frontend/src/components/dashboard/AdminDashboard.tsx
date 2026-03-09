@@ -147,8 +147,8 @@ export function AdminDashboard() {
       {/* ------------------------------------------------------------------ */}
       {/* Row 2 — Enrollment trend line chart                                  */}
       {/* ------------------------------------------------------------------ */}
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-gray-700 mb-4">Enrollment Trend</h3>
+      <div className="bg-bg-surface rounded-xl shadow-sm p-6">
+        <h3 className="text-base font-semibold text-text-secondary mb-4">Enrollment Trend</h3>
         {enrollmentTrend.length === 0 ? (
           <EmptyState title="No enrollment trend data available" />
         ) : (
@@ -192,11 +192,11 @@ export function AdminDashboard() {
       {/* ------------------------------------------------------------------ */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Attendance pie */}
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <h3 className="text-base font-semibold text-gray-700 mb-1">
+        <div className="bg-bg-surface rounded-xl shadow-sm p-6">
+          <h3 className="text-base font-semibold text-text-secondary mb-1">
             Attendance Breakdown
           </h3>
-          <p className="text-xs text-gray-400 mb-4">
+          <p className="text-xs text-text-muted mb-4">
             Overall rate: {(attendance.attendanceRate ?? 0).toFixed(1)}%
           </p>
           {attendance.totalRecords === 0 ? (
@@ -238,8 +238,8 @@ export function AdminDashboard() {
         </div>
 
         {/* Grade distribution bar */}
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <h3 className="text-base font-semibold text-gray-700 mb-4">
+        <div className="bg-bg-surface rounded-xl shadow-sm p-6">
+          <h3 className="text-base font-semibold text-text-secondary mb-4">
             Grade Distribution
           </h3>
           {grades.length === 0 ? (
@@ -276,34 +276,34 @@ export function AdminDashboard() {
       {/* ------------------------------------------------------------------ */}
       {/* Row 4 — Top classes table                                            */}
       {/* ------------------------------------------------------------------ */}
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-gray-700 mb-4">Top Performing Classes</h3>
+      <div className="bg-bg-surface rounded-xl shadow-sm p-6">
+        <h3 className="text-base font-semibold text-text-secondary mb-4">Top Performing Classes</h3>
         {topClasses.length === 0 ? (
           <EmptyState title="No class data available" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide">
+                <tr className="border-b border-border-subtle">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
                     Class Name
                   </th>
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
                     Course Code
                   </th>
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     Avg Grade
                   </th>
-                  <th className="pb-3 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                  <th className="pb-3 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     Students
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-border-subtle">
                 {topClasses.map((cls) => (
-                  <tr key={cls.classId} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-3 pr-4 font-medium text-gray-800">{cls.className}</td>
-                    <td className="py-3 pr-4 text-gray-500 font-mono text-xs">
+                  <tr key={cls.classId} className="hover:bg-bg-subtle transition-colors">
+                    <td className="py-3 pr-4 font-medium text-text-primary">{cls.className}</td>
+                    <td className="py-3 pr-4 text-text-muted font-mono text-xs">
                       {cls.courseCode}
                     </td>
                     <td className="py-3 pr-4 text-right">
@@ -311,7 +311,7 @@ export function AdminDashboard() {
                         {(cls.averageGrade ?? 0).toFixed(1)}
                       </span>
                     </td>
-                    <td className="py-3 text-right text-gray-600">{cls.studentCount}</td>
+                    <td className="py-3 text-right text-text-secondary">{cls.studentCount}</td>
                   </tr>
                 ))}
               </tbody>

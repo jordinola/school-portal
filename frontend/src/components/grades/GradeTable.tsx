@@ -26,7 +26,7 @@ function letterGrade(percent: number): string {
   return 'F';
 }
 
-type BadgeVariant = 'green' | 'blue' | 'yellow' | 'red' | 'gray';
+type BadgeVariant = 'green' | 'blue' | 'yellow' | 'red' | 'gray' | 'purple';
 
 function gradeVariant(percent: number | null): BadgeVariant {
   if (percent === null) return 'gray';
@@ -40,7 +40,7 @@ const assignmentTypeBadgeVariant: Record<AssignmentType, BadgeVariant> = {
   Homework: 'gray',
   Quiz: 'blue',
   Exam: 'red',
-  Project: 'gray', // purple not available; closest to gray
+  Project: 'purple',
   Presentation: 'yellow',
   Other: 'gray',
 };
@@ -67,36 +67,36 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+    <div className="overflow-x-auto rounded-xl border border-border-subtle shadow-sm bg-bg-surface">
       <table className="w-full text-sm">
         <thead>
-          <tr className="bg-gray-50 border-b border-gray-100">
+          <tr className="bg-bg-subtle border-b border-border-subtle">
             {showStudent && (
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Student
               </th>
             )}
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Assignment
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Type
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Score
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Grade
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Feedback
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Date
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">
+        <tbody className="divide-y divide-border-subtle">
           {grades.map((grade) => {
             const totalPoints = grade.assignment?.totalPoints ?? 0;
             const percent = calcPercent(grade.pointsEarned, totalPoints);
@@ -110,17 +110,17 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
             return (
               <tr
                 key={grade.gradeId}
-                className="hover:bg-gray-50/50 transition-colors"
+                className="hover:bg-bg-subtle/50 transition-colors"
               >
                 {showStudent && (
                   <td className="px-4 py-3">
-                    <p className="font-medium text-gray-900">{studentName}</p>
+                    <p className="font-medium text-text-primary">{studentName}</p>
                     {studentNumber && (
-                      <p className="text-xs text-gray-400">#{studentNumber}</p>
+                      <p className="text-xs text-text-muted">#{studentNumber}</p>
                     )}
                   </td>
                 )}
-                <td className="px-4 py-3 font-medium text-gray-900">
+                <td className="px-4 py-3 font-medium text-text-primary">
                   {grade.assignment?.title ?? `Assignment #${grade.assignmentId}`}
                 </td>
                 <td className="px-4 py-3">
@@ -129,16 +129,16 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
                     label={assignmentType}
                   />
                 </td>
-                <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+                <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                   {grade.pointsEarned} / {totalPoints || '?'}
                 </td>
                 <td className="px-4 py-3">
                   <PercentCell percent={percent} />
                 </td>
-                <td className="px-4 py-3 text-gray-600 max-w-xs truncate">
-                  {grade.feedback ?? <span className="text-gray-400 italic">No feedback</span>}
+                <td className="px-4 py-3 text-text-secondary max-w-xs truncate">
+                  {grade.feedback ?? <span className="text-text-muted italic">No feedback</span>}
                 </td>
-                <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                <td className="px-4 py-3 text-text-muted whitespace-nowrap">
                   {grade.gradedDate
                     ? format(parseISO(grade.gradedDate), 'MMM d, yyyy')
                     : '—'}

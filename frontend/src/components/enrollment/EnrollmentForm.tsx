@@ -58,7 +58,7 @@ export function EnrollmentForm({ onSuccess }: EnrollmentFormProps) {
 
       {/* Student ID field */}
       <div>
-        <label htmlFor="enrollment-student-id" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="enrollment-student-id" className="block text-sm font-medium text-text-secondary mb-1">
           Student ID
         </label>
         <input
@@ -69,7 +69,7 @@ export function EnrollmentForm({ onSuccess }: EnrollmentFormProps) {
             required: 'Student ID is required',
             min: { value: 1, message: 'Student ID must be a positive number' },
           })}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-bg-subtle"
           placeholder="Enter student ID"
           disabled={isSubmitting}
         />
@@ -80,7 +80,7 @@ export function EnrollmentForm({ onSuccess }: EnrollmentFormProps) {
 
       {/* Class ID field */}
       <div>
-        <label htmlFor="enrollment-class-id" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="enrollment-class-id" className="block text-sm font-medium text-text-secondary mb-1">
           Class ID
         </label>
         <input
@@ -91,7 +91,7 @@ export function EnrollmentForm({ onSuccess }: EnrollmentFormProps) {
             required: 'Class ID is required',
             min: { value: 1, message: 'Class ID must be a positive number' },
           })}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-bg-subtle"
           placeholder="Enter class ID"
           disabled={isSubmitting}
         />
@@ -104,7 +104,7 @@ export function EnrollmentForm({ onSuccess }: EnrollmentFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting && <Spinner size="sm" />}
         {isSubmitting ? 'Enrolling…' : 'Enroll Student'}

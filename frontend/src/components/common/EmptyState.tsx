@@ -6,9 +6,9 @@ interface EmptyStateProps {
 export function EmptyState({ title, description }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="mb-4 rounded-full bg-gray-100 p-4">
+      <div className="mb-4 rounded-full bg-bg-subtle p-4">
         <svg
-          className="h-8 w-8 text-gray-400"
+          className="h-8 w-8 text-text-muted"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -22,9 +22,9 @@ export function EmptyState({ title, description }: EmptyStateProps) {
           />
         </svg>
       </div>
-      <p className="text-lg font-medium text-gray-900">{title}</p>
+      <p className="text-lg font-medium text-text-primary">{title}</p>
       {description && (
-        <p className="mt-1 text-sm text-gray-500">{description}</p>
+        <p className="mt-1 text-sm text-text-muted">{description}</p>
       )}
     </div>
   );

@@ -97,7 +97,7 @@ export function TeacherDashboard() {
       {/* My Classes cards                                                      */}
       {/* ------------------------------------------------------------------ */}
       <div>
-        <h3 className="text-base font-semibold text-gray-700 mb-4">My Classes</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">My Classes</h3>
         {classes.length === 0 ? (
           <EmptyState
             title="No classes assigned"
@@ -108,10 +108,10 @@ export function TeacherDashboard() {
             {classes.map((cls) => (
               <div
                 key={cls.id}
-                className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3"
+                className="bg-bg-surface rounded-xl shadow-sm border border-border-subtle p-5 flex flex-col gap-3"
               >
                 <div className="flex items-start justify-between">
-                  <p className="font-semibold text-gray-800 text-sm leading-snug">
+                  <p className="font-semibold text-text-primary text-sm leading-snug">
                     {cls.name}
                   </p>
                   {cls.pendingSubmissions > 0 && (
@@ -120,9 +120,9 @@ export function TeacherDashboard() {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2 text-sm text-gray-500">
+                <div className="flex items-center gap-2 text-sm text-text-muted">
                   <svg
-                    className="h-4 w-4 text-gray-400 flex-shrink-0"
+                    className="h-4 w-4 text-text-muted flex-shrink-0"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -146,8 +146,8 @@ export function TeacherDashboard() {
       {/* ------------------------------------------------------------------ */}
       {/* Recent Attendance bar chart                                           */}
       {/* ------------------------------------------------------------------ */}
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-gray-700 mb-4">
+      <div className="bg-bg-surface rounded-xl shadow-sm p-6">
+        <h3 className="text-base font-semibold text-text-secondary mb-4">
           Recent Attendance (Last 7 Days)
         </h3>
         {recentAttendance.length === 0 ? (

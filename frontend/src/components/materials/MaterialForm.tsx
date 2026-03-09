@@ -91,7 +91,7 @@ function FormField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="text-sm font-medium text-text-secondary">
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </label>
@@ -148,8 +148,8 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
-      <h3 className="text-base font-semibold text-gray-900">Add Course Material</h3>
+    <div className="rounded-xl border border-border bg-bg-surface p-6 shadow-sm space-y-5">
+      <h3 className="text-base font-semibold text-text-primary">Add Course Material</h3>
 
       {status === 'error' && <Alert variant="error" message={errorMessage} />}
 
@@ -164,7 +164,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
 
         {/* Description */}
         <div className="flex flex-col gap-1">
-          <label htmlFor="description" className="text-sm font-medium text-gray-700">
+          <label htmlFor="description" className="text-sm font-medium text-text-secondary">
             Description
           </label>
           <textarea
@@ -179,7 +179,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Material type */}
           <div className="flex flex-col gap-1">
-            <label htmlFor="materialType" className="text-sm font-medium text-gray-700">
+            <label htmlFor="materialType" className="text-sm font-medium text-text-secondary">
               Type <span className="text-red-500">*</span>
             </label>
             <select
@@ -202,7 +202,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
           <div className="flex flex-col gap-1">
             <label
               htmlFor="storageProvider"
-              className="text-sm font-medium text-gray-700"
+              className="text-sm font-medium text-text-secondary"
             >
               Storage Provider <span className="text-red-500">*</span>
             </label>
@@ -245,7 +245,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
           >
             {status === 'loading' && <Spinner size="sm" />}
             {status === 'loading' ? 'Adding...' : 'Add Material'}
@@ -253,7 +253,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
           >
             Cancel
           </button>

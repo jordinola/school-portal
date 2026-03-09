@@ -63,14 +63,14 @@ function FormField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="text-sm font-medium text-text-secondary">
         {label}
       </label>
       <input
         id={id}
         type={type}
         {...registration}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
       />
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
@@ -223,7 +223,7 @@ export function ProfileForm() {
         <button
           type="submit"
           disabled={submitStatus === 'loading'}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
         >
           {submitStatus === 'loading' && <Spinner size="sm" />}
           {submitStatus === 'loading' ? 'Saving...' : 'Save Changes'}

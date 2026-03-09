@@ -57,16 +57,16 @@ export default function LoginPage() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white rounded-2xl shadow-lg p-8 space-y-6">
+      <div className="bg-bg-surface rounded-2xl shadow-lg p-8 space-y-6">
         {/* Header */}
         <div className="text-center space-y-1">
           <div className="flex items-center justify-center mb-2">
-            <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
+            <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center">
               <span className="text-white font-bold text-lg">SP</span>
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">School Portal</h1>
-          <p className="text-sm text-gray-500">Sign in to your account</p>
+          <h1 className="text-2xl font-bold text-text-primary">School Portal</h1>
+          <p className="text-sm text-text-muted">Sign in to your account</p>
         </div>
 
         {/* Error */}
@@ -77,7 +77,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-text-secondary mb-1"
             >
               Username
             </label>
@@ -86,7 +86,7 @@ export default function LoginPage() {
               type="text"
               autoComplete="username"
               {...register('username')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-bg-subtle disabled:text-text-muted"
               disabled={isSubmitting}
             />
             {errors.username && (
@@ -98,7 +98,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-between mb-1">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-text-secondary"
               >
                 Password
               </label>
@@ -108,7 +108,7 @@ export default function LoginPage() {
               type="password"
               autoComplete="current-password"
               {...register('password')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-bg-subtle disabled:text-text-muted"
               disabled={isSubmitting}
             />
             {errors.password && (
@@ -123,7 +123,7 @@ export default function LoginPage() {
               type="checkbox"
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <label htmlFor="remember" className="text-sm text-gray-600">
+            <label htmlFor="remember" className="text-sm text-text-secondary">
               Remember me
             </label>
           </div>
@@ -131,18 +131,18 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting && <Spinner size="sm" />}
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-text-muted">
           Need an account?{' '}
           <Link
             href="/register"
-            className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
+            className="font-medium text-primary-text hover:text-primary-text transition-colors"
           >
             Register
           </Link>

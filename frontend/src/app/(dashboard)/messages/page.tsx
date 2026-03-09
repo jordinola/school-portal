@@ -44,8 +44,8 @@ function InboxItem({ thread, isActive, onClick }: InboxItemProps) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left px-4 py-3 flex items-start gap-3 border-b border-gray-50 hover:bg-gray-50 transition-colors focus:outline-none ${
-        isActive ? 'bg-blue-50 border-l-2 border-l-blue-500' : ''
+      className={`w-full text-left px-4 py-3 flex items-start gap-3 border-b border-border-subtle hover:bg-bg-subtle transition-colors focus:outline-none ${
+        isActive ? 'bg-primary-subtle border-l-2 border-l-blue-500' : ''
       }`}
     >
       {/* Avatar */}
@@ -58,19 +58,19 @@ function InboxItem({ thread, isActive, onClick }: InboxItemProps) {
         <div className="flex items-center justify-between gap-1">
           <span
             className={`text-sm font-medium truncate ${
-              isActive ? 'text-blue-700' : 'text-gray-900'
+              isActive ? 'text-primary-text' : 'text-text-primary'
             }`}
           >
             {thread.partnerName}
           </span>
-          <span className="text-xs text-gray-400 shrink-0">
+          <span className="text-xs text-text-muted shrink-0">
             {formatThreadTime(thread.lastMessageAt)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-1 mt-0.5">
-          <p className="text-xs text-gray-500 truncate">{thread.lastMessage}</p>
+          <p className="text-xs text-text-muted truncate">{thread.lastMessage}</p>
           {thread.unreadCount > 0 && (
-            <span className="shrink-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white">
+            <span className="shrink-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
               {thread.unreadCount}
             </span>
           )}
@@ -95,14 +95,14 @@ function ChatBubble({ message, isSent }: ChatBubbleProps) {
       <div
         className={`max-w-xs lg:max-w-md px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
           isSent
-            ? 'bg-blue-600 text-white rounded-br-sm'
-            : 'bg-gray-100 text-gray-900 rounded-bl-sm'
+            ? 'bg-primary text-white rounded-br-sm'
+            : 'bg-bg-subtle text-text-primary rounded-bl-sm'
         }`}
       >
         <p>{message.content}</p>
         <p
           className={`text-[10px] mt-1 text-right ${
-            isSent ? 'text-blue-200' : 'text-gray-400'
+            isSent ? 'text-blue-200' : 'text-text-muted'
           }`}
         >
           {formatMessageTime(message.sentAt)}
@@ -225,21 +225,21 @@ function ConversationPanel({
   return (
     <div className="flex flex-col h-full">
       {/* Conversation header */}
-      <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100 bg-white shrink-0">
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-border-subtle bg-bg-surface shrink-0">
         <div className="h-9 w-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-sm font-semibold shrink-0">
           {getInitials(partnerName)}
         </div>
         <div>
-          <p className="text-sm font-semibold text-gray-900">{partnerName}</p>
-          <p className="text-xs text-gray-400">Conversation</p>
+          <p className="text-sm font-semibold text-text-primary">{partnerName}</p>
+          <p className="text-xs text-text-muted">Conversation</p>
         </div>
       </div>
 
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gray-50">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-bg-subtle">
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-gray-200 border-t-blue-500" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-blue-500" />
           </div>
         )}
 
@@ -249,7 +249,7 @@ function ConversationPanel({
 
         {!isLoading && !error && messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full py-16 text-center">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-text-muted">
               No messages yet. Start the conversation!
             </p>
           </div>
@@ -276,7 +276,7 @@ function ConversationPanel({
       )}
 
       {/* Compose area */}
-      <div className="px-4 py-3 border-t border-gray-100 bg-white shrink-0">
+      <div className="px-4 py-3 border-t border-border-subtle bg-bg-surface shrink-0">
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
@@ -285,13 +285,13 @@ function ConversationPanel({
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={`Message ${partnerName}… (Enter to send, Shift+Enter for newline)`}
-            className="flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 max-h-32 overflow-y-auto"
+            className="flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 max-h-32 overflow-y-auto"
           />
           <button
             type="button"
             onClick={handleSend}
             disabled={!newMessage.trim() || isSending}
-            className="shrink-0 rounded-xl bg-blue-600 p-2.5 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="shrink-0 rounded-xl bg-primary p-2.5 text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="Send message"
           >
             {isSending ? (
@@ -369,24 +369,24 @@ export default function MessagesPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Messages</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Messages</h1>
       </div>
 
-      <div className="flex h-[calc(100vh-10rem)] rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+      <div className="flex h-[calc(100vh-10rem)] rounded-2xl border border-border-subtle bg-bg-surface shadow-sm overflow-hidden">
         {/* ------------------------------------------------------------------ */}
         {/* Left panel — Inbox list                                             */}
         {/* ------------------------------------------------------------------ */}
-        <div className="w-72 shrink-0 flex flex-col border-r border-gray-100">
+        <div className="w-72 shrink-0 flex flex-col border-r border-border-subtle">
           {/* Inbox header */}
-          <div className="px-4 py-3 border-b border-gray-100">
-            <h2 className="text-sm font-semibold text-gray-700">Inbox</h2>
+          <div className="px-4 py-3 border-b border-border-subtle">
+            <h2 className="text-sm font-semibold text-text-secondary">Inbox</h2>
           </div>
 
           {/* Thread list */}
           <div className="flex-1 overflow-y-auto">
             {isLoadingInbox && (
               <div className="flex items-center justify-center py-12">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-200 border-t-blue-500" />
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-blue-500" />
               </div>
             )}
 

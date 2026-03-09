@@ -103,11 +103,11 @@ export function CalendarView({ events }: CalendarViewProps) {
       {/* ------------------------------------------------------------------ */}
       {/* Month navigation header                                             */}
       {/* ------------------------------------------------------------------ */}
-      <div className="flex items-center justify-between bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-3">
+      <div className="flex items-center justify-between bg-bg-surface rounded-xl border border-border-subtle shadow-sm px-5 py-3">
         <button
           type="button"
           onClick={handlePrevMonth}
-          className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
+          className="p-1.5 rounded-lg text-text-muted hover:bg-bg-subtle hover:text-text-primary transition-colors"
           aria-label="Previous month"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -116,13 +116,13 @@ export function CalendarView({ events }: CalendarViewProps) {
         </button>
 
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold text-text-primary">
             {format(currentMonth, 'MMMM yyyy')}
           </h2>
           <button
             type="button"
             onClick={handleToday}
-            className="text-xs font-medium px-2.5 py-1 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+            className="text-xs font-medium px-2.5 py-1 rounded-lg border border-border text-text-secondary hover:bg-bg-subtle transition-colors"
           >
             Today
           </button>
@@ -131,7 +131,7 @@ export function CalendarView({ events }: CalendarViewProps) {
         <button
           type="button"
           onClick={handleNextMonth}
-          className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
+          className="p-1.5 rounded-lg text-text-muted hover:bg-bg-subtle hover:text-text-primary transition-colors"
           aria-label="Next month"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -143,13 +143,13 @@ export function CalendarView({ events }: CalendarViewProps) {
       {/* ------------------------------------------------------------------ */}
       {/* Calendar grid                                                       */}
       {/* ------------------------------------------------------------------ */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm overflow-hidden">
         {/* Day of week headers */}
-        <div className="grid grid-cols-7 border-b border-gray-100">
+        <div className="grid grid-cols-7 border-b border-border-subtle">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
             <div
               key={day}
-              className="py-2 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide"
+              className="py-2 text-center text-xs font-semibold text-text-muted uppercase tracking-wide"
             >
               {day}
             </div>
@@ -171,9 +171,9 @@ export function CalendarView({ events }: CalendarViewProps) {
                 type="button"
                 onClick={() => handleDayClick(day)}
                 className={[
-                  'relative min-h-[72px] p-2 text-left border-b border-r border-gray-50 transition-colors',
-                  isCurrentMonth ? 'hover:bg-blue-50' : 'bg-gray-50/40 hover:bg-gray-100/60',
-                  isSelected ? 'bg-blue-50 ring-2 ring-inset ring-blue-400' : '',
+                  'relative min-h-[72px] p-2 text-left border-b border-r border-border-subtle transition-colors',
+                  isCurrentMonth ? 'hover:bg-primary-subtle' : 'bg-bg-subtle/40 hover:bg-bg-subtle/60',
+                  isSelected ? 'bg-primary-subtle ring-2 ring-inset ring-blue-400' : '',
                 ].join(' ')}
               >
                 {/* Day number */}
@@ -181,10 +181,10 @@ export function CalendarView({ events }: CalendarViewProps) {
                   className={[
                     'inline-flex h-6 w-6 items-center justify-center rounded-full text-sm font-medium',
                     isTodayDate
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-primary text-white'
                       : isCurrentMonth
-                        ? 'text-gray-900'
-                        : 'text-gray-300',
+                        ? 'text-text-primary'
+                        : 'text-text-muted',
                   ].join(' ')}
                 >
                   {format(day, 'd')}
@@ -201,7 +201,7 @@ export function CalendarView({ events }: CalendarViewProps) {
                       />
                     ))}
                     {dayEvents.length > 3 && (
-                      <span className="text-[10px] text-gray-400 leading-none">
+                      <span className="text-[10px] text-text-muted leading-none">
                         +{dayEvents.length - 3}
                       </span>
                     )}
@@ -217,15 +217,15 @@ export function CalendarView({ events }: CalendarViewProps) {
       {/* Selected day events panel                                           */}
       {/* ------------------------------------------------------------------ */}
       {selectedDay && (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-gray-900">
+            <h3 className="text-base font-semibold text-text-primary">
               Events on {format(selectedDay, 'EEEE, MMMM d, yyyy')}
             </h3>
             <button
               type="button"
               onClick={() => setSelectedDay(null)}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-text-muted hover:text-text-secondary transition-colors"
               aria-label="Close day panel"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -246,7 +246,7 @@ export function CalendarView({ events }: CalendarViewProps) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 py-4 text-center">
+            <p className="text-sm text-text-muted py-4 text-center">
               No events on this day.
             </p>
           )}
@@ -256,7 +256,7 @@ export function CalendarView({ events }: CalendarViewProps) {
       {/* ------------------------------------------------------------------ */}
       {/* Legend                                                              */}
       {/* ------------------------------------------------------------------ */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+      <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
         {(
           [
             ['Holiday', 'bg-red-500'],

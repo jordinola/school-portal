@@ -23,42 +23,42 @@ export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-100">
-        <thead className="bg-gray-50">
+      <table className="min-w-full divide-y divide-border-subtle">
+        <thead className="bg-bg-subtle">
           <tr>
             {['Days', 'Start', 'End', 'Room', 'Class', 'Course'].map((h) => (
               <th
                 key={h}
-                className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
               >
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-border-subtle">
           {schedule.map((item) => (
-            <tr key={item.classId} className="hover:bg-gray-50 transition-colors">
-              <td className="px-4 py-3 text-sm text-gray-700">
+            <tr key={item.classId} className="hover:bg-bg-subtle transition-colors">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {item.scheduleDays ?? '—'}
               </td>
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {item.startTime ?? '—'}
               </td>
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {item.endTime ?? '—'}
               </td>
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {item.roomNumber ?? '—'}
               </td>
-              <td className="px-4 py-3 text-sm font-medium text-gray-900">
+              <td className="px-4 py-3 text-sm font-medium text-text-primary">
                 {item.className}
               </td>
               <td className="px-4 py-3">
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-text-primary">
                   {item.course.courseName}
                 </p>
-                <p className="text-xs text-gray-500">{item.course.courseCode}</p>
+                <p className="text-xs text-text-muted">{item.course.courseCode}</p>
               </td>
             </tr>
           ))}

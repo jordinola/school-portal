@@ -12,7 +12,7 @@ export default function DashboardLayout({
   return (
     <AuthGuard>
       <SocketProvider>
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-bg-base">
           <Sidebar />
           <div className="ml-64 flex flex-col min-h-screen">
             <Header />

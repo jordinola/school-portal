@@ -20,7 +20,7 @@ export function CourseFilters({
       {/* Search */}
       <div className="relative flex-1">
         <svg
-          className="pointer-events-none absolute inset-y-0 left-3 h-full w-4 text-gray-400"
+          className="pointer-events-none absolute inset-y-0 left-3 h-full w-4 text-text-muted"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -39,7 +39,7 @@ export function CourseFilters({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search courses..."
           aria-label="Search courses by name"
-          className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         />
       </div>
 
@@ -48,7 +48,7 @@ export function CourseFilters({
         value={status}
         onChange={(e) => onStatusChange(e.target.value as StatusFilter)}
         aria-label="Filter by status"
-        className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="rounded-lg border border-border bg-bg-surface px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
       >
         <option value="All">All Statuses</option>
         <option value="Active">Active</option>

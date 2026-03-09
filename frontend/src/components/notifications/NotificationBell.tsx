@@ -44,28 +44,28 @@ function NotificationItem({ notification, onMarkRead }: NotificationItemProps) {
 
   return (
     <div
-      className={`px-4 py-3 border-b border-gray-50 last:border-0 flex gap-3 items-start ${
-        notification.isRead ? 'bg-white' : 'bg-blue-50/50'
+      className={`px-4 py-3 border-b border-border-subtle last:border-0 flex gap-3 items-start ${
+        notification.isRead ? 'bg-bg-surface' : 'bg-primary-subtle/50'
       }`}
     >
       {/* Unread dot */}
       <div className="mt-1.5 shrink-0">
         {!notification.isRead ? (
-          <span className="block h-2 w-2 rounded-full bg-blue-500" />
+          <span className="block h-2 w-2 rounded-full bg-primary" />
         ) : (
-          <span className="block h-2 w-2 rounded-full bg-gray-200" />
+          <span className="block h-2 w-2 rounded-full bg-border" />
         )}
       </div>
 
       {/* Content */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-900 leading-snug">
+        <p className="text-sm font-medium text-text-primary leading-snug">
           {notification.title}
         </p>
-        <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
+        <p className="text-xs text-text-muted mt-0.5 line-clamp-2">
           {notification.message}
         </p>
-        <p className="text-xs text-gray-400 mt-1">{timeAgo}</p>
+        <p className="text-xs text-text-muted mt-1">{timeAgo}</p>
       </div>
 
       {/* Mark read button */}
@@ -74,7 +74,7 @@ function NotificationItem({ notification, onMarkRead }: NotificationItemProps) {
           type="button"
           onClick={() => onMarkRead(notification.notificationId)}
           title="Mark as read"
-          className="shrink-0 mt-0.5 rounded p-0.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+          className="shrink-0 mt-0.5 rounded p-0.5 text-text-muted hover:text-primary-text hover:bg-primary-subtle transition-colors"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -221,7 +221,7 @@ export function NotificationBell() {
         ref={buttonRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+        className="relative rounded-lg p-2 text-text-muted hover:bg-bg-subtle hover:text-text-secondary transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
         aria-label={`Notifications${hasUnread ? ` (${unreadCount} unread)` : ''}`}
         aria-haspopup="true"
         aria-expanded={isOpen}
@@ -238,18 +238,18 @@ export function NotificationBell() {
       {isOpen && (
         <div
           ref={panelRef}
-          className="absolute right-0 top-full mt-2 w-80 rounded-xl bg-white shadow-xl border border-gray-100 z-50 overflow-hidden"
+          className="absolute right-0 top-full mt-2 w-80 rounded-xl bg-bg-surface shadow-xl border border-border-subtle z-50 overflow-hidden"
           role="region"
           aria-label="Notifications panel"
         >
           {/* Panel header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
+            <h3 className="text-sm font-semibold text-text-primary">Notifications</h3>
             {hasUnread && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                className="text-xs text-primary-text hover:text-primary-hover font-medium transition-colors"
               >
                 Mark all read
               </button>
@@ -260,7 +260,7 @@ export function NotificationBell() {
           <div className="max-h-96 overflow-y-auto">
             {isFetchingList && (
               <div className="flex items-center justify-center py-8">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-200 border-t-blue-500" />
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />
               </div>
             )}
 
@@ -269,7 +269,7 @@ export function NotificationBell() {
             )}
 
             {!isFetchingList && !listError && notifications.length === 0 && (
-              <p className="px-4 py-8 text-center text-sm text-gray-400">
+              <p className="px-4 py-8 text-center text-sm text-text-muted">
                 You have no notifications.
               </p>
             )}
@@ -287,8 +287,8 @@ export function NotificationBell() {
 
           {/* Panel footer */}
           {notifications.length > 0 && (
-            <div className="border-t border-gray-100 px-4 py-2.5 text-center">
-              <span className="text-xs text-gray-400">
+            <div className="border-t border-border-subtle px-4 py-2.5 text-center">
+              <span className="text-xs text-text-muted">
                 Showing latest {notifications.length} notification
                 {notifications.length === 1 ? '' : 's'}
               </span>

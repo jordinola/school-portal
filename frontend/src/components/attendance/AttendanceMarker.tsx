@@ -26,6 +26,7 @@ interface AttendanceState {
 
 const STATUS_OPTIONS: Status[] = ['Present', 'Absent', 'Late', 'Excused'];
 
+// Attendance status toggles keep vivid colors — they must stay readable in both modes
 const statusActiveClass: Record<Status, string> = {
   Present: 'bg-green-100 text-green-800 border-green-300',
   Absent: 'bg-red-100 text-red-800 border-red-300',
@@ -208,11 +209,11 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
       {message && <Alert variant={message.type} message={message.text} />}
 
       {/* Attendance table */}
-      <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-surface shadow-sm">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-100">
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <tr className="bg-bg-subtle border-b border-border-subtle">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 <div className="flex items-center gap-2">
                   <span>Student</span>
                   {/* Live indicator — visible when a socket connection is active */}
@@ -227,15 +228,15 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                   )}
                 </div>
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-56">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider w-56">
                 Notes
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-border-subtle">
             {students.map((s) => {
               const state = attendance[s.enrollmentId] ?? {
                 status: 'Present' as Status,
@@ -251,12 +252,12 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
               return (
                 <tr
                   key={s.enrollmentId}
-                  className="hover:bg-gray-50/50 transition-colors"
+                  className="hover:bg-bg-subtle/50 transition-colors"
                 >
                   {/* Student cell */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="h-8 w-8 flex-shrink-0 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold flex items-center justify-center overflow-hidden">
+                      <div className="h-8 w-8 flex-shrink-0 rounded-full bg-primary-subtle text-primary-text text-xs font-semibold flex items-center justify-center overflow-hidden">
                         {s.profilePictureUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -269,13 +270,13 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                         )}
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">{s.name}</p>
-                        <p className="text-xs text-gray-400">#{s.studentNumber}</p>
+                        <p className="font-medium text-text-primary">{s.name}</p>
+                        <p className="text-xs text-text-muted">#{s.studentNumber}</p>
                       </div>
                     </div>
                   </td>
 
-                  {/* Status toggle buttons */}
+                  {/* Status toggle buttons — keep vivid colors for clarity */}
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {STATUS_OPTIONS.map((st) => (
@@ -286,7 +287,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                           className={`px-2.5 py-1 rounded text-xs font-medium border transition-colors ${
                             state.status === st
                               ? statusActiveClass[st]
-                              : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700'
+                              : 'bg-bg-surface text-text-muted border-border hover:border-border hover:text-text-secondary'
                           }`}
                         >
                           {st}
@@ -302,7 +303,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
                       value={state.notes}
                       onChange={(e) => setNotes(s.enrollmentId, e.target.value)}
                       placeholder="Optional notes..."
-                      className="w-full text-xs rounded border border-gray-200 px-2 py-1.5 focus:border-blue-400 focus:outline-none"
+                      className="w-full text-xs rounded border border-border px-2 py-1.5 bg-bg-surface text-text-primary focus:border-blue-400 focus:outline-none"
                     />
                   </td>
                 </tr>
@@ -318,7 +319,7 @@ export function AttendanceMarker({ classId, date }: AttendanceMarkerProps) {
           type="button"
           onClick={submitAll}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
         >
           {saving && <Spinner size="sm" />}
           {saving ? 'Saving...' : 'Save Attendance'}

@@ -85,16 +85,16 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
       aria-modal="true"
       aria-labelledby="event-modal-title"
     >
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl">
+      <div className="w-full max-w-lg bg-bg-surface rounded-2xl shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 id="event-modal-title" className="text-lg font-semibold text-gray-900">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+          <h2 id="event-modal-title" className="text-lg font-semibold text-text-primary">
             Add New Event
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+            className="rounded-lg p-1 text-text-muted hover:bg-bg-subtle hover:text-text-secondary transition-colors"
             aria-label="Close modal"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -109,14 +109,14 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
 
           {/* Title */}
           <div>
-            <label htmlFor="evt-title" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="evt-title" className="block text-sm font-medium text-text-secondary mb-1">
               Title <span className="text-red-500">*</span>
             </label>
             <input
               id="evt-title"
               type="text"
               {...register('title')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               placeholder="Event title"
             />
             {errors.title && <p className="mt-1 text-xs text-red-600">{errors.title.message}</p>}
@@ -124,13 +124,13 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
 
           {/* Type */}
           <div>
-            <label htmlFor="evt-type" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="evt-type" className="block text-sm font-medium text-text-secondary mb-1">
               Type <span className="text-red-500">*</span>
             </label>
             <select
               id="evt-type"
               {...register('type')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 bg-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary bg-bg-surface focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               {EVENT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -143,14 +143,14 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
 
           {/* Start Date */}
           <div>
-            <label htmlFor="evt-startDate" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="evt-startDate" className="block text-sm font-medium text-text-secondary mb-1">
               Start Date <span className="text-red-500">*</span>
             </label>
             <input
               id="evt-startDate"
               type="datetime-local"
               {...register('startDate')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             {errors.startDate && (
               <p className="mt-1 text-xs text-red-600">{errors.startDate.message}</p>
@@ -159,15 +159,15 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
 
           {/* End Date */}
           <div>
-            <label htmlFor="evt-endDate" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="evt-endDate" className="block text-sm font-medium text-text-secondary mb-1">
               End Date{' '}
-              <span className="text-xs font-normal text-gray-400">(optional)</span>
+              <span className="text-xs font-normal text-text-muted">(optional)</span>
             </label>
             <input
               id="evt-endDate"
               type="datetime-local"
               {...register('endDate')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
@@ -179,37 +179,37 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
               {...register('allDay')}
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <label htmlFor="evt-allDay" className="text-sm text-gray-700">
+            <label htmlFor="evt-allDay" className="text-sm text-text-secondary">
               All-day event
             </label>
           </div>
 
           {/* Location */}
           <div>
-            <label htmlFor="evt-location" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="evt-location" className="block text-sm font-medium text-text-secondary mb-1">
               Location{' '}
-              <span className="text-xs font-normal text-gray-400">(optional)</span>
+              <span className="text-xs font-normal text-text-muted">(optional)</span>
             </label>
             <input
               id="evt-location"
               type="text"
               {...register('location')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               placeholder="Room 101, Online, etc."
             />
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="evt-description" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="evt-description" className="block text-sm font-medium text-text-secondary mb-1">
               Description{' '}
-              <span className="text-xs font-normal text-gray-400">(optional)</span>
+              <span className="text-xs font-normal text-text-muted">(optional)</span>
             </label>
             <textarea
               id="evt-description"
               rows={3}
               {...register('description')}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
               placeholder="Additional details…"
             />
           </div>
@@ -219,14 +219,14 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
               {isSubmitting ? 'Saving…' : 'Add Event'}
             </button>
@@ -314,12 +314,12 @@ export default function CalendarPage() {
     <div className="space-y-6">
       {/* Page header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Calendar</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Calendar</h1>
         {canCreate && (
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
           >
             + Add Event
           </button>
@@ -344,7 +344,7 @@ export default function CalendarPage() {
 
           {/* Sidebar: Upcoming Events */}
           <aside className="space-y-4">
-            <h2 className="text-base font-semibold text-gray-900">Upcoming Events</h2>
+            <h2 className="text-base font-semibold text-text-primary">Upcoming Events</h2>
 
             {upcomingEvents.length > 0 ? (
               <div className="space-y-3">

@@ -144,11 +144,11 @@ function TeacherGradesView() {
   return (
     <div className="space-y-6">
       {/* Class selector */}
-      <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-semibold text-gray-700">Select Class</h2>
+      <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-3">
+        <h2 className="text-sm font-semibold text-text-secondary">Select Class</h2>
         {classesError && <Alert variant="error" message={classesError} />}
         {classesLoading ? (
-          <div className="flex items-center gap-2 text-sm text-gray-500">
+          <div className="flex items-center gap-2 text-sm text-text-muted">
             <Spinner size="sm" />
             Loading classes...
           </div>
@@ -171,13 +171,13 @@ function TeacherGradesView() {
       {selectedClassId && (
         <>
           {/* Assignments section */}
-          <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
+          <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-700">Assignments</h2>
+              <h2 className="text-sm font-semibold text-text-secondary">Assignments</h2>
               <button
                 type="button"
                 onClick={() => setShowAssignmentForm((v) => !v)}
-                className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover transition-colors"
               >
                 {showAssignmentForm ? 'Cancel' : '+ New Assignment'}
               </button>
@@ -210,7 +210,7 @@ function TeacherGradesView() {
                 {/* Student selector for grading */}
                 {roster.length > 0 && (
                   <div className="flex items-center gap-3">
-                    <label className="text-xs font-medium text-gray-600">
+                    <label className="text-xs font-medium text-text-secondary">
                       Grade student:
                     </label>
                     <select
@@ -244,31 +244,31 @@ function TeacherGradesView() {
                 )}
 
                 {/* Assignments table */}
-                <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white">
+                <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-surface">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-gray-50 border-b border-gray-100">
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <tr className="bg-bg-subtle border-b border-border-subtle">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                           Title
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                           Type
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
                           Points
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
                           Weight
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                           Due Date
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                           Actions
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-border-subtle">
                       {assignments.map((assignment) => {
                         const isOverdue = assignment.dueDate
                           ? isPast(parseISO(assignment.dueDate))
@@ -276,12 +276,12 @@ function TeacherGradesView() {
                         return (
                           <tr
                             key={assignment.assignmentId}
-                            className="hover:bg-gray-50/50 transition-colors"
+                            className="hover:bg-bg-subtle/50 transition-colors"
                           >
-                            <td className="px-4 py-3 font-medium text-gray-900">
+                            <td className="px-4 py-3 font-medium text-text-primary">
                               {assignment.title}
                               {assignment.description && (
-                                <p className="text-xs text-gray-400 font-normal mt-0.5 truncate max-w-xs">
+                                <p className="text-xs text-text-muted font-normal mt-0.5 truncate max-w-xs">
                                   {assignment.description}
                                 </p>
                               )}
@@ -292,10 +292,10 @@ function TeacherGradesView() {
                                 label={assignment.assignmentType}
                               />
                             </td>
-                            <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+                            <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                               {assignment.totalPoints}
                             </td>
-                            <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+                            <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                               {assignment.weightPercentage !== undefined
                                 ? `${assignment.weightPercentage}%`
                                 : '—'}
@@ -306,7 +306,7 @@ function TeacherGradesView() {
                                   className={
                                     isOverdue
                                       ? 'text-red-600 font-medium'
-                                      : 'text-gray-600'
+                                      : 'text-text-secondary'
                                   }
                                 >
                                   {format(
@@ -320,7 +320,7 @@ function TeacherGradesView() {
                                   )}
                                 </span>
                               ) : (
-                                <span className="text-gray-400">No due date</span>
+                                <span className="text-text-muted">No due date</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
@@ -352,8 +352,8 @@ function TeacherGradesView() {
           </div>
 
           {/* Class grades table */}
-          <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
-            <h2 className="text-sm font-semibold text-gray-700">All Grades for Class</h2>
+          <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
+            <h2 className="text-sm font-semibold text-text-secondary">All Grades for Class</h2>
             {gradesLoading ? (
               <div className="flex justify-center py-6">
                 <Spinner size="md" />
@@ -462,8 +462,8 @@ function StudentGradesView() {
   return (
     <div className="space-y-6">
       {/* Enrollment tabs */}
-      <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm space-y-3">
-        <h2 className="text-sm font-semibold text-gray-700">Your Enrolled Classes</h2>
+      <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-3">
+        <h2 className="text-sm font-semibold text-text-secondary">Your Enrolled Classes</h2>
         <select
           value={selectedEnrollmentId ?? ''}
           onChange={(e) => setSelectedEnrollmentId(Number(e.target.value) || null)}
@@ -478,8 +478,8 @@ function StudentGradesView() {
       </div>
 
       {/* Grades table */}
-      <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
-        <h2 className="text-sm font-semibold text-gray-700">Grades</h2>
+      <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
+        <h2 className="text-sm font-semibold text-text-secondary">Grades</h2>
         {gradesError && <Alert variant="error" message={gradesError} />}
         {gradesLoading ? (
           <div className="flex justify-center py-6">
@@ -505,7 +505,7 @@ export default function GradesPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Grades</h1>
+      <h1 className="text-2xl font-bold text-text-primary">Grades</h1>
       {isTeacherOrAdmin ? <TeacherGradesView /> : <StudentGradesView />}
     </div>
   );

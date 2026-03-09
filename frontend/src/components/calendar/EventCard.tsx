@@ -81,11 +81,11 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article
-      className={`bg-white rounded-xl border border-gray-100 border-l-4 ${style.border} shadow-sm p-4 space-y-2 hover:shadow-md transition-shadow`}
+      className={`bg-bg-surface rounded-xl border border-border-subtle border-l-4 ${style.border} shadow-sm p-4 space-y-2 hover:shadow-md transition-shadow`}
     >
       {/* Header row */}
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-sm font-semibold text-gray-900 leading-snug flex-1">{event.title}</h3>
+        <h3 className="text-sm font-semibold text-text-primary leading-snug flex-1">{event.title}</h3>
         {event.type && (
           <span className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${style.badge}`}>
             {style.label}
@@ -94,7 +94,7 @@ export function EventCard({ event }: EventCardProps) {
       </div>
 
       {/* Date */}
-      <p className="text-xs text-gray-500 flex items-center gap-1.5">
+      <p className="text-xs text-text-muted flex items-center gap-1.5">
         <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path
             strokeLinecap="round"
@@ -108,7 +108,7 @@ export function EventCard({ event }: EventCardProps) {
 
       {/* Location */}
       {event.location && (
-        <p className="text-xs text-gray-500 flex items-center gap-1.5">
+        <p className="text-xs text-text-muted flex items-center gap-1.5">
           <svg
             className="h-3.5 w-3.5 shrink-0"
             fill="none"
@@ -134,12 +134,12 @@ export function EventCard({ event }: EventCardProps) {
 
       {/* Description */}
       {event.description && (
-        <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{event.description}</p>
+        <p className="text-xs text-text-muted leading-relaxed line-clamp-2">{event.description}</p>
       )}
 
       {/* Creator */}
       {creatorName && (
-        <p className="text-xs text-gray-400 pt-1 border-t border-gray-50">By {creatorName}</p>
+        <p className="text-xs text-text-muted pt-1 border-t border-border-subtle">By {creatorName}</p>
       )}
     </article>
   );

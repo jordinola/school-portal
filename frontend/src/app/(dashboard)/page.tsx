@@ -23,7 +23,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Dashboard</h2>
+      <h2 className="text-2xl font-bold text-text-primary mb-6">Dashboard</h2>
 
       {roles.includes('Administrator') && <AdminDashboard />}
       {!roles.includes('Administrator') && roles.includes('Teacher') && <TeacherDashboard />}
@@ -35,11 +35,11 @@ export default function DashboardPage() {
       {!roles.includes('Administrator') &&
         !roles.includes('Teacher') &&
         !roles.includes('Student') && (
-          <div className="bg-white rounded-xl shadow-sm p-10 text-center">
-            <p className="text-gray-500 text-lg">
-              Welcome, <span className="font-semibold text-gray-800">{user.name}</span>!
+          <div className="bg-bg-surface rounded-xl shadow-sm p-10 text-center">
+            <p className="text-text-muted text-lg">
+              Welcome, <span className="font-semibold text-text-primary">{user.name}</span>!
             </p>
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="text-sm text-text-muted mt-2">
               Your account does not have a dashboard configured yet. Please contact an
               administrator.
             </p>

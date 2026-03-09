@@ -20,7 +20,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 bg-gray-900 text-white fixed top-0 left-0 h-full z-20 flex flex-col">
+    <aside className="w-64 bg-bg-sidebar text-white fixed top-0 left-0 h-full z-20 flex flex-col">
       <div className="h-16 flex items-center px-6 border-b border-gray-700">
         <span className="text-xl font-bold tracking-wide">🏫 SchoolPortal</span>
       </div>
@@ -36,8 +36,8 @@ export default function Sidebar() {
                   href={href}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-primary text-white"
+                      : "text-text-inverse/70 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <span>{icon}</span>
