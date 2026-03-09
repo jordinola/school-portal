@@ -25,7 +25,9 @@ export async function registerUser(input: RegisterInput) {
     throw new Error('Username or email already exists');
   }
 
-  const role = await prisma.role.findUnique({ where: { roleName: input.role } });
+  // Normalise to title-case so 'administrator' matches the seeded value 'Administrator'
+  const normalisedRole = input.role.charAt(0).toUpperCase() + input.role.slice(1).toLowerCase();
+  const role = await prisma.role.findUnique({ where: { roleName: normalisedRole } });
   if (!role) {
     throw new Error(`Role '${input.role}' not found`);
   }
