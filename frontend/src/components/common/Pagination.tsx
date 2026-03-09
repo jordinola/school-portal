@@ -13,8 +13,8 @@ export function Pagination({ page, total, limit, onChange }: PaginationProps) {
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between border-t border-gray-200 pt-4">
-      <p className="text-sm text-gray-600">
+    <div className="flex items-center justify-between border-t border-border pt-4">
+      <p className="text-sm text-text-secondary">
         Page <span className="font-medium">{page}</span> of{' '}
         <span className="font-medium">{totalPages}</span>
         {' '}({total} total)
@@ -23,14 +23,14 @@ export function Pagination({ page, total, limit, onChange }: PaginationProps) {
         <button
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center rounded-lg border border-border bg-bg-surface px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
         >
           Previous
         </button>
         <button
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center rounded-lg border border-border bg-bg-surface px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
         >
           Next
         </button>

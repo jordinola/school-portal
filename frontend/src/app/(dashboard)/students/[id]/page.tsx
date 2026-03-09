@@ -64,8 +64,8 @@ export default function StudentDetailPage({
   if (notFound || !student) {
     return (
       <div className="text-center py-20">
-        <p className="text-gray-500">Student not found.</p>
-        <Link href="/students" className="mt-4 inline-block text-sm text-blue-600 hover:underline">
+        <p className="text-text-muted">Student not found.</p>
+        <Link href="/students" className="mt-4 inline-block text-sm text-primary-text hover:underline">
           Back to Students
         </Link>
       </div>
@@ -81,13 +81,13 @@ export default function StudentDetailPage({
       {/* Back link */}
       <Link
         href="/students"
-        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm text-primary-text hover:underline"
       >
         &#8592; Back to Students
       </Link>
 
       {/* Header card */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 flex items-center gap-6">
+      <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm p-6 flex items-center gap-6">
         <div className="flex-shrink-0">
           {student.user.profilePictureUrl ? (
             <img
@@ -96,19 +96,19 @@ export default function StudentDetailPage({
               alt={fullName}
             />
           ) : (
-            <div className="h-16 w-16 rounded-full bg-blue-100 text-blue-700 text-xl font-bold flex items-center justify-center">
+            <div className="h-16 w-16 rounded-full bg-primary-subtle text-primary-text text-xl font-bold flex items-center justify-center">
               {initials}
             </div>
           )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-bold text-gray-900">{fullName}</h1>
+            <h1 className="text-xl font-bold text-text-primary">{fullName}</h1>
             <Badge variant={statusVariant} label={student.status} />
           </div>
-          <p className="text-sm text-gray-500 mt-0.5">#{student.studentNumber}</p>
+          <p className="text-sm text-text-muted mt-0.5">#{student.studentNumber}</p>
           {student.currentGradeLevel && (
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-text-secondary mt-1">
               Grade {student.currentGradeLevel}
               {student.section ? ` — Section ${student.section}` : ''}
             </p>
@@ -117,7 +117,7 @@ export default function StudentDetailPage({
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-border">
         <nav className="-mb-px flex gap-6 overflow-x-auto">
           {TABS.map((tab) => (
             <button
@@ -125,8 +125,8 @@ export default function StudentDetailPage({
               onClick={() => setActiveTab(tab)}
               className={`whitespace-nowrap pb-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary text-primary-text'
+                  : 'border-transparent text-text-muted hover:text-text-secondary'
               }`}
             >
               {tab}
@@ -136,7 +136,7 @@ export default function StudentDetailPage({
       </div>
 
       {/* Tab panels */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm p-6">
         {activeTab === 'Overview' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {(
@@ -157,10 +157,10 @@ export default function StudentDetailPage({
               ] as [string, string][]
             ).map(([label, value]) => (
               <div key={label}>
-                <p className="text-xs text-gray-500 uppercase tracking-wider">
+                <p className="text-xs text-text-muted uppercase tracking-wider">
                   {label}
                 </p>
-                <p className="mt-1 text-sm font-medium text-gray-900">
+                <p className="mt-1 text-sm font-medium text-text-primary">
                   {value}
                 </p>
               </div>
@@ -172,24 +172,24 @@ export default function StudentDetailPage({
           (canViewMedical ? (
             <div className="space-y-6">
               <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wider">
+                <p className="text-xs text-text-muted uppercase tracking-wider">
                   Medical Conditions
                 </p>
-                <p className="mt-1 text-sm text-gray-900">
+                <p className="mt-1 text-sm text-text-primary">
                   {student.medicalConditions ?? 'None reported'}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wider">
+                <p className="text-xs text-text-muted uppercase tracking-wider">
                   Allergies
                 </p>
-                <p className="mt-1 text-sm text-gray-900">
+                <p className="mt-1 text-sm text-text-primary">
                   {student.allergies ?? 'None reported'}
                 </p>
               </div>
             </div>
           ) : (
-            <p className="text-center text-gray-500 py-8">
+            <p className="text-center text-text-muted py-8">
               Access restricted. Only administrators and teachers can view
               medical information.
             </p>
@@ -198,45 +198,45 @@ export default function StudentDetailPage({
         {activeTab === 'Enrollments' && (
           <>
             {!student.enrollments || student.enrollments.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">
+              <p className="text-center text-text-muted py-8">
                 No active enrollments
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-100">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-border-subtle">
+                  <thead className="bg-bg-subtle">
                     <tr>
                       {['Class', 'Course', 'Term', 'Teacher'].map((h) => (
                         <th
                           key={h}
-                          className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
                         >
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-border-subtle">
                     {student.enrollments.map((enrollment: StudentEnrollment) => (
                       <tr
                         key={enrollment.enrollmentId}
-                        className="hover:bg-gray-50 transition-colors"
+                        className="hover:bg-bg-subtle transition-colors"
                       >
-                        <td className="px-4 py-3 text-sm text-gray-900">
+                        <td className="px-4 py-3 text-sm text-text-primary">
                           {enrollment.class.className}
                         </td>
                         <td className="px-4 py-3">
-                          <p className="text-sm font-medium text-gray-900">
+                          <p className="text-sm font-medium text-text-primary">
                             {enrollment.class.course.courseName}
                           </p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-text-muted">
                             {enrollment.class.course.courseCode}
                           </p>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-700">
+                        <td className="px-4 py-3 text-sm text-text-secondary">
                           {enrollment.class.term.termName}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-700">
+                        <td className="px-4 py-3 text-sm text-text-secondary">
                           {enrollment.class.teacher
                             ? `${enrollment.class.teacher.user.firstName} ${enrollment.class.teacher.user.lastName}`
                             : '—'}

@@ -61,11 +61,11 @@ export default function CoursesPage() {
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Page header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Courses</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Courses</h1>
         {isAdministrator && (
           <button
             type="button"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
             onClick={() => {
               /* TODO: open CourseForm modal */
             }}

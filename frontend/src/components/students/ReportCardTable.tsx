@@ -31,42 +31,42 @@ export function ReportCardTable({ reportCards }: ReportCardTableProps) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-100">
-        <thead className="bg-gray-50">
+      <table className="min-w-full divide-y divide-border-subtle">
+        <thead className="bg-bg-subtle">
           <tr>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Course
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Class
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Term
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Grade
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Percentage
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Status
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-border-subtle">
           {reportCards.map((rc) => (
-            <tr key={rc.enrollmentId} className="hover:bg-gray-50 transition-colors">
+            <tr key={rc.enrollmentId} className="hover:bg-bg-subtle transition-colors">
               <td className="px-4 py-3">
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-text-primary">
                   {rc.class.course.courseName}
                 </p>
-                <p className="text-xs text-gray-500">{rc.class.course.courseCode}</p>
+                <p className="text-xs text-text-muted">{rc.class.course.courseCode}</p>
               </td>
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {rc.class.className}
               </td>
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {rc.class.term.termName}
               </td>
               <td className="px-4 py-3">
@@ -76,10 +76,10 @@ export function ReportCardTable({ reportCards }: ReportCardTableProps) {
                     label={rc.letterGrade}
                   />
                 ) : (
-                  <span className="text-xs text-gray-400">—</span>
+                  <span className="text-xs text-text-muted">—</span>
                 )}
               </td>
-              <td className="px-4 py-3 text-sm text-gray-700">
+              <td className="px-4 py-3 text-sm text-text-secondary">
                 {rc.finalPercentage !== null
                   ? `${rc.finalPercentage.toFixed(1)}%`
                   : '—'}

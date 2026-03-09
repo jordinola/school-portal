@@ -107,17 +107,17 @@ export function ClassRoster({ classId }: ClassRosterProps) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-100 bg-gray-50">
+          <tr className="border-b border-border-subtle bg-bg-subtle">
             {(['Student', 'Student #', 'Email', 'Enrolled On', 'Status'] as const).map((h) => (
               <th
                 key={h}
-                className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500"
+                className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-text-muted"
               >
                 {h}
               </th>
             ))}
             {canDrop && (
-              <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+              <th className="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-text-muted">
                 Actions
               </th>
             )}
@@ -133,12 +133,12 @@ export function ClassRoster({ classId }: ClassRosterProps) {
             return (
               <tr
                 key={enrollment.enrollmentId}
-                className="border-b border-gray-50 transition-colors hover:bg-gray-50"
+                className="border-b border-border-subtle transition-colors hover:bg-bg-subtle"
               >
                 {/* Student name + avatar */}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <div className="relative h-7 w-7 flex-shrink-0 overflow-hidden rounded-full bg-blue-100">
+                    <div className="relative h-7 w-7 flex-shrink-0 overflow-hidden rounded-full bg-primary-subtle">
                       {enrollment.student?.user.profilePictureUrl ? (
                         // eslint-disable-next-line @next/next-eslint/no-img-element
                         <img
@@ -147,27 +147,27 @@ export function ClassRoster({ classId }: ClassRosterProps) {
                           className="h-7 w-7 rounded-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center text-xs font-medium text-blue-700">
+                        <span className="flex h-full w-full items-center justify-center text-xs font-medium text-primary-text">
                           {initials}
                         </span>
                       )}
                     </div>
-                    <span className="font-medium text-gray-900">{studentName}</span>
+                    <span className="font-medium text-text-primary">{studentName}</span>
                   </div>
                 </td>
 
                 {/* Student number */}
-                <td className="px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 text-text-muted">
                   {enrollment.student?.studentNumber ?? '—'}
                 </td>
 
                 {/* Email */}
-                <td className="px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 text-text-muted">
                   {enrollment.student?.user.email ?? '—'}
                 </td>
 
                 {/* Enrolled date */}
-                <td className="px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 text-text-muted">
                   {new Date(enrollment.enrollmentDate).toLocaleDateString()}
                 </td>
 
@@ -189,7 +189,7 @@ export function ClassRoster({ classId }: ClassRosterProps) {
                         {dropping === enrollment.enrollmentId ? 'Dropping…' : 'Drop'}
                       </button>
                     ) : (
-                      <span className="text-xs text-gray-400">Dropped</span>
+                      <span className="text-xs text-text-muted">Dropped</span>
                     )}
                   </td>
                 )}

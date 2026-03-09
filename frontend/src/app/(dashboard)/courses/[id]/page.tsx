@@ -79,7 +79,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
         <Alert variant="error" message={error ?? 'Course not found.'} />
         <Link
           href="/courses"
-          className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
+          className="inline-flex items-center gap-1 text-sm text-primary-text hover:text-primary-text font-medium"
         >
           &larr; Back to Courses
         </Link>
@@ -94,21 +94,21 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
       {/* Back link */}
       <Link
         href="/courses"
-        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
+        className="inline-flex items-center gap-1 text-sm text-primary-text hover:text-primary-text font-medium"
       >
         &larr; Back to Courses
       </Link>
 
       {/* Course header card */}
-      <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-border-subtle bg-bg-surface p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="inline-block rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-blue-700">
+            <span className="inline-block rounded-md bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold tracking-wide text-primary-text">
               {course.courseCode}
             </span>
-            <h1 className="mt-2 text-2xl font-bold text-gray-900">{course.courseName}</h1>
+            <h1 className="mt-2 text-2xl font-bold text-text-primary">{course.courseName}</h1>
             {course.department && (
-              <p className="mt-1 text-sm text-gray-500">{course.department}</p>
+              <p className="mt-1 text-sm text-text-muted">{course.department}</p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -121,7 +121,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
         </div>
 
         {course.description && (
-          <p className="mt-4 text-sm leading-relaxed text-gray-600">{course.description}</p>
+          <p className="mt-4 text-sm leading-relaxed text-text-secondary">{course.description}</p>
         )}
       </div>
 
@@ -134,25 +134,25 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
       </div>
 
       {/* Class sections */}
-      <div className="rounded-xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-gray-100 px-6 py-4">
-          <h2 className="text-base font-semibold text-gray-900">Class Sections</h2>
+      <div className="rounded-xl border border-border-subtle bg-bg-surface shadow-sm overflow-hidden">
+        <div className="border-b border-border-subtle px-6 py-4">
+          <h2 className="text-base font-semibold text-text-primary">Class Sections</h2>
         </div>
 
         {sections.length === 0 ? (
           <div className="px-6 py-10 text-center">
-            <p className="text-sm text-gray-500">No class sections are assigned to this course yet.</p>
+            <p className="text-sm text-text-muted">No class sections are assigned to this course yet.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-100">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-border-subtle">
+              <thead className="bg-bg-subtle">
                 <tr>
                   {['Class', 'Section', 'Room', 'Schedule', 'Time', 'Teacher', 'Term', 'Enrollment', 'Roster'].map(
                     (heading) => (
                       <th
                         key={heading}
-                        className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500"
+                        className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-muted"
                       >
                         {heading}
                       </th>
@@ -160,35 +160,35 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
+              <tbody className="divide-y divide-border-subtle bg-bg-surface">
                 {sections.map((section) => {
                   const isRosterOpen = openRosterId === section.classId;
                   return (
                     <>
-                      <tr key={section.classId} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                      <tr key={section.classId} className="hover:bg-bg-subtle transition-colors">
+                        <td className="px-4 py-3 text-sm font-medium text-text-primary">
                           {section.className}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{section.section ?? '—'}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{section.roomNumber ?? '—'}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{section.scheduleDays ?? '—'}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                        <td className="px-4 py-3 text-sm text-text-secondary">{section.section ?? '—'}</td>
+                        <td className="px-4 py-3 text-sm text-text-secondary">{section.roomNumber ?? '—'}</td>
+                        <td className="px-4 py-3 text-sm text-text-secondary">{section.scheduleDays ?? '—'}</td>
+                        <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">
                           {formatTime(section.startTime)} – {formatTime(section.endTime)}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">
+                        <td className="px-4 py-3 text-sm text-text-secondary">
                           {section.teacher
                             ? `${section.teacher.firstName} ${section.teacher.lastName}`
                             : '—'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                        <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">
                           <div>{section.term?.termName ?? '—'}</div>
                           {section.term && (
-                            <div className="text-xs text-gray-400">
+                            <div className="text-xs text-text-muted">
                               {formatDate(section.term.startDate)} – {formatDate(section.term.endDate)}
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">
+                        <td className="px-4 py-3 text-sm text-text-secondary">
                           {section.currentEnrollment !== undefined && section.maxCapacity !== undefined
                             ? `${section.currentEnrollment} / ${section.maxCapacity}`
                             : '—'}
@@ -200,7 +200,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
                             onClick={() =>
                               setOpenRosterId(isRosterOpen ? null : section.classId)
                             }
-                            className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-blue-700"
+                            className="inline-flex items-center gap-1 rounded-md border border-border bg-bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-subtle hover:text-primary-text"
                           >
                             {isRosterOpen ? 'Hide' : 'View Roster'}
                           </button>
@@ -212,9 +212,9 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
                         <tr key={`roster-${section.classId}`}>
                           <td
                             colSpan={9}
-                            className="bg-blue-50/40 px-6 py-4"
+                            className="bg-primary-subtle/40 px-6 py-4"
                           >
-                            <div className="mb-2 text-sm font-semibold text-gray-700">
+                            <div className="mb-2 text-sm font-semibold text-text-secondary">
                               Roster — {section.className}
                             </div>
                             <ClassRoster classId={section.classId} />
@@ -236,9 +236,9 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
 /** Simple labeled value tile for the info grid */
 function InfoTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-gray-900">{value}</p>
+    <div className="rounded-xl border border-border-subtle bg-bg-surface p-4 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>
+      <p className="mt-1 text-lg font-semibold text-text-primary">{value}</p>
     </div>
   );
 }

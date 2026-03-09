@@ -24,11 +24,11 @@ const valueColors: Record<NonNullable<StatCardProps['color']>, string> = {
 export function StatCard({ title, value, subtitle, color = 'blue' }: StatCardProps) {
   return (
     <div
-      className={`bg-white rounded-xl shadow-sm border-l-4 ${borderColors[color]} p-5 flex flex-col gap-1`}
+      className={`bg-bg-surface rounded-xl shadow-sm border-l-4 ${borderColors[color]} p-5 flex flex-col gap-1`}
     >
-      <p className="text-sm font-medium text-gray-500">{title}</p>
+      <p className="text-sm font-medium text-text-secondary">{title}</p>
       <p className={`text-3xl font-bold ${valueColors[color]}`}>{value}</p>
-      {subtitle && <p className="text-xs text-gray-400 mt-1">{subtitle}</p>}
+      {subtitle && <p className="text-xs text-text-muted mt-1">{subtitle}</p>}
     </div>
   );
 }

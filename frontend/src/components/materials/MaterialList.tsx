@@ -80,8 +80,8 @@ export function MaterialList({ classId }: MaterialListProps) {
             onClick={() => setTypeFilter(ALL_TYPES)}
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
               typeFilter === ALL_TYPES
-                ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-gray-600 border-gray-300 hover:border-gray-400'
+                ? 'bg-primary text-white border-primary'
+                : 'bg-bg-surface text-text-secondary border-border hover:border-border'
             }`}
           >
             All
@@ -93,8 +93,8 @@ export function MaterialList({ classId }: MaterialListProps) {
               onClick={() => setTypeFilter(t)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
                 typeFilter === t
-                  ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-white text-gray-600 border-gray-300 hover:border-gray-400'
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-bg-surface text-text-secondary border-border hover:border-border'
               }`}
             >
               {t}
@@ -107,7 +107,7 @@ export function MaterialList({ classId }: MaterialListProps) {
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="self-start sm:self-auto rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors flex-shrink-0"
+            className="self-start sm:self-auto rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover transition-colors flex-shrink-0"
           >
             {showForm ? 'Cancel' : '+ Add Material'}
           </button>

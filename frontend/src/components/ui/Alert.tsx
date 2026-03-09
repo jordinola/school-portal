@@ -1,10 +1,10 @@
 type AlertVariant = 'error' | 'success' | 'warning' | 'info';
 
 const variantStyles: Record<AlertVariant, string> = {
-  error: 'bg-red-50 border-red-200 text-red-800',
-  success: 'bg-green-50 border-green-200 text-green-800',
-  warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
-  info: 'bg-blue-50 border-blue-200 text-blue-800',
+  error: 'bg-danger-bg border-danger-text/30 text-danger-text',
+  success: 'bg-success-bg border-success-text/30 text-success-text',
+  warning: 'bg-warning-bg border-warning-text/30 text-warning-text',
+  info: 'bg-info-bg border-info-text/30 text-info-text',
 };
 
 interface AlertProps {

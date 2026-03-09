@@ -44,14 +44,14 @@ function TeacherAttendanceView() {
   return (
     <div className="space-y-6">
       {/* Controls */}
-      <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
           {/* Class selector */}
           <div className="flex flex-col gap-1 flex-1">
-            <label className="text-sm font-medium text-gray-700">Class</label>
+            <label className="text-sm font-medium text-text-secondary">Class</label>
             {classesError && <Alert variant="error" message={classesError} />}
             {classesLoading ? (
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-text-muted">
                 <Spinner size="sm" />
                 Loading classes...
               </div>
@@ -76,7 +76,7 @@ function TeacherAttendanceView() {
 
           {/* Date picker */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">Date</label>
+            <label className="text-sm font-medium text-text-secondary">Date</label>
             <input
               type="date"
               value={selectedDate}
@@ -94,13 +94,13 @@ function TeacherAttendanceView() {
           <AttendanceMarker classId={selectedClassId} date={selectedDate} />
 
           {/* Report toggle */}
-          <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
+          <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-700">Attendance Report</h2>
+              <h2 className="text-sm font-semibold text-text-secondary">Attendance Report</h2>
               <button
                 type="button"
                 onClick={() => setShowReport((v) => !v)}
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
               >
                 {showReport ? 'Hide Report' : 'Show Report'}
               </button>
@@ -185,35 +185,35 @@ function StudentAttendanceView() {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-surface shadow-sm">
       <table className="w-full text-sm">
         <thead>
-          <tr className="bg-gray-50 border-b border-gray-100">
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <tr className="bg-bg-subtle border-b border-border-subtle">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Date
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Class
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Status
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Notes
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">
+        <tbody className="divide-y divide-border-subtle">
           {records.map((r) => (
-            <tr key={r.attendanceId} className="hover:bg-gray-50/50 transition-colors">
-              <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
+            <tr key={r.attendanceId} className="hover:bg-bg-subtle/50 transition-colors">
+              <td className="px-4 py-3 text-text-secondary whitespace-nowrap">
                 {format(new Date(r.attendanceDate), 'MMM d, yyyy')}
               </td>
-              <td className="px-4 py-3 text-gray-700">
+              <td className="px-4 py-3 text-text-secondary">
                 {r.class ? (
                   <>
                     <span className="font-medium">{r.class.course.courseName}</span>
-                    <span className="text-gray-400"> ({r.class.className})</span>
+                    <span className="text-text-muted"> ({r.class.className})</span>
                   </>
                 ) : (
                   '—'
@@ -226,8 +226,8 @@ function StudentAttendanceView() {
                   {r.status}
                 </span>
               </td>
-              <td className="px-4 py-3 text-gray-500">
-                {r.notes ?? <span className="italic text-gray-400">—</span>}
+              <td className="px-4 py-3 text-text-muted">
+                {r.notes ?? <span className="italic text-text-muted">—</span>}
               </td>
             </tr>
           ))}
@@ -249,7 +249,7 @@ export default function AttendancePage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Attendance</h1>
+      <h1 className="text-2xl font-bold text-text-primary">Attendance</h1>
       {isTeacherOrAdmin ? <TeacherAttendanceView /> : <StudentAttendanceView />}
     </div>
   );

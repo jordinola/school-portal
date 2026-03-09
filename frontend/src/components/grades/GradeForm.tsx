@@ -39,15 +39,15 @@ function FormField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="text-sm font-medium text-text-secondary">
         {label}
-        {hint && <span className="ml-1 text-xs text-gray-400 font-normal">{hint}</span>}
+        {hint && <span className="ml-1 text-xs text-text-muted font-normal">{hint}</span>}
       </label>
       <input
         id={id}
         type={type}
         {...registration}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
       />
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
@@ -108,31 +108,31 @@ export function GradeForm({
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
+    <div className="rounded-xl border border-border bg-bg-surface p-6 shadow-sm space-y-5">
       {/* Header */}
       <div className="space-y-1">
-        <h3 className="text-base font-semibold text-gray-900">Grade Submission</h3>
-        <p className="text-sm text-gray-500">
-          Student: <span className="font-medium text-gray-700">{studentName}</span>
+        <h3 className="text-base font-semibold text-text-primary">Grade Submission</h3>
+        <p className="text-sm text-text-muted">
+          Student: <span className="font-medium text-text-secondary">{studentName}</span>
         </p>
-        <div className="mt-2 rounded-lg bg-gray-50 border border-gray-100 px-4 py-3 text-sm space-y-1">
+        <div className="mt-2 rounded-lg bg-bg-subtle border border-border-subtle px-4 py-3 text-sm space-y-1">
           <p>
-            <span className="text-gray-500">Assignment:</span>{' '}
-            <span className="font-medium text-gray-800">{assignment.title}</span>
+            <span className="text-text-muted">Assignment:</span>{' '}
+            <span className="font-medium text-text-primary">{assignment.title}</span>
           </p>
           <p>
-            <span className="text-gray-500">Total points:</span>{' '}
-            <span className="font-medium text-gray-800">{assignment.totalPoints}</span>
+            <span className="text-text-muted">Total points:</span>{' '}
+            <span className="font-medium text-text-primary">{assignment.totalPoints}</span>
           </p>
           {assignment.weightPercentage !== undefined && (
             <p>
-              <span className="text-gray-500">Weight:</span>{' '}
-              <span className="font-medium text-gray-800">{assignment.weightPercentage}%</span>
+              <span className="text-text-muted">Weight:</span>{' '}
+              <span className="font-medium text-text-primary">{assignment.weightPercentage}%</span>
             </p>
           )}
           <p>
-            <span className="text-gray-500">Type:</span>{' '}
-            <span className="font-medium text-gray-800">{assignment.assignmentType}</span>
+            <span className="text-text-muted">Type:</span>{' '}
+            <span className="font-medium text-text-primary">{assignment.assignmentType}</span>
           </p>
         </div>
       </div>
@@ -150,15 +150,15 @@ export function GradeForm({
         />
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="feedback" className="text-sm font-medium text-gray-700">
-            Feedback <span className="text-xs text-gray-400 font-normal">(optional)</span>
+          <label htmlFor="feedback" className="text-sm font-medium text-text-secondary">
+            Feedback <span className="text-xs text-text-muted font-normal">(optional)</span>
           </label>
           <textarea
             id="feedback"
             rows={3}
             {...register('feedback')}
             placeholder="Write feedback for the student..."
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+            className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
           />
           {errors.feedback && (
             <p className="text-xs text-red-600">{errors.feedback.message}</p>
@@ -169,7 +169,7 @@ export function GradeForm({
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
           >
             {status === 'loading' && <Spinner size="sm" />}
             {status === 'loading' ? 'Submitting...' : 'Submit Grade'}
@@ -177,7 +177,7 @@ export function GradeForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
           >
             Cancel
           </button>

@@ -55,16 +55,16 @@ export function MaterialCard({ material }: MaterialCardProps) {
     : null;
 
   return (
-    <div className="flex flex-col rounded-xl border border-gray-100 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+    <div className="flex flex-col rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm hover:shadow-md transition-shadow">
       {/* Type icon + title */}
       <div className="flex items-start gap-3">
         <span className="text-2xl flex-shrink-0" aria-hidden="true">
           {icon}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-gray-900 truncate">{material.title}</h3>
+          <h3 className="font-semibold text-text-primary truncate">{material.title}</h3>
           {material.description && (
-            <p className="mt-0.5 text-xs text-gray-500 line-clamp-2">
+            <p className="mt-0.5 text-xs text-text-muted line-clamp-2">
               {material.description}
             </p>
           )}
@@ -73,14 +73,14 @@ export function MaterialCard({ material }: MaterialCardProps) {
 
       {/* Meta */}
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+        <span className="inline-flex items-center rounded-full bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
           {material.materialType}
         </span>
-        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+        <span className="inline-flex items-center rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-medium text-primary-text">
           {providerLabel}
         </span>
         {material.fileSizeMb !== undefined && (
-          <span className="inline-flex items-center rounded-full bg-gray-50 px-2.5 py-0.5 text-xs text-gray-500">
+          <span className="inline-flex items-center rounded-full bg-bg-subtle px-2.5 py-0.5 text-xs text-text-muted">
             {material.fileSizeMb.toFixed(1)} MB
           </span>
         )}
@@ -101,15 +101,15 @@ export function MaterialCard({ material }: MaterialCardProps) {
       )}
 
       {/* Footer */}
-      <div className="mt-4 flex items-center justify-between pt-3 border-t border-gray-50">
-        <div className="text-xs text-gray-400">
+      <div className="mt-4 flex items-center justify-between pt-3 border-t border-border-subtle">
+        <div className="text-xs text-text-muted">
           {uploaderName && <p>Uploaded by {uploaderName}</p>}
           <p>{format(new Date(material.uploadDate), 'MMM d, yyyy')}</p>
         </div>
         <button
           type="button"
           onClick={() => logAndOpen(material.materialId, material.fileUrl)}
-          className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover transition-colors"
         >
           View
         </button>

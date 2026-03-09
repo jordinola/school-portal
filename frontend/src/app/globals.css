@@ -1,26 +1,165 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ─── Dark-mode variant ────────────────────────────────────────────────────── */
+@variant dark (&:where(.dark, .dark *));
 
+/* ─── Semantic design tokens ────────────────────────────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Surface / background */
+  --color-bg-base:     var(--bg-base);
+  --color-bg-surface:  var(--bg-surface);
+  --color-bg-subtle:   var(--bg-subtle);
+  --color-bg-sidebar:  var(--bg-sidebar);
+
+  /* Borders */
+  --color-border:        var(--border);
+  --color-border-subtle: var(--border-subtle);
+
+  /* Text */
+  --color-text-primary:   var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted:     var(--text-muted);
+  --color-text-inverse:   var(--text-inverse);
+
+  /* Primary / brand */
+  --color-primary:        var(--primary);
+  --color-primary-hover:  var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-text:   var(--primary-text);
+
+  /* Status — success */
+  --color-success-bg:   var(--success-bg);
+  --color-success-text: var(--success-text);
+
+  /* Status — danger */
+  --color-danger-bg:   var(--danger-bg);
+  --color-danger-text: var(--danger-text);
+
+  /* Status — warning */
+  --color-warning-bg:   var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+
+  /* Status — info */
+  --color-info-bg:   var(--info-bg);
+  --color-info-text: var(--info-text);
+
+  /* Status — neutral */
+  --color-neutral-bg:   var(--neutral-bg);
+  --color-neutral-text: var(--neutral-text);
+
+  /* Status — purple */
+  --color-purple-bg:   var(--purple-bg);
+  --color-purple-text: var(--purple-text);
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+
+  /* Radius */
+  --radius-card: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Light mode (default) ──────────────────────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --bg-base:    #f9fafb;
+  --bg-surface: #ffffff;
+  --bg-subtle:  #f3f4f6;
+  --bg-sidebar: #111827;
+
+  /* Borders */
+  --border:        #e5e7eb;
+  --border-subtle: #f3f4f6;
+
+  /* Text */
+  --text-primary:   #111827;
+  --text-secondary: #4b5563;
+  --text-muted:     #9ca3af;
+  --text-inverse:   #ffffff;
+
+  /* Primary */
+  --primary:        #2563eb;
+  --primary-hover:  #1d4ed8;
+  --primary-subtle: #eff6ff;
+  --primary-text:   #1d4ed8;
+
+  /* Success */
+  --success-bg:   #dcfce7;
+  --success-text: #166534;
+
+  /* Danger */
+  --danger-bg:   #fee2e2;
+  --danger-text: #991b1b;
+
+  /* Warning */
+  --warning-bg:   #fef9c3;
+  --warning-text: #854d0e;
+
+  /* Info */
+  --info-bg:   #dbeafe;
+  --info-text: #1d4ed8;
+
+  /* Neutral */
+  --neutral-bg:   #f3f4f6;
+  --neutral-text: #374151;
+
+  /* Purple */
+  --purple-bg:   #f3e8ff;
+  --purple-text: #6b21a8;
 }
 
+/* ─── Dark mode ─────────────────────────────────────────────────────────────── */
+.dark {
+  /* Surfaces */
+  --bg-base:    #0f172a;
+  --bg-surface: #1e293b;
+  --bg-subtle:  #334155;
+  --bg-sidebar: #111827;
+
+  /* Borders */
+  --border:        #334155;
+  --border-subtle: #1e293b;
+
+  /* Text */
+  --text-primary:   #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted:     #64748b;
+  --text-inverse:   #ffffff;
+
+  /* Primary */
+  --primary:        #3b82f6;
+  --primary-hover:  #2563eb;
+  --primary-subtle: rgba(59,130,246,0.15);
+  --primary-text:   #93c5fd;
+
+  /* Success */
+  --success-bg:   rgba(22,163,74,0.2);
+  --success-text: #86efac;
+
+  /* Danger */
+  --danger-bg:   rgba(220,38,38,0.2);
+  --danger-text: #fca5a5;
+
+  /* Warning */
+  --warning-bg:   rgba(202,138,4,0.2);
+  --warning-text: #fde68a;
+
+  /* Info */
+  --info-bg:   rgba(37,99,235,0.2);
+  --info-text: #93c5fd;
+
+  /* Neutral */
+  --neutral-bg:   #334155;
+  --neutral-text: #cbd5e1;
+
+  /* Purple */
+  --purple-bg:   rgba(126,34,206,0.2);
+  --purple-text: #d8b4fe;
+}
+
+/* ─── Base styles ────────────────────────────────────────────────────────────── */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }

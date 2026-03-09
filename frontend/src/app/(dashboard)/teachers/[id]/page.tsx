@@ -65,7 +65,7 @@ export default function TeacherDetailPage({
   if (notFound || !teacher) {
     return (
       <div className="text-center py-20">
-        <p className="text-gray-500">Teacher not found.</p>
+        <p className="text-text-muted">Teacher not found.</p>
         <Link
           href="/teachers"
           className="mt-4 inline-block text-sm text-indigo-600 hover:underline"
@@ -91,7 +91,7 @@ export default function TeacherDetailPage({
       </Link>
 
       {/* Header card */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 flex items-center gap-6">
+      <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm p-6 flex items-center gap-6">
         <div className="flex-shrink-0">
           {teacher.user.profilePictureUrl ? (
             <img
@@ -107,7 +107,7 @@ export default function TeacherDetailPage({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-bold text-gray-900">{fullName}</h1>
+            <h1 className="text-xl font-bold text-text-primary">{fullName}</h1>
             <Badge
               variant={teacher.status === 'Active' ? 'green' : 'gray'}
               label={teacher.status}
@@ -122,17 +122,17 @@ export default function TeacherDetailPage({
               />
             )}
           </div>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-text-muted mt-0.5">
             #{teacher.employeeNumber}
           </p>
           {teacher.department && (
-            <p className="text-sm text-gray-600 mt-1">{teacher.department}</p>
+            <p className="text-sm text-text-secondary mt-1">{teacher.department}</p>
           )}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-border">
         <nav className="-mb-px flex gap-6">
           {TABS.map((tab) => (
             <button
@@ -140,8 +140,8 @@ export default function TeacherDetailPage({
               onClick={() => setActiveTab(tab)}
               className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary text-primary-text'
+                  : 'border-transparent text-text-muted hover:text-text-secondary'
               }`}
             >
               {tab}
@@ -151,7 +151,7 @@ export default function TeacherDetailPage({
       </div>
 
       {/* Tab panels */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm p-6">
         {/* Profile tab */}
         {activeTab === 'Profile' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -182,10 +182,10 @@ export default function TeacherDetailPage({
               ] as [string, string][]
             ).map(([label, value]) => (
               <div key={label}>
-                <p className="text-xs text-gray-500 uppercase tracking-wider">
+                <p className="text-xs text-text-muted uppercase tracking-wider">
                   {label}
                 </p>
-                <p className="mt-1 text-sm font-medium text-gray-900">
+                <p className="mt-1 text-sm font-medium text-text-primary">
                   {value}
                 </p>
               </div>
@@ -203,8 +203,8 @@ export default function TeacherDetailPage({
               />
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-100">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-border-subtle">
+                  <thead className="bg-bg-subtle">
                     <tr>
                       {[
                         'Class Name',
@@ -214,34 +214,34 @@ export default function TeacherDetailPage({
                       ].map((h) => (
                         <th
                           key={h}
-                          className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
                         >
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-border-subtle">
                     {teacher.classes.map((cls: TeacherClass) => (
                       <tr
                         key={cls.classId}
-                        className="hover:bg-gray-50 transition-colors"
+                        className="hover:bg-bg-subtle transition-colors"
                       >
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                        <td className="px-4 py-3 text-sm font-medium text-text-primary">
                           {cls.className}
                         </td>
                         <td className="px-4 py-3">
-                          <p className="text-sm font-medium text-gray-900">
+                          <p className="text-sm font-medium text-text-primary">
                             {cls.course.courseName}
                           </p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-text-muted">
                             {cls.course.courseCode}
                           </p>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-700">
+                        <td className="px-4 py-3 text-sm text-text-secondary">
                           {cls.term.termName}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-700">
+                        <td className="px-4 py-3 text-sm text-text-secondary">
                           {cls.currentEnrollment != null
                             ? cls.maxCapacity != null
                               ? `${cls.currentEnrollment} / ${cls.maxCapacity}`

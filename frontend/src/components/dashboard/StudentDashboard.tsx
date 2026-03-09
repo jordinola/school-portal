@@ -89,7 +89,7 @@ export function StudentDashboard() {
       {/* Attendance summary stat cards                                         */}
       {/* ------------------------------------------------------------------ */}
       <div>
-        <h3 className="text-base font-semibold text-gray-700 mb-4">My Attendance</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">My Attendance</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <StatCard
             title="Present"
@@ -118,7 +118,7 @@ export function StudentDashboard() {
       {/* Enrolled courses                                                      */}
       {/* ------------------------------------------------------------------ */}
       <div>
-        <h3 className="text-base font-semibold text-gray-700 mb-4">My Courses</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">My Courses</h3>
         {enrollments.length === 0 ? (
           <EmptyState
             title="No enrolled courses"
@@ -129,21 +129,21 @@ export function StudentDashboard() {
             {enrollments.map((enr) => (
               <div
                 key={enr.classId}
-                className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3"
+                className="bg-bg-surface rounded-xl shadow-sm border border-border-subtle p-5 flex flex-col gap-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-800 text-sm leading-snug truncate">
+                    <p className="font-semibold text-text-primary text-sm leading-snug truncate">
                       {enr.courseName}
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5 font-mono">{enr.courseCode}</p>
+                    <p className="text-xs text-text-muted mt-0.5 font-mono">{enr.courseCode}</p>
                   </div>
                   <Badge
                     variant={gradeVariant(enr.currentGrade)}
                     label={enr.currentGrade ?? 'N/A'}
                   />
                 </div>
-                <p className="text-xs text-gray-500">{enr.className}</p>
+                <p className="text-xs text-text-muted">{enr.className}</p>
               </div>
             ))}
           </div>
@@ -153,38 +153,38 @@ export function StudentDashboard() {
       {/* ------------------------------------------------------------------ */}
       {/* Recent grades table                                                   */}
       {/* ------------------------------------------------------------------ */}
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-gray-700 mb-4">Recent Grades</h3>
+      <div className="bg-bg-surface rounded-xl shadow-sm p-6">
+        <h3 className="text-base font-semibold text-text-secondary mb-4">Recent Grades</h3>
         {recentGrades.length === 0 ? (
           <EmptyState title="No grades recorded yet" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide">
+                <tr className="border-b border-border-subtle">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
                     Assignment
                   </th>
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
                     Course
                   </th>
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     Score
                   </th>
-                  <th className="pb-3 pr-4 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     Grade
                   </th>
-                  <th className="pb-3 font-semibold text-gray-500 text-xs uppercase tracking-wide text-right">
+                  <th className="pb-3 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     Date
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-border-subtle">
                 {recentGrades.slice(0, 5).map((g, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-3 pr-4 font-medium text-gray-800">{g.assignmentName}</td>
-                    <td className="py-3 pr-4 text-gray-500 text-xs">{g.courseName}</td>
-                    <td className="py-3 pr-4 text-right font-semibold text-gray-700">
+                  <tr key={idx} className="hover:bg-bg-subtle transition-colors">
+                    <td className="py-3 pr-4 font-medium text-text-primary">{g.assignmentName}</td>
+                    <td className="py-3 pr-4 text-text-muted text-xs">{g.courseName}</td>
+                    <td className="py-3 pr-4 text-right font-semibold text-text-secondary">
                       {g.grade}
                     </td>
                     <td className="py-3 pr-4 text-right">
@@ -193,7 +193,7 @@ export function StudentDashboard() {
                         label={g.letterGrade}
                       />
                     </td>
-                    <td className="py-3 text-right text-gray-400 text-xs">
+                    <td className="py-3 text-right text-text-muted text-xs">
                       {new Date(g.gradedAt).toLocaleDateString()}
                     </td>
                   </tr>

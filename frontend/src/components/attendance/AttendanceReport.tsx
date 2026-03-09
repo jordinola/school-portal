@@ -78,55 +78,55 @@ export function AttendanceReport({ classId }: AttendanceReportProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-surface shadow-sm">
       <table className="w-full text-sm">
         <thead>
-          <tr className="bg-gray-50 border-b border-gray-100">
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <tr className="bg-bg-subtle border-b border-border-subtle">
+            <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
               Student
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Present
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Absent
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Late
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Excused
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               Total
             </th>
-            <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
               %
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">
+        <tbody className="divide-y divide-border-subtle">
           {rows.map((row) => (
             <tr
               key={row.studentId}
               className={`transition-colors hover:opacity-90 ${percentBg(row.percentage)}`}
             >
-              <td className="px-4 py-3 font-medium text-gray-900">{row.name}</td>
-              <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+              <td className="px-4 py-3 font-medium text-text-primary">{row.name}</td>
+              <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                 {row.present}
               </td>
-              <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+              <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                 {row.absent}
               </td>
               {/* The API contract includes total/present/absent/excused but not a separate 'late'.
                   late = total - present - absent - excused as a safe derivation. */}
-              <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+              <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                 {Math.max(0, row.total - row.present - row.absent - row.excused)}
               </td>
-              <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+              <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                 {row.excused}
               </td>
-              <td className="px-4 py-3 text-right tabular-nums text-gray-500">
+              <td className="px-4 py-3 text-right tabular-nums text-text-muted">
                 {row.total}
               </td>
               <td className={`px-4 py-3 text-right tabular-nums ${percentVariant(row.percentage)}`}>

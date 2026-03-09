@@ -112,33 +112,33 @@ export function AssignmentList({
         />
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border-subtle shadow-sm bg-bg-surface">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-100">
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <tr className="bg-bg-subtle border-b border-border-subtle">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Title
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Type
               </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
                 Points
               </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-right text-xs font-medium text-text-muted uppercase tracking-wider">
                 Weight
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                 Due Date
               </th>
               {canGrade && (
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
                   Actions
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-border-subtle">
             {assignments.map((assignment) => {
               const isOverdue = assignment.dueDate
                 ? isPast(parseISO(assignment.dueDate))
@@ -147,9 +147,9 @@ export function AssignmentList({
               return (
                 <tr
                   key={assignment.assignmentId}
-                  className="hover:bg-gray-50/50 transition-colors"
+                  className="hover:bg-bg-subtle/50 transition-colors"
                 >
-                  <td className="px-4 py-3 font-medium text-gray-900">
+                  <td className="px-4 py-3 font-medium text-text-primary">
                     {assignment.title}
                   </td>
                   <td className="px-4 py-3">
@@ -158,10 +158,10 @@ export function AssignmentList({
                       label={assignment.assignmentType}
                     />
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+                  <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                     {assignment.totalPoints}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+                  <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
                     {assignment.weightPercentage !== undefined
                       ? `${assignment.weightPercentage}%`
                       : '—'}
@@ -170,7 +170,7 @@ export function AssignmentList({
                     {assignment.dueDate ? (
                       <span
                         className={
-                          isOverdue ? 'text-red-600 font-medium' : 'text-gray-600'
+                          isOverdue ? 'text-red-600 font-medium' : 'text-text-secondary'
                         }
                       >
                         {format(parseISO(assignment.dueDate), 'MMM d, yyyy h:mm a')}
@@ -181,7 +181,7 @@ export function AssignmentList({
                         )}
                       </span>
                     ) : (
-                      <span className="text-gray-400">No due date</span>
+                      <span className="text-text-muted">No due date</span>
                     )}
                   </td>
                   {canGrade && (

@@ -12,10 +12,10 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+      <h1 className="text-2xl font-bold text-text-primary">Settings</h1>
 
       {/* Tab navigation */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-border">
         <nav className="-mb-px flex gap-6" aria-label="Settings tabs">
           {tabs.map((tab) => (
             <button
@@ -24,8 +24,8 @@ export default function SettingsPage() {
               aria-current={activeTab === tab ? 'page' : undefined}
               className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary text-primary-text'
+                  : 'border-transparent text-text-muted hover:text-text-secondary'
               }`}
             >
               {tab}
@@ -35,7 +35,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tab content */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-bg-surface rounded-xl shadow-sm border border-border-subtle p-6">
         {activeTab === 'Profile' && <ProfileForm />}
         {activeTab === 'Change Password' && <ChangePasswordForm />}
       </div>

@@ -57,7 +57,7 @@ export default function TeachersPage() {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">Teachers</h1>
+          <h1 className="text-2xl font-bold text-text-primary">Teachers</h1>
           {!loading && (
             <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
               {total}
@@ -100,7 +100,7 @@ export default function TeachersPage() {
           ))}
         </div>
       ) : teachers.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm overflow-hidden">
           <EmptyState
             title="No teachers found"
             description="Try adjusting your search or department filter"

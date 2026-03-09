@@ -29,7 +29,7 @@ export function TeacherCard({ teacher }: TeacherCardProps) {
   return (
     <Link
       href={`/teachers/${teacher.teacherId}`}
-      className="block bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow p-5 space-y-3"
+      className="block bg-bg-surface rounded-xl border border-border-subtle shadow-sm hover:shadow-md transition-shadow p-5 space-y-3"
     >
       {/* Avatar + name */}
       <div className="flex items-center gap-3">
@@ -47,20 +47,20 @@ export function TeacherCard({ teacher }: TeacherCardProps) {
           )}
         </div>
         <div className="min-w-0">
-          <p className="font-semibold text-gray-900 truncate">
+          <p className="font-semibold text-text-primary truncate">
             {teacher.user.firstName} {teacher.user.lastName}
           </p>
-          <p className="text-xs text-gray-500">#{teacher.employeeNumber}</p>
+          <p className="text-xs text-text-muted">#{teacher.employeeNumber}</p>
         </div>
       </div>
 
       {/* Department / specialization */}
       <div className="space-y-0.5">
         {teacher.department && (
-          <p className="text-sm text-gray-600 truncate">{teacher.department}</p>
+          <p className="text-sm text-text-secondary truncate">{teacher.department}</p>
         )}
         {teacher.specialization && (
-          <p className="text-xs text-gray-400 truncate">
+          <p className="text-xs text-text-muted truncate">
             {teacher.specialization}
           </p>
         )}
