@@ -4,12 +4,21 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-# Copy package manifest and install all deps
-COPY package.json ./
-RUN pnpm install --no-frozen-lockfile
+# Accept NEXT_PUBLIC_* at build time (Next.js bakes these in during next build)
+ARG NEXT_PUBLIC_API_URL=http://localhost:4000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-# Copy source and build Next.js
-COPY . .
+# Copy lockfile from repo root (context is repo root) and frontend package.json
+COPY pnpm-lock.yaml ./
+COPY frontend/package.json ./package.json
+
+# Install dependencies using the root lockfile for consistent versions
+RUN pnpm install --frozen-lockfile --ignore-scripts
+
+# Copy frontend source
+COPY frontend/ .
+
+# Build Next.js
 RUN pnpm run build
 
 # Stage 2: Production

@@ -9,12 +9,14 @@ RUN npm install -g pnpm
 COPY package.json ./
 RUN pnpm install --no-frozen-lockfile --ignore-scripts
 
-# Copy source and compile TypeScript
+# Copy source
 COPY . .
-RUN pnpm run build
 
-# Generate Prisma client
+# Generate Prisma client BEFORE compiling TypeScript (tsc needs Prisma types)
 RUN pnpm exec prisma generate
+
+# Compile TypeScript
+RUN pnpm run build
 
 # Stage 2: Production
 FROM node:20-alpine AS runner
