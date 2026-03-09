@@ -1,23 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { Spinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
 import type { User } from '@/store/authStore';
 
-const schema = yup.object({
-  username: yup.string().required('Username is required'),
-  password: yup.string().required('Password is required'),
-});
-
-type FormData = yup.InferType<typeof schema>;
+type FormData = {
+  username: string;
+  password: string;
+};
 
 interface LoginApiResponse {
   data: {
@@ -30,6 +29,16 @@ export default function LoginPage() {
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation('auth');
+
+  const schema = useMemo(
+    () =>
+      yup.object({
+        username: yup.string().required(t('login.validation.usernameRequired')),
+        password: yup.string().required(t('login.validation.passwordRequired')),
+      }),
+    [t]
+  );
 
   const {
     register,
@@ -51,7 +60,7 @@ export default function LoginPage() {
         err instanceof Error && 'response' in err
           ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
           : undefined;
-      setError(message ?? 'Login failed. Please try again.');
+      setError(message ?? t('login.errorFallback'));
     }
   };
 
@@ -65,8 +74,8 @@ export default function LoginPage() {
               <span className="text-white font-bold text-lg">SP</span>
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-text-primary">School Portal</h1>
-          <p className="text-sm text-text-muted">Sign in to your account</p>
+          <h1 className="text-2xl font-bold text-text-primary">{t('appTitle')}</h1>
+          <p className="text-sm text-text-muted">{t('login.subtitle')}</p>
         </div>
 
         {/* Error */}
@@ -79,7 +88,7 @@ export default function LoginPage() {
               htmlFor="username"
               className="block text-sm font-medium text-text-secondary mb-1"
             >
-              Username
+              {t('login.usernameLabel')}
             </label>
             <input
               id="username"
@@ -100,7 +109,7 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="block text-sm font-medium text-text-secondary"
               >
-                Password
+                {t('login.passwordLabel')}
               </label>
             </div>
             <input
@@ -124,7 +133,7 @@ export default function LoginPage() {
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <label htmlFor="remember" className="text-sm text-text-secondary">
-              Remember me
+              {t('login.rememberMe')}
             </label>
           </div>
 
@@ -134,17 +143,17 @@ export default function LoginPage() {
             className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting && <Spinner size="sm" />}
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
+            {isSubmitting ? t('login.signingIn') : t('login.signIn')}
           </button>
         </form>
 
         <p className="text-center text-sm text-text-muted">
-          Need an account?{' '}
+          {t('login.needAccount')}{' '}
           <Link
             href="/register"
             className="font-medium text-primary-text hover:text-primary-text transition-colors"
           >
-            Register
+            {t('login.register')}
           </Link>
         </p>
       </div>

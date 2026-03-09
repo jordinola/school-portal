@@ -4,6 +4,7 @@ import { useForm, type Resolver, type UseFormRegisterReturn } from 'react-hook-f
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
@@ -61,6 +62,8 @@ export function GradeForm({
   onSuccess,
   onCancel,
 }: GradeFormProps) {
+  const { t } = useTranslation('grades');
+  const { t: tCommon } = useTranslation('common');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -101,7 +104,7 @@ export function GradeForm({
     } catch (err: unknown) {
       const axiosError = err as { response?: { data?: { error?: string } } };
       setErrorMessage(
-        axiosError.response?.data?.error ?? 'Failed to submit grade. Please try again.'
+        axiosError.response?.data?.error ?? t('gradeError')
       );
       setStatus('error');
     }
@@ -111,27 +114,27 @@ export function GradeForm({
     <div className="rounded-xl border border-border bg-bg-surface p-6 shadow-sm space-y-5">
       {/* Header */}
       <div className="space-y-1">
-        <h3 className="text-base font-semibold text-text-primary">Grade Submission</h3>
+        <h3 className="text-base font-semibold text-text-primary">{t('gradeSubmission')}</h3>
         <p className="text-sm text-text-muted">
-          Student: <span className="font-medium text-text-secondary">{studentName}</span>
+          {t('student')} <span className="font-medium text-text-secondary">{studentName}</span>
         </p>
         <div className="mt-2 rounded-lg bg-bg-subtle border border-border-subtle px-4 py-3 text-sm space-y-1">
           <p>
-            <span className="text-text-muted">Assignment:</span>{' '}
+            <span className="text-text-muted">{t('assignment')}:</span>{' '}
             <span className="font-medium text-text-primary">{assignment.title}</span>
           </p>
           <p>
-            <span className="text-text-muted">Total points:</span>{' '}
+            <span className="text-text-muted">{t('totalPoints')}:</span>{' '}
             <span className="font-medium text-text-primary">{assignment.totalPoints}</span>
           </p>
           {assignment.weightPercentage !== undefined && (
             <p>
-              <span className="text-text-muted">Weight:</span>{' '}
+              <span className="text-text-muted">{t('weight')}:</span>{' '}
               <span className="font-medium text-text-primary">{assignment.weightPercentage}%</span>
             </p>
           )}
           <p>
-            <span className="text-text-muted">Type:</span>{' '}
+            <span className="text-text-muted">{tCommon('type')}:</span>{' '}
             <span className="font-medium text-text-primary">{assignment.assignmentType}</span>
           </p>
         </div>
@@ -142,7 +145,7 @@ export function GradeForm({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <FormField
           id="pointsEarned"
-          label="Points Earned"
+          label={t('pointsEarned')}
           hint={`(0 – ${assignment.totalPoints})`}
           type="number"
           registration={register('pointsEarned', { valueAsNumber: true })}
@@ -151,13 +154,13 @@ export function GradeForm({
 
         <div className="flex flex-col gap-1">
           <label htmlFor="feedback" className="text-sm font-medium text-text-secondary">
-            Feedback <span className="text-xs text-text-muted font-normal">(optional)</span>
+            {t('feedback')} <span className="text-xs text-text-muted font-normal">({tCommon('optional')})</span>
           </label>
           <textarea
             id="feedback"
             rows={3}
             {...register('feedback')}
-            placeholder="Write feedback for the student..."
+            placeholder={t('feedbackOptional')}
             className="w-full rounded-lg border border-border px-3 py-2 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
           />
           {errors.feedback && (
@@ -172,14 +175,14 @@ export function GradeForm({
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
           >
             {status === 'loading' && <Spinner size="sm" />}
-            {status === 'loading' ? 'Submitting...' : 'Submit Grade'}
+            {status === 'loading' ? t('submitting') : t('submitGrade')}
           </button>
           <button
             type="button"
             onClick={onCancel}
             className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
           >
-            Cancel
+            {tCommon('cancel')}
           </button>
         </div>
       </form>

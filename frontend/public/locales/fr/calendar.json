@@ -1,0 +1,32 @@
+{
+  "title": "Calendrier",
+  "addEvent": "+ Ajouter un événement",
+  "addNewEvent": "Ajouter un nouvel événement",
+  "upcomingEvents": "Événements à venir",
+  "noUpcomingEvents": "Aucun événement à venir",
+  "noUpcomingDesc": "Aucun événement prévu dans un futur proche.",
+  "eventTitle": "Titre",
+  "eventType": "Type",
+  "startDate": "Date de début",
+  "endDateOptional": "Date de fin",
+  "locationOptional": "Lieu",
+  "descriptionOptional": "Description",
+  "allDay": "Événement toute la journée",
+  "saving": "Enregistrement…",
+  "addEvent2": "Ajouter l'événement",
+  "loadError": "Échec du chargement des événements. Veuillez réessayer.",
+  "createError": "Échec de la création de l'événement. Veuillez réessayer.",
+  "noEventsTitle": "Aucun événement",
+  "noEventsDescription": "Aucun événement programmé",
+  "today": "Aujourd'hui",
+  "month": "Mois",
+  "week": "Semaine",
+  "day": "Jour",
+  "types": {
+    "Holiday": "Jour férié",
+    "Exam": "Examen",
+    "Assignment": "Devoir",
+    "Meeting": "Réunion",
+    "Other": "Autre"
+  }
+}

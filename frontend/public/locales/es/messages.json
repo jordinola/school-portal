@@ -1,0 +1,21 @@
+{
+  "title": "Mensajes",
+  "newMessage": "Nuevo Mensaje",
+  "send": "Enviar",
+  "sending": "Enviando...",
+  "inbox": "Bandeja de entrada",
+  "sent": "Enviados",
+  "noMessages": "Sin mensajes",
+  "noMessagesTitle": "Sin mensajes",
+  "noMessagesDescription": "No tienes mensajes aún",
+  "loadError": "Error al cargar los mensajes",
+  "selectConversation": "Selecciona una conversación",
+  "selectConversationDesc": "Elige un mensaje de tu bandeja de entrada para comenzar a chatear.",
+  "typeMessage": "Escribe un mensaje…",
+  "you": "Tú",
+  "sendError": "Error al enviar el mensaje. Inténtalo de nuevo.",
+  "reply": "Responder",
+  "to": "Para",
+  "subject": "Asunto",
+  "body": "Mensaje"
+}

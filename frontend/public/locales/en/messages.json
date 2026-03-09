@@ -1,0 +1,21 @@
+{
+  "title": "Messages",
+  "newMessage": "New Message",
+  "send": "Send",
+  "sending": "Sending...",
+  "inbox": "Inbox",
+  "sent": "Sent",
+  "noMessages": "No messages",
+  "noMessagesTitle": "No messages",
+  "noMessagesDescription": "You have no messages yet",
+  "loadError": "Failed to load messages",
+  "selectConversation": "Select a conversation",
+  "selectConversationDesc": "Choose a message from your inbox to start chatting.",
+  "typeMessage": "Type a message…",
+  "you": "You",
+  "sendError": "Failed to send message. Please try again.",
+  "reply": "Reply",
+  "to": "To",
+  "subject": "Subject",
+  "body": "Message"
+}

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { format, startOfMonth, endOfMonth, parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { CalendarView } from '@/components/calendar/CalendarView';
@@ -49,6 +50,8 @@ interface NewEventModalProps {
 }
 
 function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
+  const { t } = useTranslation('calendar');
+  const { t: tCommon } = useTranslation('common');
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -74,7 +77,7 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
       });
       onCreated();
     } catch {
-      setSubmitError('Failed to create event. Please try again.');
+      setSubmitError(t('createError'));
     }
   };
 
@@ -89,7 +92,7 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
           <h2 id="event-modal-title" className="text-lg font-semibold text-text-primary">
-            Add New Event
+            {t('addNewEvent')}
           </h2>
           <button
             type="button"
@@ -110,7 +113,7 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
           {/* Title */}
           <div>
             <label htmlFor="evt-title" className="block text-sm font-medium text-text-secondary mb-1">
-              Title <span className="text-red-500">*</span>
+              {t('eventTitle')} <span className="text-red-500">*</span>
             </label>
             <input
               id="evt-title"
@@ -125,16 +128,16 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
           {/* Type */}
           <div>
             <label htmlFor="evt-type" className="block text-sm font-medium text-text-secondary mb-1">
-              Type <span className="text-red-500">*</span>
+              {t('eventType')} <span className="text-red-500">*</span>
             </label>
             <select
               id="evt-type"
               {...register('type')}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary bg-bg-surface focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
-              {EVENT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {EVENT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {t(`types.${type}`)}
                 </option>
               ))}
             </select>
@@ -144,7 +147,7 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
           {/* Start Date */}
           <div>
             <label htmlFor="evt-startDate" className="block text-sm font-medium text-text-secondary mb-1">
-              Start Date <span className="text-red-500">*</span>
+              {t('startDate')} <span className="text-red-500">*</span>
             </label>
             <input
               id="evt-startDate"
@@ -160,8 +163,8 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
           {/* End Date */}
           <div>
             <label htmlFor="evt-endDate" className="block text-sm font-medium text-text-secondary mb-1">
-              End Date{' '}
-              <span className="text-xs font-normal text-text-muted">(optional)</span>
+              {t('endDateOptional')}{' '}
+              <span className="text-xs font-normal text-text-muted">({tCommon('optional')})</span>
             </label>
             <input
               id="evt-endDate"
@@ -180,15 +183,15 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <label htmlFor="evt-allDay" className="text-sm text-text-secondary">
-              All-day event
+              {t('allDay')}
             </label>
           </div>
 
           {/* Location */}
           <div>
             <label htmlFor="evt-location" className="block text-sm font-medium text-text-secondary mb-1">
-              Location{' '}
-              <span className="text-xs font-normal text-text-muted">(optional)</span>
+              {t('locationOptional')}{' '}
+              <span className="text-xs font-normal text-text-muted">({tCommon('optional')})</span>
             </label>
             <input
               id="evt-location"
@@ -202,8 +205,8 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
           {/* Description */}
           <div>
             <label htmlFor="evt-description" className="block text-sm font-medium text-text-secondary mb-1">
-              Description{' '}
-              <span className="text-xs font-normal text-text-muted">(optional)</span>
+              {t('descriptionOptional')}{' '}
+              <span className="text-xs font-normal text-text-muted">({tCommon('optional')})</span>
             </label>
             <textarea
               id="evt-description"
@@ -221,14 +224,14 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
               onClick={onClose}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
             >
-              Cancel
+              {tCommon('cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? 'Saving…' : 'Add Event'}
+              {isSubmitting ? t('saving') : t('addEvent2')}
             </button>
           </div>
         </form>
@@ -242,6 +245,7 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
 // ---------------------------------------------------------------------------
 
 export default function CalendarPage() {
+  const { t } = useTranslation('calendar');
   const { user } = useAuthStore();
   const canCreate =
     user?.roles?.some((r) => ['Administrator', 'Teacher'].includes(r)) ?? false;
@@ -291,11 +295,11 @@ export default function CalendarPage() {
       setEvents((eventsRes.data.data ?? []).map(normalize));
       setUpcomingEvents((upcomingRes.data.data ?? []).map(normalize));
     } catch {
-      setError('Failed to load calendar events. Please try again.');
+      setError(t('loadError'));
     } finally {
       setIsLoading(false);
     }
-  }, [viewMonth]);
+  }, [viewMonth, t]);
 
   useEffect(() => {
     fetchEvents();
@@ -314,14 +318,14 @@ export default function CalendarPage() {
     <div className="space-y-6">
       {/* Page header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">Calendar</h1>
+        <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
         {canCreate && (
           <button
             type="button"
             onClick={() => setShowModal(true)}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
           >
-            + Add Event
+            {t('addEvent')}
           </button>
         )}
       </div>
@@ -344,7 +348,7 @@ export default function CalendarPage() {
 
           {/* Sidebar: Upcoming Events */}
           <aside className="space-y-4">
-            <h2 className="text-base font-semibold text-text-primary">Upcoming Events</h2>
+            <h2 className="text-base font-semibold text-text-primary">{t('upcomingEvents')}</h2>
 
             {upcomingEvents.length > 0 ? (
               <div className="space-y-3">
@@ -354,8 +358,8 @@ export default function CalendarPage() {
               </div>
             ) : (
               <EmptyState
-                title="No upcoming events"
-                description="There are no events scheduled in the near future."
+                title={t('noUpcomingEvents')}
+                description={t('noUpcomingDesc')}
               />
             )}
           </aside>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { CourseCard } from '@/components/courses/CourseCard';
@@ -15,6 +16,7 @@ type StatusFilter = 'All' | 'Active' | 'Inactive';
 const SKELETON_COUNT = 6;
 
 export default function CoursesPage() {
+  const { t } = useTranslation('courses');
   const { user } = useAuthStore();
   const isAdministrator = user?.roles?.includes('Administrator') ?? false;
 
@@ -37,14 +39,14 @@ export default function CoursesPage() {
         const response = await apiClient.get<{ data: Course[] }>('/api/courses', { params });
         setCourses(response.data.data);
       } catch {
-        setError('Failed to load courses. Please try again.');
+        setError(t('loadError'));
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchCourses();
-  }, [statusFilter]);
+  }, [statusFilter, t]);
 
   /** Client-side name filter applied on top of the server status filter */
   const filteredCourses = useMemo(() => {
@@ -61,7 +63,7 @@ export default function CoursesPage() {
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Page header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">Courses</h1>
+        <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
         {isAdministrator && (
           <button
             type="button"
@@ -70,7 +72,7 @@ export default function CoursesPage() {
               /* TODO: open CourseForm modal */
             }}
           >
-            + Add Course
+            + {t('addCourse')}
           </button>
         )}
       </div>
@@ -107,7 +109,7 @@ export default function CoursesPage() {
       {/* Empty state */}
       {!isLoading && !error && filteredCourses.length === 0 && (
         <EmptyState
-          title="No courses found"
+          title={t('noCourses')}
           description={
             search
               ? `No courses match "${search}". Try a different search term.`

@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Teacher, TeacherClass } from '@/types/teacher';
 import { Badge } from '@/components/common/Badge';
@@ -10,7 +11,6 @@ import { TeacherSchedule } from '@/components/teachers/TeacherSchedule';
 import { Spinner } from '@/components/ui/Spinner';
 
 type Tab = 'Profile' | 'Classes' | 'Schedule';
-const TABS: Tab[] = ['Profile', 'Classes', 'Schedule'];
 
 type BadgeVariant = 'green' | 'red' | 'blue' | 'yellow' | 'gray';
 
@@ -32,6 +32,13 @@ export default function TeacherDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { t } = useTranslation('teachers');
+
+  const TABS: { key: Tab; label: string }[] = [
+    { key: 'Profile', label: t('tabProfile') },
+    { key: 'Classes', label: t('tabClasses') },
+    { key: 'Schedule', label: t('tabSchedule') },
+  ];
 
   const [teacher, setTeacher] = useState<Teacher | null>(null);
   const [schedule, setSchedule] = useState<TeacherClass[]>([]);
@@ -65,12 +72,12 @@ export default function TeacherDetailPage({
   if (notFound || !teacher) {
     return (
       <div className="text-center py-20">
-        <p className="text-text-muted">Teacher not found.</p>
+        <p className="text-text-muted">{t('notFound')}</p>
         <Link
           href="/teachers"
           className="mt-4 inline-block text-sm text-indigo-600 hover:underline"
         >
-          Back to Teachers
+          {t('back')}
         </Link>
       </div>
     );
@@ -87,7 +94,7 @@ export default function TeacherDetailPage({
         href="/teachers"
         className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:underline"
       >
-        &#8592; Back to Teachers
+        &#8592; {t('back')}
       </Link>
 
       {/* Header card */}
@@ -134,17 +141,17 @@ export default function TeacherDetailPage({
       {/* Tabs */}
       <div className="border-b border-border">
         <nav className="-mb-px flex gap-6">
-          {TABS.map((tab) => (
+          {TABS.map(({ key, label }) => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
+              key={key}
+              onClick={() => setActiveTab(key)}
               className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === tab
+                activeTab === key
                   ? 'border-primary text-primary-text'
                   : 'border-transparent text-text-muted hover:text-text-secondary'
               }`}
             >
-              {tab}
+              {label}
             </button>
           ))}
         </nav>
@@ -157,23 +164,23 @@ export default function TeacherDetailPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {(
               [
-                ['Email', teacher.user.email],
-                ['Phone', teacher.user.phoneNumber ?? '—'],
-                ['Department', teacher.department ?? '—'],
-                ['Specialization', teacher.specialization ?? '—'],
-                ['Qualification', teacher.qualification ?? '—'],
+                [t('email'), teacher.user.email],
+                [t('phone'), teacher.user.phoneNumber ?? '—'],
+                [t('department'), teacher.department ?? '—'],
+                [t('specialization'), teacher.specialization ?? '—'],
+                [t('qualification'), teacher.qualification ?? '—'],
                 [
-                  'Years of Experience',
+                  t('yearsOfExperience'),
                   teacher.yearsOfExperience != null
                     ? String(teacher.yearsOfExperience)
                     : '—',
                 ],
                 [
-                  'Hire Date',
+                  t('hireDate'),
                   new Date(teacher.hireDate).toLocaleDateString(),
                 ],
                 [
-                  'Employment Type',
+                  t('employmentType'),
                   teacher.employmentType
                     ? EMPLOYMENT_LABELS[teacher.employmentType] ??
                       teacher.employmentType
@@ -198,8 +205,8 @@ export default function TeacherDetailPage({
           <>
             {!teacher.classes || teacher.classes.length === 0 ? (
               <EmptyState
-                title="No classes assigned"
-                description="This teacher has no classes assigned at the moment."
+                title={t('noClassesTitle')}
+                description={t('noClassesDescription')}
               />
             ) : (
               <div className="overflow-x-auto">
@@ -207,10 +214,10 @@ export default function TeacherDetailPage({
                   <thead className="bg-bg-subtle">
                     <tr>
                       {[
-                        'Class Name',
-                        'Course',
-                        'Term',
-                        'Enrollment / Capacity',
+                        t('className'),
+                        t('course'),
+                        t('term'),
+                        t('enrollmentCapacity'),
                       ].map((h) => (
                         <th
                           key={h}

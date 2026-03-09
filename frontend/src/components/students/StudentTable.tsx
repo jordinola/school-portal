@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { Student } from '@/types/student';
 import { Badge } from '@/components/common/Badge';
 
@@ -40,12 +41,13 @@ function Avatar({ name, url }: { name: string; url?: string | null }) {
 
 /** Skeleton row for loading state */
 export function StudentTableSkeleton() {
+  const { t } = useTranslation('students');
   return (
     <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm overflow-hidden">
       <table className="min-w-full divide-y divide-border-subtle">
         <thead className="bg-bg-subtle">
           <tr>
-            {['Student', 'Student #', 'Grade', 'Section', 'Status', ''].map((h) => (
+            {[t('name'), t('studentNumber'), t('grade'), t('section'), t('common:status'), ''].map((h) => (
               <th
                 key={h}
                 className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
@@ -85,28 +87,29 @@ interface StudentTableProps {
 }
 
 export function StudentTable({ students }: StudentTableProps) {
+  const { t } = useTranslation('students');
   return (
     <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm overflow-x-auto">
       <table className="min-w-full divide-y divide-border-subtle">
         <thead className="bg-bg-subtle">
           <tr>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Student
+              {t('name')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Student #
+              {t('studentNumber')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Grade
+              {t('grade')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Section
+              {t('section')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Status
+              {t('common:status')}
             </th>
             <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">
-              Actions
+              {t('common:actions')}
             </th>
           </tr>
         </thead>
@@ -153,7 +156,7 @@ export function StudentTable({ students }: StudentTableProps) {
                     href={`/students/${student.studentId}`}
                     className="inline-flex items-center rounded-lg border border-border bg-bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
                   >
-                    View
+                    {t('viewDetails')}
                   </Link>
                 </td>
               </tr>

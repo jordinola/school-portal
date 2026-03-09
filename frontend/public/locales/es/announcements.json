@@ -1,0 +1,34 @@
+{
+  "title": "Anuncios",
+  "addAnnouncement": "+ Nuevo Anuncio",
+  "newAnnouncement": "+ Nuevo Anuncio",
+  "modalTitle": "Nuevo Anuncio",
+  "announcementTitle": "Título",
+  "titleLabel": "Título",
+  "content": "Contenido",
+  "contentLabel": "Contenido",
+  "audience": "Audiencia Objetivo",
+  "targetAudience": "Audiencia Objetivo",
+  "expiresAt": "Expira el",
+  "titlePlaceholder": "Escribe el título del anuncio",
+  "contentPlaceholder": "Escribe tu anuncio aquí…",
+  "noAnnouncements": "Sin anuncios",
+  "noAnnouncementsTitle": "Sin anuncios",
+  "noAnnouncementsDescription": "No hay anuncios para ti ahora mismo. Vuelve más tarde.",
+  "loadError": "Error al cargar los anuncios. Inténtalo de nuevo.",
+  "createError": "Error al crear el anuncio. Inténtalo de nuevo.",
+  "postedBy": "Por {{name}}",
+  "system": "Sistema",
+  "audiences": {
+    "All": "Todos",
+    "Administrator": "Administradores",
+    "Teacher": "Profesores",
+    "Student": "Estudiantes",
+    "Parent": "Padres"
+  },
+  "validation": {
+    "titleRequired": "El título es obligatorio",
+    "titleMaxLength": "El título no puede superar 200 caracteres",
+    "contentRequired": "El contenido es obligatorio"
+  }
+}

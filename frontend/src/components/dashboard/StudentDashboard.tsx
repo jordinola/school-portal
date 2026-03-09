@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import axiosInstance from '@/lib/axios';
 import { Spinner } from '@/components/ui/Spinner';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -31,6 +32,7 @@ function gradeVariant(
 // ---------------------------------------------------------------------------
 
 export function StudentDashboard() {
+  const { t } = useTranslation('dashboard');
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export function StudentDashboard() {
         }
       } catch {
         if (!cancelled) {
-          setError('Failed to load student dashboard. Please try again later.');
+          setError(t('studentLoadError'));
         }
       } finally {
         if (!cancelled) {
@@ -76,7 +78,7 @@ export function StudentDashboard() {
   if (error || !data) {
     return (
       <div className="py-12">
-        <EmptyState title="Unable to load dashboard" description={error ?? undefined} />
+        <EmptyState title={t('unableToLoad')} description={error ?? undefined} />
       </div>
     );
   }
@@ -89,25 +91,25 @@ export function StudentDashboard() {
       {/* Attendance summary stat cards                                         */}
       {/* ------------------------------------------------------------------ */}
       <div>
-        <h3 className="text-base font-semibold text-text-secondary mb-4">My Attendance</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('myAttendance')}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <StatCard
-            title="Present"
+            title={t('present')}
             value={attendanceSummary.presentCount}
             color="green"
           />
           <StatCard
-            title="Absent"
+            title={t('absent')}
             value={attendanceSummary.absentCount}
             color="red"
           />
           <StatCard
-            title="Late"
+            title={t('late')}
             value={attendanceSummary.lateCount}
             color="orange"
           />
           <StatCard
-            title="Attendance Rate"
+            title={t('attendanceRate')}
             value={`${attendanceSummary.attendanceRate.toFixed(1)}%`}
             color="blue"
           />
@@ -118,11 +120,11 @@ export function StudentDashboard() {
       {/* Enrolled courses                                                      */}
       {/* ------------------------------------------------------------------ */}
       <div>
-        <h3 className="text-base font-semibold text-text-secondary mb-4">My Courses</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('myCourses')}</h3>
         {enrollments.length === 0 ? (
           <EmptyState
-            title="No enrolled courses"
-            description="You are not enrolled in any courses for the current term."
+            title={t('noEnrolledCourses')}
+            description={t('noEnrolledCoursesDesc')}
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -154,28 +156,28 @@ export function StudentDashboard() {
       {/* Recent grades table                                                   */}
       {/* ------------------------------------------------------------------ */}
       <div className="bg-bg-surface rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-text-secondary mb-4">Recent Grades</h3>
+        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('recentGrades')}</h3>
         {recentGrades.length === 0 ? (
-          <EmptyState title="No grades recorded yet" />
+          <EmptyState title={t('noGradesYet')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead>
                 <tr className="border-b border-border-subtle">
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
-                    Assignment
+                    {t('assignment')}
                   </th>
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
-                    Course
+                    {t('course')}
                   </th>
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    Score
+                    {t('score')}
                   </th>
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    Grade
+                    {t('grade')}
                   </th>
                   <th className="pb-3 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    Date
+                    {t('date')}
                   </th>
                 </tr>
               </thead>

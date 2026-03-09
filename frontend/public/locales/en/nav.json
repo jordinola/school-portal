@@ -1,0 +1,20 @@
+{
+  "appName": "SchoolPortal",
+  "dashboard": "Dashboard",
+  "students": "Students",
+  "teachers": "Teachers",
+  "courses": "Courses",
+  "attendance": "Attendance",
+  "grades": "Grades",
+  "announcements": "Announcements",
+  "calendar": "Calendar",
+  "messages": "Messages",
+  "settings": "Settings",
+  "logout": "Logout",
+  "notifications": "Notifications",
+  "markAllRead": "Mark all read",
+  "noNotifications": "You have no notifications.",
+  "notificationsError": "Could not load notifications.",
+  "showingLatest": "Showing latest {{count}} notification",
+  "showingLatest_other": "Showing latest {{count}} notifications"
+}

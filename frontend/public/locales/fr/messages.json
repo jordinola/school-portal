@@ -1,0 +1,21 @@
+{
+  "title": "Messages",
+  "newMessage": "Nouveau message",
+  "send": "Envoyer",
+  "sending": "Envoi en cours...",
+  "inbox": "Boîte de réception",
+  "sent": "Envoyés",
+  "noMessages": "Aucun message",
+  "noMessagesTitle": "Aucun message",
+  "noMessagesDescription": "Vous n'avez encore aucun message",
+  "loadError": "Échec du chargement des messages",
+  "selectConversation": "Sélectionnez une conversation",
+  "selectConversationDesc": "Choisissez un message dans votre boîte de réception pour commencer à discuter.",
+  "typeMessage": "Tapez un message…",
+  "you": "Vous",
+  "sendError": "Échec de l'envoi du message. Veuillez réessayer.",
+  "reply": "Répondre",
+  "to": "À",
+  "subject": "Sujet",
+  "body": "Message"
+}

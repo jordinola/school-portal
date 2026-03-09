@@ -46,6 +46,17 @@ Zustand `persist` rehydrates from localStorage asynchronously. Any store used fo
 - In `AuthGuard`: render a `<Spinner>` while `!hasHydrated`; only redirect inside a `useEffect` gated on `hasHydrated && !isAuthenticated`.
 - In `axios.ts` 401 interceptor: wrap `logout()` with `if (useAuthStore.getState()._hasHydrated)` to prevent wiping a valid session during the hydration window.
 
+## i18n Infrastructure (confirmed 2026-03-09)
+
+- Config: `frontend/src/lib/i18n.ts` — uses `fetch('/locales/${lang}/${ns}.json')` NOT dynamic `import()` (Next.js App Router does not resolve `public/` dynamic imports reliably)
+- Language store: `frontend/src/store/languageStore.ts` — Zustand persist under key `language-storage`; `setLanguage` also writes raw code to `localStorage['i18n-language']` for i18next detector
+- Provider: `frontend/src/components/providers/I18nProvider.tsx` — thin `useEffect` sync, no render blocking
+- Canonical `LanguageSelector`: `frontend/src/components/common/LanguageSelector.tsx` (button group, not select). A legacy version also exists at `frontend/src/components/layout/LanguageSelector.tsx`.
+- Locale files served from `public/locales/<lang>/<namespace>.json`
+- Supported languages: `es` (default/fallback), `en`, `fr`
+- Namespaces: `common`, `nav`, `auth`, `dashboard`, `students`, `teachers`, `courses`, `grades`, `attendance`, `announcements`, `messages`, `calendar`, `settings`, `materials`
+- `layout.tsx` already wraps children with `<I18nProvider>` and has `lang="es"` on `<html>`
+
 ## Conventions
 - Always add `?? []` and `?? 0` safety nets on array/number API state assignments
 - Run `pnpm exec tsc --noEmit` after every change to verify zero TS errors

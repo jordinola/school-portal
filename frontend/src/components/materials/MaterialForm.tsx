@@ -4,6 +4,7 @@ import { useForm, type Resolver, type UseFormRegisterReturn } from 'react-hook-f
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
@@ -108,6 +109,8 @@ function FormField({
 }
 
 export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps) {
+  const { t } = useTranslation('materials');
+  const { t: tCommon } = useTranslation('common');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -141,7 +144,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
     } catch (err: unknown) {
       const axiosError = err as { response?: { data?: { error?: string } } };
       setErrorMessage(
-        axiosError.response?.data?.error ?? 'Failed to add material. Please try again.'
+        axiosError.response?.data?.error ?? t('addError')
       );
       setStatus('error');
     }
@@ -149,14 +152,14 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
 
   return (
     <div className="rounded-xl border border-border bg-bg-surface p-6 shadow-sm space-y-5">
-      <h3 className="text-base font-semibold text-text-primary">Add Course Material</h3>
+      <h3 className="text-base font-semibold text-text-primary">{t('addCourseMaterial')}</h3>
 
       {status === 'error' && <Alert variant="error" message={errorMessage} />}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <FormField
           id="title"
-          label="Title"
+          label={t('materialTitle')}
           required
           registration={register('title')}
           error={errors.title?.message}
@@ -165,7 +168,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
         {/* Description */}
         <div className="flex flex-col gap-1">
           <label htmlFor="description" className="text-sm font-medium text-text-secondary">
-            Description
+            {tCommon('description') ?? t('materialTitle')}
           </label>
           <textarea
             id="description"
@@ -180,16 +183,16 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
           {/* Material type */}
           <div className="flex flex-col gap-1">
             <label htmlFor="materialType" className="text-sm font-medium text-text-secondary">
-              Type <span className="text-red-500">*</span>
+              {t('type')} <span className="text-red-500">*</span>
             </label>
             <select
               id="materialType"
               {...register('materialType')}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
-              {MATERIAL_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {MATERIAL_TYPES.map((mt) => (
+                <option key={mt} value={mt}>
+                  {mt}
                 </option>
               ))}
             </select>
@@ -204,7 +207,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
               htmlFor="storageProvider"
               className="text-sm font-medium text-text-secondary"
             >
-              Storage Provider <span className="text-red-500">*</span>
+              {t('storageProvider')} <span className="text-red-500">*</span>
             </label>
             <select
               id="storageProvider"
@@ -225,7 +228,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
 
         <FormField
           id="fileUrl"
-          label="File URL"
+          label={t('fileUrl')}
           required
           placeholder="https://drive.google.com/..."
           registration={register('fileUrl')}
@@ -234,7 +237,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
 
         <FormField
           id="fileSizeMb"
-          label="File Size (MB)"
+          label={t('fileSizeMb')}
           type="number"
           placeholder="e.g. 2.5"
           registration={register('fileSizeMb', { valueAsNumber: true })}
@@ -248,14 +251,14 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
           >
             {status === 'loading' && <Spinner size="sm" />}
-            {status === 'loading' ? 'Adding...' : 'Add Material'}
+            {status === 'loading' ? t('adding') : t('addMaterial')}
           </button>
           <button
             type="button"
             onClick={onCancel}
             className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
           >
-            Cancel
+            {tCommon('cancel')}
           </button>
         </div>
       </form>

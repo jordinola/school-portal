@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
+
 type StatusFilter = 'All' | 'Active' | 'Inactive';
 
 interface CourseFiltersProps {
@@ -15,6 +17,9 @@ export function CourseFilters({
   onSearchChange,
   onStatusChange,
 }: CourseFiltersProps) {
+  const { t } = useTranslation('courses');
+  const { t: tCommon } = useTranslation('common');
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       {/* Search */}
@@ -37,8 +42,8 @@ export function CourseFilters({
           type="search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search courses..."
-          aria-label="Search courses by name"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchPlaceholder')}
           className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         />
       </div>
@@ -47,12 +52,12 @@ export function CourseFilters({
       <select
         value={status}
         onChange={(e) => onStatusChange(e.target.value as StatusFilter)}
-        aria-label="Filter by status"
+        aria-label={tCommon('status')}
         className="rounded-lg border border-border bg-bg-surface px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
       >
-        <option value="All">All Statuses</option>
-        <option value="Active">Active</option>
-        <option value="Inactive">Inactive</option>
+        <option value="All">{t('allDepartments')}</option>
+        <option value="Active">{tCommon('active')}</option>
+        <option value="Inactive">{tCommon('inactive')}</option>
       </select>
     </div>
   );

@@ -1,43 +1,37 @@
 import { format, parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import type { CalendarEvent, EventType } from '@/types/calendar';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-const typeStyles: Record<EventType | 'default', { border: string; badge: string; label: string }> =
-  {
-    Holiday: {
-      border: 'border-l-red-500',
-      badge: 'bg-red-100 text-red-700',
-      label: 'Holiday',
-    },
-    Exam: {
-      border: 'border-l-purple-500',
-      badge: 'bg-purple-100 text-purple-700',
-      label: 'Exam',
-    },
-    Assignment: {
-      border: 'border-l-blue-500',
-      badge: 'bg-blue-100 text-blue-700',
-      label: 'Assignment',
-    },
-    Meeting: {
-      border: 'border-l-green-500',
-      badge: 'bg-green-100 text-green-700',
-      label: 'Meeting',
-    },
-    Other: {
-      border: 'border-l-gray-400',
-      badge: 'bg-gray-100 text-gray-600',
-      label: 'Other',
-    },
-    default: {
-      border: 'border-l-gray-400',
-      badge: 'bg-gray-100 text-gray-600',
-      label: 'Event',
-    },
-  };
+const typeStyles: Record<EventType | 'default', { border: string; badge: string }> = {
+  Holiday: {
+    border: 'border-l-red-500',
+    badge: 'bg-red-100 text-red-700',
+  },
+  Exam: {
+    border: 'border-l-purple-500',
+    badge: 'bg-purple-100 text-purple-700',
+  },
+  Assignment: {
+    border: 'border-l-blue-500',
+    badge: 'bg-blue-100 text-blue-700',
+  },
+  Meeting: {
+    border: 'border-l-green-500',
+    badge: 'bg-green-100 text-green-700',
+  },
+  Other: {
+    border: 'border-l-gray-400',
+    badge: 'bg-gray-100 text-gray-600',
+  },
+  default: {
+    border: 'border-l-gray-400',
+    badge: 'bg-gray-100 text-gray-600',
+  },
+};
 
 function getTypeStyle(type?: string) {
   if (!type) return typeStyles.default;
@@ -73,11 +67,16 @@ interface EventCardProps {
 }
 
 export function EventCard({ event }: EventCardProps) {
+  const { t } = useTranslation('calendar');
+
   const style = getTypeStyle(event.type);
   const dateLabel = formatEventDate(event.startDate, event.endDate, event.allDay);
   const creatorName = event.createdBy
     ? `${event.createdBy.firstName} ${event.createdBy.lastName}`
     : null;
+
+  /** Translate event type label; fall back to the raw type value if key is missing. */
+  const typeLabel = event.type ? t(`types.${event.type}`, { defaultValue: event.type }) : null;
 
   return (
     <article
@@ -86,9 +85,9 @@ export function EventCard({ event }: EventCardProps) {
       {/* Header row */}
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-sm font-semibold text-text-primary leading-snug flex-1">{event.title}</h3>
-        {event.type && (
+        {typeLabel && (
           <span className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${style.badge}`}>
-            {style.label}
+            {typeLabel}
           </span>
         )}
       </div>
@@ -139,7 +138,7 @@ export function EventCard({ event }: EventCardProps) {
 
       {/* Creator */}
       {creatorName && (
-        <p className="text-xs text-text-muted pt-1 border-t border-border-subtle">By {creatorName}</p>
+        <p className="text-xs text-text-muted pt-1 border-t border-border-subtle">{creatorName}</p>
       )}
     </article>
   );

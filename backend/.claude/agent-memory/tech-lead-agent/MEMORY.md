@@ -56,5 +56,10 @@
 - Affected file confirmed: `frontend/src/components/dashboard/AdminDashboard.tsx` (fixed in bug-002).
 
 ## Branch Counter
-- Last used: `bug-002` (fix-dashboard-data-extraction-and-socket-type)
-- Next session starts at: `003`
+- Last used: `bug-003` (fix-html-hydration-mismatch)
+- Next session starts at: `004`
+
+## Known Hydration Patterns
+- `suppressHydrationWarning` on `<html>` is the correct fix whenever the root element's attributes are mutated before hydration (dark mode class via inline script, lang attribute via Zustand persist + useEffect).
+- This prop only suppresses mismatch warnings for that one element's attributes — child mismatches are still reported. It is safe to apply narrowly to `<html>`.
+- Do NOT remove the inline theme script in `layout.tsx` — it is the dark mode flash prevention mechanism.

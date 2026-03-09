@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Student } from '@/types/student';
 import { StudentTable, StudentTableSkeleton } from '@/components/students/StudentTable';
@@ -9,6 +10,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import apiClient from '@/lib/axios';
 
 export default function StudentsPage() {
+  const { t } = useTranslation('students');
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.roles?.includes('Administrator');
 
@@ -56,7 +58,7 @@ export default function StudentsPage() {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-text-primary">Students</h1>
+          <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
           {!loading && (
             <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-medium text-primary-text">
               {total}
@@ -65,7 +67,7 @@ export default function StudentsPage() {
         </div>
         {isAdmin && (
           <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors">
-            Add Student
+            {t('addStudent')}
           </button>
         )}
       </div>
@@ -74,7 +76,7 @@ export default function StudentsPage() {
       <div className="flex flex-col sm:flex-row gap-3">
         <input
           type="text"
-          placeholder="Search by name, email, or student number..."
+          placeholder={t('searchPlaceholder')}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -87,11 +89,11 @@ export default function StudentsPage() {
           }}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         >
-          <option value="">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Graduated">Graduated</option>
-          <option value="Transferred">Transferred</option>
-          <option value="Dropped">Dropped</option>
+          <option value="">{t('allStatuses')}</option>
+          <option value="Active">{t('statusActive')}</option>
+          <option value="Graduated">{t('statusGraduated')}</option>
+          <option value="Transferred">{t('statusTransferred')}</option>
+          <option value="Dropped">{t('statusDropped')}</option>
         </select>
       </div>
 
@@ -101,8 +103,8 @@ export default function StudentsPage() {
       ) : students.length === 0 ? (
         <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm overflow-hidden">
           <EmptyState
-            title="No students found"
-            description="Try adjusting your search or filters"
+            title={t('noStudentsTitle')}
+            description={t('noStudentsDescription')}
           />
         </div>
       ) : (

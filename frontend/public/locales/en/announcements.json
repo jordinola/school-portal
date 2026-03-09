@@ -1,0 +1,34 @@
+{
+  "title": "Announcements",
+  "addAnnouncement": "+ New Announcement",
+  "newAnnouncement": "+ New Announcement",
+  "modalTitle": "New Announcement",
+  "announcementTitle": "Title",
+  "titleLabel": "Title",
+  "content": "Content",
+  "contentLabel": "Content",
+  "audience": "Target Audience",
+  "targetAudience": "Target Audience",
+  "expiresAt": "Expires at",
+  "titlePlaceholder": "Write the announcement title",
+  "contentPlaceholder": "Write your announcement here…",
+  "noAnnouncements": "No announcements",
+  "noAnnouncementsTitle": "No announcements",
+  "noAnnouncementsDescription": "There are no announcements for you right now. Check back later.",
+  "loadError": "Failed to load announcements. Please try again.",
+  "createError": "Failed to create announcement. Please try again.",
+  "postedBy": "By {{name}}",
+  "system": "System",
+  "audiences": {
+    "All": "All",
+    "Administrator": "Administrators",
+    "Teacher": "Teachers",
+    "Student": "Students",
+    "Parent": "Parents"
+  },
+  "validation": {
+    "titleRequired": "Title is required",
+    "titleMaxLength": "Title cannot exceed 200 characters",
+    "contentRequired": "Content is required"
+  }
+}

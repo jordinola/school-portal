@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { Badge } from '@/components/common/Badge';
@@ -73,9 +74,11 @@ interface AnnouncementCardProps {
 }
 
 function AnnouncementCard({ announcement }: AnnouncementCardProps) {
+  const { t } = useTranslation('announcements');
+
   const authorName = announcement.author
     ? `${announcement.author.firstName} ${announcement.author.lastName}`
-    : 'System';
+    : t('system');
 
   const timeAgo = formatDistanceToNow(new Date(announcement.createdAt), { addSuffix: true });
 
@@ -93,7 +96,7 @@ function AnnouncementCard({ announcement }: AnnouncementCardProps) {
           />
         )}
         {(!announcement.targetRole || announcement.targetRole === 'All') && (
-          <Badge variant="gray" label="All" />
+          <Badge variant="gray" label={t('audiences.All')} />
         )}
       </div>
 
@@ -125,8 +128,7 @@ function AnnouncementCard({ announcement }: AnnouncementCardProps) {
       {/* Footer */}
       <div className="flex items-center justify-between pt-1 border-t border-border-subtle">
         <span className="text-xs text-text-muted">
-          By{' '}
-          <span className="font-medium text-text-muted">{authorName}</span>
+          {t('postedBy', { name: authorName })}
         </span>
         <span className="text-xs text-text-muted">{timeAgo}</span>
       </div>
@@ -144,6 +146,8 @@ interface NewAnnouncementModalProps {
 }
 
 function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps) {
+  const { t } = useTranslation('announcements');
+  const { t: tCommon } = useTranslation('common');
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -169,7 +173,7 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
       await apiClient.post('/api/announcements', payload);
       onCreated();
     } catch {
-      setSubmitError('Failed to create announcement. Please try again.');
+      setSubmitError(t('createError'));
     }
   };
 
@@ -185,7 +189,7 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
         {/* Modal header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
           <h2 id="modal-title" className="text-lg font-semibold text-text-primary">
-            New Announcement
+            {t('modalTitle')}
           </h2>
           <button
             type="button"
@@ -214,14 +218,14 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
               htmlFor="ann-title"
               className="block text-sm font-medium text-text-secondary mb-1"
             >
-              Title <span className="text-red-500">*</span>
+              {t('announcementTitle')} <span className="text-red-500">*</span>
             </label>
             <input
               id="ann-title"
               type="text"
               {...register('title')}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Enter announcement title"
+              placeholder={t('titlePlaceholder')}
             />
             {errors.title && (
               <p className="mt-1 text-xs text-red-600">{errors.title.message}</p>
@@ -234,14 +238,14 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
               htmlFor="ann-content"
               className="block text-sm font-medium text-text-secondary mb-1"
             >
-              Content <span className="text-red-500">*</span>
+              {t('content')} <span className="text-red-500">*</span>
             </label>
             <textarea
               id="ann-content"
               rows={5}
               {...register('content')}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
-              placeholder="Write your announcement here…"
+              placeholder={t('contentPlaceholder')}
             />
             {errors.content && (
               <p className="mt-1 text-xs text-red-600">{errors.content.message}</p>
@@ -254,18 +258,18 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
               htmlFor="ann-targetRole"
               className="block text-sm font-medium text-text-secondary mb-1"
             >
-              Target Audience
+              {t('audience')}
             </label>
             <select
               id="ann-targetRole"
               {...register('targetRole')}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-bg-surface"
             >
-              <option value="All">All</option>
-              <option value="Administrator">Administrators</option>
-              <option value="Teacher">Teachers</option>
-              <option value="Student">Students</option>
-              <option value="Parent">Parents</option>
+              <option value="All">{t('audiences.All')}</option>
+              <option value="Administrator">{t('audiences.Administrator')}</option>
+              <option value="Teacher">{t('audiences.Teacher')}</option>
+              <option value="Student">{t('audiences.Student')}</option>
+              <option value="Parent">{t('audiences.Parent')}</option>
             </select>
             {errors.targetRole && (
               <p className="mt-1 text-xs text-red-600">{errors.targetRole.message}</p>
@@ -278,8 +282,8 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
               htmlFor="ann-expiresAt"
               className="block text-sm font-medium text-text-secondary mb-1"
             >
-              Expires At{' '}
-              <span className="text-xs font-normal text-text-muted">(optional)</span>
+              {t('expiresAt')}{' '}
+              <span className="text-xs font-normal text-text-muted">({tCommon('optional')})</span>
             </label>
             <input
               id="ann-expiresAt"
@@ -296,14 +300,14 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
               onClick={onClose}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
             >
-              Cancel
+              {tCommon('cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? 'Publishing…' : 'Publish'}
+              {isSubmitting ? tCommon('publishing') : tCommon('publish')}
             </button>
           </div>
         </form>
@@ -317,6 +321,7 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
 // ---------------------------------------------------------------------------
 
 export default function AnnouncementsPage() {
+  const { t } = useTranslation('announcements');
   const { user } = useAuthStore();
   const canCreate =
     user?.roles?.some((r) => ['Administrator', 'Teacher'].includes(r)) ?? false;
@@ -335,11 +340,11 @@ export default function AnnouncementsPage() {
       );
       setAnnouncements(response.data.data);
     } catch {
-      setError('Failed to load announcements. Please try again.');
+      setError(t('loadError'));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchAnnouncements();
@@ -358,14 +363,14 @@ export default function AnnouncementsPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Page header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">Announcements</h1>
+        <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
         {canCreate && (
           <button
             type="button"
             onClick={() => setShowModal(true)}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
           >
-            + New Announcement
+            {t('addAnnouncement')}
           </button>
         )}
       </div>
@@ -411,8 +416,8 @@ export default function AnnouncementsPage() {
       {/* Empty state */}
       {!isLoading && !error && announcements.length === 0 && (
         <EmptyState
-          title="No announcements"
-          description="There are no announcements for you right now. Check back later."
+          title={t('noAnnouncements')}
+          description={t('noAnnouncementsDescription')}
         />
       )}
 
