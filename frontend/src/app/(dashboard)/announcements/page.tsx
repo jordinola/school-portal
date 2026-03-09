@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import apiClient from '@/lib/axios';
@@ -151,7 +151,7 @@ function NewAnnouncementModal({ onClose, onCreated }: NewAnnouncementModalProps)
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<AnnouncementFormValues>({
-    resolver: yupResolver(announcementSchema),
+    resolver: yupResolver(announcementSchema) as unknown as Resolver<AnnouncementFormValues>,
     defaultValues: { targetRole: 'All' },
   });
 

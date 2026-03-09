@@ -2,8 +2,8 @@
 
 ## Branch Naming & ID Tracker
 - Format: `[feat|bug]-[3-digit-id]-[kebab-case-description]`
-- Last used ID: `001` (feat-001-prisma-schema-database-setup)
-- Next ID: `002`
+- Last used ID: `002` (bug-002-fix-register-role-case-mismatch)
+- Next ID: `003`
 
 ## Implementation Plan Progress
 - Plan file: `/Users/james.ordinola/Documents/Repos/shool-portal/claude/school_portal_v2_implementation_plan.md`
@@ -45,6 +45,10 @@
 - Backend-only tasks → backend-agent
 - Frontend-only tasks → frontend-agent
 - Cross-workspace tasks → fullstack-agent
+
+## Known Bug Patterns
+- Role case mismatch on register: frontend sends lowercase role values (`administrator`), DB seeds title-case (`Administrator`). Fix: normalise with `charAt(0).toUpperCase() + slice(1).toLowerCase()` in `auth.service.ts` before Prisma lookup. Fixed in bug-002.
+- Frontend `ROLE_OPTIONS` values are intentionally lowercase — do not change them; normalise on the backend.
 
 ## Links to Detail Files
 - (none yet — add as patterns emerge)

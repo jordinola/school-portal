@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
+import { useForm, type Resolver, type UseFormRegisterReturn } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useState } from 'react';
@@ -83,7 +83,7 @@ export function GradeForm({
     handleSubmit,
     formState: { errors },
   } = useForm<Pick<GradeFormValues, 'pointsEarned' | 'feedback'>>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as unknown as Resolver<Pick<GradeFormValues, 'pointsEarned' | 'feedback'>>,
     defaultValues: { pointsEarned: 0, feedback: '' },
   });
 
