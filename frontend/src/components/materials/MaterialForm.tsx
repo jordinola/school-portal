@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
+import { useForm, type Resolver, type UseFormRegisterReturn } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useState } from 'react';
@@ -116,7 +116,7 @@ export function MaterialForm({ classId, onSuccess, onCancel }: MaterialFormProps
     handleSubmit,
     formState: { errors },
   } = useForm<MaterialFormValues>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as unknown as Resolver<MaterialFormValues>,
     defaultValues: {
       title: '',
       description: '',

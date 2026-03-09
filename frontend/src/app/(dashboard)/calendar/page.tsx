@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { format, startOfMonth, endOfMonth, parseISO } from 'date-fns';
@@ -56,7 +56,7 @@ function NewEventModal({ onClose, onCreated }: NewEventModalProps) {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<CreateEventFormValues>({
-    resolver: yupResolver(eventSchema),
+    resolver: yupResolver(eventSchema) as unknown as Resolver<CreateEventFormValues>,
     defaultValues: { type: 'Other', allDay: false },
   });
 
@@ -273,17 +273,20 @@ export default function CalendarPage() {
 
       // Normalize API response to CalendarEvent shape
       // Backend returns eventType/isAllDay fields — map to type/allDay
-      const normalize = (raw: Record<string, unknown>): CalendarEvent => ({
-        eventId: raw['eventId'] as number,
-        title: raw['title'] as string,
-        description: raw['description'] as string | undefined,
-        startDate: raw['startDate'] as string,
-        endDate: raw['endDate'] as string | undefined,
-        allDay: (raw['isAllDay'] ?? raw['allDay']) as boolean | undefined,
-        type: (raw['eventType'] ?? raw['type']) as EventType | undefined,
-        location: raw['location'] as string | undefined,
-        createdBy: raw['creator'] as CalendarEvent['createdBy'] | undefined,
-      });
+      const normalize = (raw: unknown): CalendarEvent => {
+        const r = raw as Record<string, unknown>;
+        return {
+          eventId: r['eventId'] as number,
+          title: r['title'] as string,
+          description: r['description'] as string | undefined,
+          startDate: r['startDate'] as string,
+          endDate: r['endDate'] as string | undefined,
+          allDay: (r['isAllDay'] ?? r['allDay']) as boolean | undefined,
+          type: (r['eventType'] ?? r['type']) as EventType | undefined,
+          location: r['location'] as string | undefined,
+          createdBy: r['creator'] as CalendarEvent['createdBy'] | undefined,
+        };
+      };
 
       setEvents((eventsRes.data.data ?? []).map(normalize));
       setUpcomingEvents((upcomingRes.data.data ?? []).map(normalize));
