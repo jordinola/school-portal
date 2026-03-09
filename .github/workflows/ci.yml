@@ -24,6 +24,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+        working-directory: backend
+
       - name: TypeScript type check
         run: pnpm exec tsc --noEmit
         working-directory: backend
