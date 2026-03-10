@@ -9,9 +9,11 @@ type BadgeVariant = 'green' | 'red' | 'blue' | 'yellow' | 'gray' | 'purple';
 
 const STATUS_BADGE: Record<Student['status'], { variant: BadgeVariant; label: string }> = {
   Active: { variant: 'green', label: 'Active' },
+  Inactive: { variant: 'gray', label: 'Inactive' },
   Graduated: { variant: 'blue', label: 'Graduated' },
   Transferred: { variant: 'yellow', label: 'Transferred' },
   Dropped: { variant: 'red', label: 'Dropped' },
+  Suspended: { variant: 'purple', label: 'Suspended' },
 };
 
 function Avatar({ name, url }: { name: string; url?: string | null }) {

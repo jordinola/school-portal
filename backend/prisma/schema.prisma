@@ -24,9 +24,11 @@ enum GenderType {
 
 enum StudentStatus {
   Active
+  Inactive
   Graduated
   Transferred
   Dropped
+  Suspended
 }
 
 enum TeacherStatus {
@@ -164,6 +166,7 @@ model User {
   state             String?     @map("state") @db.VarChar(50)
   postalCode        String?     @map("postal_code") @db.VarChar(10)
   country           String?     @map("country") @db.VarChar(50)
+  nationality       String?     @map("nationality") @db.VarChar(50)
   profilePictureUrl String?     @map("profile_picture_url") @db.VarChar(255)
   status            UserStatus  @default(Active) @map("status")
   createdAt         DateTime    @default(now()) @map("created_at")
@@ -184,6 +187,7 @@ model User {
   grantedPermissions   MaterialPermission[] @relation("PermissionGranter")
   materialPermissions  MaterialPermission[] @relation("UserPermission")
   materialAccessLogs   MaterialAccessLog[]
+  createdStudents      Student[]            @relation("StudentCreator")
 
   @@map("users")
 }
@@ -229,10 +233,16 @@ model Student {
   medicalConditions            String?       @map("medical_conditions") @db.Text
   allergies                    String?       @map("allergies") @db.Text
   status                       StudentStatus @default(Active) @map("status")
+  createdBy                    Int?          @map("created_by")
+  academicYearId               Int?          @map("academic_year_id")
 
-  user        User            @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  enrollments Enrollment[]
-  parents     StudentParent[]
+  user              User              @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  enrollments       Enrollment[]
+  parents           StudentParent[]
+  creator           User?             @relation("StudentCreator", fields: [createdBy], references: [userId], onDelete: SetNull)
+  academicYear      AcademicYear?     @relation(fields: [academicYearId], references: [academicYearId])
+  emergencyContacts EmergencyContact[]
+  health            StudentHealth?
 
   @@map("students")
 }
@@ -322,7 +332,8 @@ model AcademicYear {
   isCurrent      Boolean            @default(false) @map("is_current")
   status         AcademicYearStatus @default(Active) @map("status")
 
-  terms Term[]
+  terms    Term[]
+  students Student[]
 
   @@map("academic_years")
 }
@@ -627,4 +638,39 @@ model MaterialAccessLog {
   user     User           @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@map("material_access_log")
+}
+
+model EmergencyContact {
+  contactId    Int      @id @default(autoincrement()) @map("contact_id")
+  studentId    Int      @map("student_id")
+  fullName     String   @map("full_name") @db.VarChar(100)
+  relationship String   @map("relationship") @db.VarChar(50)
+  phone        String   @map("phone") @db.VarChar(20)
+  email        String?  @map("email") @db.VarChar(100)
+  address      String?  @map("address") @db.Text
+  isPrimary    Boolean  @default(false) @map("is_primary")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  student Student @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+
+  @@map("emergency_contacts")
+}
+
+model StudentHealth {
+  healthId              Int      @id @default(autoincrement()) @map("health_id")
+  studentId             Int      @unique @map("student_id")
+  bloodType             String?  @map("blood_type") @db.VarChar(5)
+  allergies             String?  @map("allergies") @db.Text
+  medicalConditions     String?  @map("medical_conditions") @db.Text
+  medications           Json?    @map("medications")
+  doctorName            String?  @map("doctor_name") @db.VarChar(100)
+  doctorPhone           String?  @map("doctor_phone") @db.VarChar(20)
+  insuranceProvider     String?  @map("insurance_provider") @db.VarChar(100)
+  insurancePolicyNumber String?  @map("insurance_policy_number") @db.VarChar(50)
+  activityRestrictions  String?  @map("activity_restrictions") @db.Text
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  student Student @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+
+  @@map("student_health")
 }

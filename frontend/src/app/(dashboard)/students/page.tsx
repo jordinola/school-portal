@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Student } from '@/types/student';
 import { StudentTable, StudentTableSkeleton } from '@/components/students/StudentTable';
+import { AddStudentModal } from '@/components/students/AddStudentModal';
 import { Pagination } from '@/components/common/Pagination';
 import { EmptyState } from '@/components/common/EmptyState';
 import apiClient from '@/lib/axios';
@@ -20,6 +21,7 @@ export default function StudentsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Separate controlled input state so debounce doesn't lag the input itself
   const [searchInput, setSearchInput] = useState('');
@@ -66,7 +68,10 @@ export default function StudentsPage() {
           )}
         </div>
         {isAdmin && (
-          <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors">
+          <button
+            onClick={() => setModalOpen(true)}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
+          >
             {t('addStudent')}
           </button>
         )}
@@ -114,6 +119,18 @@ export default function StudentsPage() {
       {/* Pagination */}
       {!loading && total > 20 && (
         <Pagination page={page} total={total} limit={20} onChange={setPage} />
+      )}
+
+      {/* Add Student Modal — unmount on close to reset form state */}
+      {modalOpen && (
+        <AddStudentModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onSuccess={() => {
+            setModalOpen(false);
+            fetchStudents();
+          }}
+        />
       )}
     </div>
   );

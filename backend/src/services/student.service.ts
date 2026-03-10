@@ -1,19 +1,16 @@
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../utils/hash';
+import { generateStudentNumber } from './studentNumber.service';
+import { calculateGradeLevel } from '../utils/gradeLevel';
+import { generateTempPassword } from '../utils/tempPassword';
+import { CreateStudentInput } from '../validators/student.validator';
 
-export interface CreateStudentInput {
-  // User fields
-  username: string;
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
+// Narrow update type for the existing PATCH/PUT endpoint (legacy flat fields)
+export interface UpdateStudentInput {
+  firstName?: string;
+  lastName?: string;
   phoneNumber?: string;
-  dateOfBirth?: string; // ISO date string
-  gender?: 'Male' | 'Female' | 'Other';
-  // Student fields
-  studentNumber: string;
-  enrollmentDate: string; // ISO date string
+  dateOfBirth?: string;
   currentGradeLevel?: string;
   section?: string;
   bloodGroup?: string;
@@ -26,7 +23,7 @@ export interface CreateStudentInput {
 
 export interface StudentFilters {
   search?: string;
-  status?: 'Active' | 'Graduated' | 'Transferred' | 'Dropped';
+  status?: 'Active' | 'Inactive' | 'Graduated' | 'Transferred' | 'Dropped' | 'Suspended';
   gradeLevel?: string;
   page?: number;
   limit?: number;
@@ -131,63 +128,147 @@ export async function findById(studentId: number) {
 }
 
 // Create student (creates user account + student record atomically)
-export async function create(input: CreateStudentInput) {
-  // Check for existing student number
-  const existing = await prisma.student.findUnique({
-    where: { studentNumber: input.studentNumber },
-  });
-  if (existing) throw new Error(`Student number ${input.studentNumber} already exists`);
+// Returns the created student, user summary, and a one-time plaintext temp password.
+export async function create(input: CreateStudentInput, createdByUserId: number) {
+  // 1. Auto-generate student number if not provided
+  const studentNumber = input.studentNumber ?? (await generateStudentNumber());
 
-  // Check for existing username/email
-  const existingUser = await prisma.user.findFirst({
-    where: { OR: [{ username: input.username }, { email: input.email }] },
-  });
-  if (existingUser) throw new Error('Username or email already exists');
+  // 2. Auto-calculate grade level if not provided
+  const gradeLevel =
+    input.currentGradeLevel ??
+    (input.dateOfBirth
+      ? (calculateGradeLevel(new Date(input.dateOfBirth)) ?? undefined)
+      : undefined);
 
+  // 3. Uniqueness checks
+  const existingStudentNumber = await prisma.student.findUnique({ where: { studentNumber } });
+  if (existingStudentNumber) throw new Error(`Student number ${studentNumber} already exists`);
+
+  const existingUser = await prisma.user.findFirst({ where: { email: input.email } });
+  if (existingUser) throw new Error('Email already exists');
+
+  // 4. Role lookup
   const studentRole = await prisma.role.findUnique({ where: { roleName: 'Student' } });
-  if (!studentRole) throw new Error('Student role not found');
+  if (!studentRole) throw new Error('Student role not configured');
 
-  const passwordHash = await hashPassword(input.password);
+  // 5. Generate temporary password
+  const tempPassword = generateTempPassword();
+  const passwordHash = await hashPassword(tempPassword);
+
+  // 6. Auto-derive username from email prefix (lowercase, alphanumeric only)
+  const baseUsername = input.email
+    .split('@')[0]
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  let finalUsername = baseUsername;
+  const existingUsername = await prisma.user.findUnique({ where: { username: baseUsername } });
+  if (existingUsername) {
+    finalUsername = `${baseUsername}${Date.now()}`;
+  }
 
   return await prisma.$transaction(async (tx) => {
+    // Create User
     const user = await tx.user.create({
       data: {
-        username: input.username,
+        username: finalUsername,
         email: input.email,
         passwordHash,
         firstName: input.firstName,
         lastName: input.lastName,
-        phoneNumber: input.phoneNumber,
+        phoneNumber: input.phoneNumber || null,
         dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : undefined,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         gender: input.gender as any,
+        address: input.address || null,
+        city: input.city || null,
+        state: input.state || null,
+        postalCode: input.postalCode || null,
+        country: input.country || null,
+        nationality: input.nationality || null,
+        profilePictureUrl: input.profilePictureUrl || null,
         roles: { create: [{ roleId: studentRole.roleId }] },
       },
     });
 
+    // Create Student
     const student = await tx.student.create({
       data: {
         userId: user.userId,
-        studentNumber: input.studentNumber,
+        studentNumber,
         enrollmentDate: new Date(input.enrollmentDate),
-        currentGradeLevel: input.currentGradeLevel,
-        section: input.section,
-        bloodGroup: input.bloodGroup,
-        emergencyContactName: input.emergencyContactName,
-        emergencyContactPhone: input.emergencyContactPhone,
-        emergencyContactRelationship: input.emergencyContactRelationship,
-        medicalConditions: input.medicalConditions,
-        allergies: input.allergies,
+        currentGradeLevel: gradeLevel || null,
+        section: input.section || null,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        status: input.status as any,
+        academicYearId: input.academicYearId || null,
+        createdBy: createdByUserId,
+        // Legacy flat columns — kept for backwards compat with existing GET endpoints
+        emergencyContactName: input.emergencyContacts[0]?.fullName ?? null,
+        emergencyContactPhone: input.emergencyContacts[0]?.phone ?? null,
+        emergencyContactRelationship: input.emergencyContacts[0]?.relationship ?? null,
+        medicalConditions: input.medicalConditions || null,
+        allergies: input.allergies || null,
+        bloodGroup: input.bloodType || null,
       },
-      include: { user: true },
     });
 
-    return student;
+    // Create EmergencyContact rows
+    await tx.emergencyContact.createMany({
+      data: input.emergencyContacts.map((c, i) => ({
+        studentId: student.studentId,
+        fullName: c.fullName,
+        relationship: c.relationship,
+        phone: c.phone,
+        email: c.email || null,
+        address: c.address || null,
+        isPrimary: c.isPrimary ?? i === 0,
+      })),
+    });
+
+    // Create StudentHealth row only if any health field is provided
+    const hasHealthData =
+      input.bloodType ||
+      input.allergies ||
+      input.medicalConditions ||
+      (input.medications && input.medications.length > 0) ||
+      input.doctorName ||
+      input.insuranceProvider ||
+      input.activityRestrictions;
+
+    if (hasHealthData) {
+      await tx.studentHealth.create({
+        data: {
+          studentId: student.studentId,
+          bloodType: input.bloodType || null,
+          allergies: input.allergies || null,
+          medicalConditions: input.medicalConditions || null,
+          medications:
+            input.medications && input.medications.length > 0 ? input.medications : undefined,
+          doctorName: input.doctorName || null,
+          doctorPhone: input.doctorPhone || null,
+          insuranceProvider: input.insuranceProvider || null,
+          insurancePolicyNumber: input.insurancePolicyNumber || null,
+          activityRestrictions: input.activityRestrictions || null,
+        },
+      });
+    }
+
+    return {
+      student,
+      user: {
+        userId: user.userId,
+        username: user.username,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+      },
+      tempPassword, // plaintext — returned once, never stored again
+    };
   });
 }
 
 // Update student info
-export async function update(studentId: number, data: Partial<CreateStudentInput>) {
+export async function update(studentId: number, data: UpdateStudentInput) {
   const student = await prisma.student.findUnique({ where: { studentId } });
   if (!student) throw new Error('Student not found');
 
