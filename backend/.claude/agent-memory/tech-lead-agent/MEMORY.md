@@ -56,8 +56,24 @@
 - Affected file confirmed: `frontend/src/components/dashboard/AdminDashboard.tsx` (fixed in bug-002).
 
 ## Branch Counter
-- Last used: `bug-003` (fix-html-hydration-mismatch)
-- Next session starts at: `004`
+- Last used: `feat-004` (add-student-full-form)
+- Next session starts at: `005`
+
+## Zod in Backend
+- Zod v4 is now installed in `backend/package.json` as a production dependency.
+- Use `z.object()`, `z.string().email()`, `z.array().min(n)` — all v4 compatible.
+- Validators live in `backend/src/validators/` — one file per domain.
+- When the validator replaces the service interface, define a separate lightweight `UpdateXInput` type in the service to keep the update endpoint functional without coupling it to the full Zod schema.
+
+## Service Interface Pattern (after Zod refactor)
+- Do NOT export `CreateXInput` from the service file once it is imported from the validator.
+- Export a separate `UpdateXInput` interface from the service for PATCH/PUT endpoints.
+- The controller casts `req.body` to `UpdateXInput` for update routes.
+
+## StudentStatus Enum (extended)
+- Now includes: Active, Inactive, Graduated, Transferred, Dropped, Suspended
+- StudentTable.tsx STATUS_BADGE map must cover all enum values or TypeScript will error.
+- New badge variants used: gray (Inactive), purple (Suspended).
 
 ## Known Hydration Patterns
 - `suppressHydrationWarning` on `<html>` is the correct fix whenever the root element's attributes are mutated before hydration (dark mode class via inline script, lang attribute via Zustand persist + useEffect).

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import * as studentService from '../services/student.service';
+import { createStudentSchema } from '../validators/student.validator';
 
 export async function list(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -31,14 +32,19 @@ export async function detail(req: Request, res: Response, next: NextFunction): P
 }
 
 export async function create(req: Request, res: Response, next: NextFunction): Promise<void> {
+  // Validate input with Zod
+  const parsed = createStudentSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
+    return;
+  }
+
   try {
-    const student = await studentService.create(req.body as studentService.CreateStudentInput);
-    res.status(201).json({ data: student });
+    const createdByUserId = req.user!.userId; // guaranteed by authenticate middleware
+    const result = await studentService.create(parsed.data, createdByUserId);
+    res.status(201).json({ data: result });
   } catch (error: unknown) {
-    if (
-      error instanceof Error &&
-      (error.message.includes('already exists') || error.message.includes('already exists'))
-    ) {
+    if (error instanceof Error && error.message.includes('already exists')) {
       res.status(409).json({ error: error.message });
       return;
     }
@@ -51,7 +57,7 @@ export async function update(req: Request, res: Response, next: NextFunction): P
     const studentId = parseInt(req.params['id'] as string, 10);
     const student = await studentService.update(
       studentId,
-      req.body as Partial<studentService.CreateStudentInput>,
+      req.body as studentService.UpdateStudentInput,
     );
     res.json({ data: student });
   } catch (error: unknown) {
