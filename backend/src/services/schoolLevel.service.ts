@@ -1,0 +1,35 @@
+import { prisma } from '../lib/prisma';
+
+export interface UpdateSchoolLevelInput {
+  name?: string;
+  description?: string;
+}
+
+const schoolLevelInclude = {
+  _count: { select: { gradeLevels: true, teachers: true, courses: true } },
+} as const;
+
+export async function findAll() {
+  return prisma.schoolLevel.findMany({
+    include: schoolLevelInclude,
+    orderBy: { schoolLevelId: 'asc' },
+  });
+}
+
+export async function findById(id: number) {
+  return prisma.schoolLevel.findUnique({
+    where: { schoolLevelId: id },
+    include: {
+      ...schoolLevelInclude,
+      gradeLevels: { orderBy: { levelNumber: 'asc' } },
+    },
+  });
+}
+
+export async function update(id: number, data: UpdateSchoolLevelInput) {
+  return prisma.schoolLevel.update({
+    where: { schoolLevelId: id },
+    data: { name: data.name, description: data.description },
+    include: schoolLevelInclude,
+  });
+}
