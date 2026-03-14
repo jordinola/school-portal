@@ -312,7 +312,7 @@ model StudentParent {
 
 model Department {
   departmentId   Int      @id @default(autoincrement()) @map("department_id")
-  departmentName String   @unique @map("department_name") @db.VarChar(100)
+  departmentName String   @map("department_name") @db.VarChar(100)
   departmentHead Int?     @map("department_head")
   description    String?  @map("description") @db.Text
   budget         Decimal? @map("budget") @db.Decimal(12, 2)
@@ -323,6 +323,7 @@ model Department {
   teachers    Teacher[]    @relation("TeacherDepartment")
   courses     Course[]     @relation("CourseDepartment")
 
+  @@unique([departmentName, schoolLevelId])
   @@map("departments")
 }
 
@@ -418,6 +419,7 @@ model Section {
   studentHistories StudentGradeLevelHistory[]
 
   @@unique([gradeLevelId, academicYearId, sectionName])
+  @@index([tutorId])
   @@map("sections")
 }
 
@@ -432,8 +434,8 @@ model StudentGradeLevelHistory {
   updatedAt      DateTime                @updatedAt @map("updated_at")
 
   student      Student      @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
-  section      Section      @relation(fields: [sectionId], references: [sectionId], onDelete: Cascade)
-  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYearId], onDelete: Cascade)
+  section      Section      @relation(fields: [sectionId], references: [sectionId], onDelete: Restrict)
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYearId], onDelete: Restrict)
 
   @@unique([studentId, academicYearId])
   @@map("student_grade_level_history")
@@ -451,10 +453,11 @@ model PeriodGrade {
   updatedAt     DateTime @updatedAt @map("updated_at")
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [enrollmentId], onDelete: Cascade)
-  term       Term       @relation(fields: [termId], references: [termId], onDelete: Cascade)
+  term       Term       @relation(fields: [termId], references: [termId], onDelete: Restrict)
   grader     Teacher?   @relation("PeriodGradeGrader", fields: [gradedBy], references: [teacherId], onDelete: SetNull)
 
   @@unique([enrollmentId, termId])
+  @@index([termId])
   @@map("period_grades")
 }
 
@@ -464,7 +467,6 @@ model Class {
   termId            Int     @map("term_id")
   teacherId         Int     @map("teacher_id")
   className         String  @map("class_name") @db.VarChar(100)
-  section           String? @map("section") @db.VarChar(10)
   roomNumber        String? @map("room_number") @db.VarChar(20)
   scheduleDays      String? @map("schedule_days") @db.VarChar(50)
   startTime         String? @map("start_time")
@@ -480,7 +482,7 @@ model Class {
   assignments   Assignment[]
   materials     CourseMaterial[]
   announcements Announcement[]
-  section_rel   Section?         @relation(fields: [sectionId], references: [sectionId], onDelete: SetNull)
+  section       Section?         @relation(fields: [sectionId], references: [sectionId], onDelete: SetNull)
 
   @@map("classes")
 }
