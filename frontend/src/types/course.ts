@@ -4,8 +4,12 @@ export interface Course {
   courseName: string;
   description?: string;
   credits?: number;
+  /** @deprecated replaced by schoolLevelId */
   gradeLevel?: string;
+  /** @deprecated replaced by departmentId */
   department?: string;
+  schoolLevelId?: number;
+  departmentId?: number;
   isMandatory: boolean;
   status: 'Active' | 'Inactive';
 }

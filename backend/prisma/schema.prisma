@@ -147,6 +147,20 @@ enum SubmissionStatus {
   Pending
 }
 
+enum SchoolLevelType {
+  Initial
+  Primary
+  Secondary
+}
+
+enum GradeLevelHistoryStatus {
+  InProgress
+  Promoted
+  Retained
+  Transferred
+  Graduated
+}
+
 // ============================================================================
 // MODELS
 // ============================================================================
@@ -224,8 +238,6 @@ model Student {
   studentNumber                String        @unique @map("student_number") @db.VarChar(20)
   enrollmentDate               DateTime      @map("enrollment_date") @db.Date
   graduationDate               DateTime?     @map("graduation_date") @db.Date
-  currentGradeLevel            String?       @map("current_grade_level") @db.VarChar(10)
-  section                      String?       @map("section") @db.VarChar(10)
   bloodGroup                   String?       @map("blood_group") @db.VarChar(5)
   emergencyContactName         String?       @map("emergency_contact_name") @db.VarChar(100)
   emergencyContactPhone        String?       @map("emergency_contact_phone") @db.VarChar(20)
@@ -234,15 +246,14 @@ model Student {
   allergies                    String?       @map("allergies") @db.Text
   status                       StudentStatus @default(Active) @map("status")
   createdBy                    Int?          @map("created_by")
-  academicYearId               Int?          @map("academic_year_id")
 
-  user              User              @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  enrollments       Enrollment[]
-  parents           StudentParent[]
-  creator           User?             @relation("StudentCreator", fields: [createdBy], references: [userId], onDelete: SetNull)
-  academicYear      AcademicYear?     @relation(fields: [academicYearId], references: [academicYearId])
-  emergencyContacts EmergencyContact[]
-  health            StudentHealth?
+  user                 User                       @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  enrollments          Enrollment[]
+  parents              StudentParent[]
+  creator              User?                      @relation("StudentCreator", fields: [createdBy], references: [userId], onDelete: SetNull)
+  emergencyContacts    EmergencyContact[]
+  health               StudentHealth?
+  gradeLevelHistories  StudentGradeLevelHistory[]
 
   @@map("students")
 }
@@ -252,18 +263,23 @@ model Teacher {
   userId            Int             @unique @map("user_id")
   employeeNumber    String          @unique @map("employee_number") @db.VarChar(20)
   hireDate          DateTime        @map("hire_date") @db.Date
-  department        String?         @map("department") @db.VarChar(100)
   specialization    String?         @map("specialization") @db.VarChar(100)
   qualification     String?         @map("qualification") @db.VarChar(255)
   yearsOfExperience Int?            @map("years_of_experience")
   salary            Decimal?        @map("salary") @db.Decimal(10, 2)
   employmentType    EmploymentType? @map("employment_type")
   status            TeacherStatus   @default(Active) @map("status")
+  schoolLevelId     Int?            @map("school_level_id")
+  departmentId      Int?            @map("department_id")
 
-  user              User         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  user              User          @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  schoolLevel       SchoolLevel?  @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: SetNull)
+  department        Department?   @relation("TeacherDepartment", fields: [departmentId], references: [departmentId], onDelete: SetNull)
   classes           Class[]
-  gradedGrades      Grade[]      @relation("GradeGrader")
-  headOfDepartments Department[] @relation("DepartmentHead")
+  gradedGrades      Grade[]       @relation("GradeGrader")
+  headOfDepartments Department[]  @relation("DepartmentHead")
+  tutoredSections   Section[]     @relation("SectionTutor")
+  gradedPeriods     PeriodGrade[] @relation("PeriodGradeGrader")
 
   @@map("teachers")
 }
@@ -296,13 +312,18 @@ model StudentParent {
 
 model Department {
   departmentId   Int      @id @default(autoincrement()) @map("department_id")
-  departmentName String   @unique @map("department_name") @db.VarChar(100)
+  departmentName String   @map("department_name") @db.VarChar(100)
   departmentHead Int?     @map("department_head")
   description    String?  @map("description") @db.Text
   budget         Decimal? @map("budget") @db.Decimal(12, 2)
+  schoolLevelId  Int?     @map("school_level_id")
 
-  head Teacher? @relation("DepartmentHead", fields: [departmentHead], references: [teacherId], onDelete: SetNull)
+  head        Teacher?     @relation("DepartmentHead", fields: [departmentHead], references: [teacherId], onDelete: SetNull)
+  schoolLevel SchoolLevel? @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: SetNull)
+  teachers    Teacher[]    @relation("TeacherDepartment")
+  courses     Course[]     @relation("CourseDepartment")
 
+  @@unique([departmentName, schoolLevelId])
   @@map("departments")
 }
 
@@ -312,14 +333,16 @@ model Course {
   courseName  String       @map("course_name") @db.VarChar(100)
   description String?      @map("description") @db.Text
   credits     Int?         @map("credits")
-  gradeLevel  String?      @map("grade_level") @db.VarChar(10)
-  department  String?      @map("department") @db.VarChar(100)
   isMandatory Boolean      @default(false) @map("is_mandatory")
   status      CourseStatus @default(Active) @map("status")
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
+  schoolLevelId Int?       @map("school_level_id")
+  departmentId  Int?       @map("department_id")
 
-  classes Class[]
+  classes     Class[]
+  schoolLevel SchoolLevel? @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: SetNull)
+  department  Department?  @relation("CourseDepartment", fields: [departmentId], references: [departmentId], onDelete: SetNull)
 
   @@map("courses")
 }
@@ -332,8 +355,9 @@ model AcademicYear {
   isCurrent      Boolean            @default(false) @map("is_current")
   status         AcademicYearStatus @default(Active) @map("status")
 
-  terms    Term[]
-  students Student[]
+  terms            Term[]
+  sections         Section[]
+  studentHistories StudentGradeLevelHistory[]
 
   @@map("academic_years")
 }
@@ -348,8 +372,93 @@ model Term {
 
   academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYearId], onDelete: Cascade)
   classes      Class[]
+  periodGrades PeriodGrade[]
 
   @@map("terms")
+}
+
+model SchoolLevel {
+  schoolLevelId Int             @id @default(autoincrement()) @map("school_level_id")
+  type          SchoolLevelType @unique @map("type")
+  name          String          @map("name") @db.VarChar(100)
+  description   String?         @map("description") @db.Text
+
+  departments Department[]
+  gradeLevels GradeLevel[]
+  teachers    Teacher[]
+  courses     Course[]
+
+  @@map("school_levels")
+}
+
+model GradeLevel {
+  gradeLevelId  Int    @id @default(autoincrement()) @map("grade_level_id")
+  schoolLevelId Int    @map("school_level_id")
+  levelNumber   Int    @map("level_number")
+  levelName     String @map("level_name") @db.VarChar(50)
+
+  schoolLevel SchoolLevel @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: Cascade)
+  sections    Section[]
+
+  @@unique([schoolLevelId, levelNumber])
+  @@map("grade_levels")
+}
+
+model Section {
+  sectionId      Int      @id @default(autoincrement()) @map("section_id")
+  gradeLevelId   Int      @map("grade_level_id")
+  academicYearId Int      @map("academic_year_id")
+  sectionName    String   @map("section_name") @db.VarChar(50)
+  tutorId        Int?     @map("tutor_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  gradeLevel       GradeLevel               @relation(fields: [gradeLevelId], references: [gradeLevelId], onDelete: Cascade)
+  academicYear     AcademicYear             @relation(fields: [academicYearId], references: [academicYearId], onDelete: Cascade)
+  tutor            Teacher?                 @relation("SectionTutor", fields: [tutorId], references: [teacherId], onDelete: SetNull)
+  classes          Class[]
+  studentHistories StudentGradeLevelHistory[]
+
+  @@unique([gradeLevelId, academicYearId, sectionName])
+  @@index([tutorId])
+  @@map("sections")
+}
+
+model StudentGradeLevelHistory {
+  historyId      Int                     @id @default(autoincrement()) @map("history_id")
+  studentId      Int                     @map("student_id")
+  sectionId      Int                     @map("section_id")
+  academicYearId Int                     @map("academic_year_id")
+  status         GradeLevelHistoryStatus @default(InProgress) @map("status")
+  promotionDate  DateTime?               @map("promotion_date") @db.Date
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @updatedAt @map("updated_at")
+
+  student      Student      @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  section      Section      @relation(fields: [sectionId], references: [sectionId], onDelete: Restrict)
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYearId], onDelete: Restrict)
+
+  @@unique([studentId, academicYearId])
+  @@map("student_grade_level_history")
+}
+
+model PeriodGrade {
+  periodGradeId Int      @id @default(autoincrement()) @map("period_grade_id")
+  enrollmentId  Int      @map("enrollment_id")
+  termId        Int      @map("term_id")
+  numericGrade  Decimal  @map("numeric_grade") @db.Decimal(5, 2)
+  letterGrade   String?  @map("letter_grade") @db.VarChar(5)
+  notes         String?  @map("notes") @db.Text
+  gradedBy      Int?     @map("graded_by")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [enrollmentId], onDelete: Cascade)
+  term       Term       @relation(fields: [termId], references: [termId], onDelete: Restrict)
+  grader     Teacher?   @relation("PeriodGradeGrader", fields: [gradedBy], references: [teacherId], onDelete: SetNull)
+
+  @@unique([enrollmentId, termId])
+  @@index([termId])
+  @@map("period_grades")
 }
 
 model Class {
@@ -358,22 +467,22 @@ model Class {
   termId            Int     @map("term_id")
   teacherId         Int     @map("teacher_id")
   className         String  @map("class_name") @db.VarChar(100)
-  section           String? @map("section") @db.VarChar(10)
   roomNumber        String? @map("room_number") @db.VarChar(20)
   scheduleDays      String? @map("schedule_days") @db.VarChar(50)
   startTime         String? @map("start_time")
   endTime           String? @map("end_time")
   maxCapacity       Int?    @map("max_capacity")
   currentEnrollment Int     @default(0) @map("current_enrollment")
+  sectionId         Int?    @map("section_id")
 
   course        Course           @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
   term          Term             @relation(fields: [termId], references: [termId], onDelete: Cascade)
   teacher       Teacher          @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
   enrollments   Enrollment[]
   assignments   Assignment[]
-  attendance    Attendance[]
   materials     CourseMaterial[]
   announcements Announcement[]
+  section       Section?         @relation(fields: [sectionId], references: [sectionId], onDelete: SetNull)
 
   @@map("classes")
 }
@@ -387,11 +496,12 @@ model Enrollment {
   finalGrade      String?          @map("final_grade") @db.VarChar(5)
   finalPercentage Decimal?         @map("final_percentage") @db.Decimal(5, 2)
 
-  student     Student             @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
-  class       Class               @relation(fields: [classId], references: [classId], onDelete: Cascade)
-  grades      Grade[]
-  attendance  Attendance[]
-  submissions StudentSubmission[]
+  student      Student             @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  class        Class               @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  grades       Grade[]
+  attendance   Attendance[]
+  submissions  StudentSubmission[]
+  periodGrades PeriodGrade[]
 
   @@unique([studentId, classId])
   @@map("enrollments")
@@ -436,7 +546,6 @@ model Grade {
 model Attendance {
   attendanceId   Int              @id @default(autoincrement()) @map("attendance_id")
   enrollmentId   Int              @map("enrollment_id")
-  classId        Int              @map("class_id")
   attendanceDate DateTime         @map("attendance_date") @db.Date
   status         AttendanceStatus @map("status")
   checkInTime    String?          @map("check_in_time")
@@ -445,10 +554,9 @@ model Attendance {
   markedAt       DateTime         @default(now()) @map("marked_at")
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [enrollmentId], onDelete: Cascade)
-  class      Class      @relation(fields: [classId], references: [classId], onDelete: Cascade)
   marker     User?      @relation("AttendanceMarker", fields: [markedBy], references: [userId], onDelete: SetNull)
 
-  @@unique([enrollmentId, classId, attendanceDate])
+  @@unique([enrollmentId, attendanceDate])
   @@map("attendance")
 }
 
@@ -561,16 +669,16 @@ model AssignmentMaterial {
 }
 
 model StudentSubmission {
-  submissionId     Int             @id @default(autoincrement()) @map("submission_id")
-  enrollmentId     Int             @map("enrollment_id")
-  assignmentId     Int             @map("assignment_id")
-  submissionUrl    String          @map("submission_url") @db.VarChar(500)
-  fileType         String?         @map("file_type") @db.VarChar(50)
-  fileSizeMb       Decimal?        @map("file_size_mb") @db.Decimal(10, 2)
-  storageProvider  StorageProvider @default(Other) @map("storage_provider")
-  submittedDate    DateTime        @default(now()) @map("submitted_date")
-  isLate           Boolean         @default(false) @map("is_late")
-  version          Int             @default(1) @map("version")
+  submissionId     Int              @id @default(autoincrement()) @map("submission_id")
+  enrollmentId     Int              @map("enrollment_id")
+  assignmentId     Int              @map("assignment_id")
+  submissionUrl    String           @map("submission_url") @db.VarChar(500)
+  fileType         String?          @map("file_type") @db.VarChar(50)
+  fileSizeMb       Decimal?         @map("file_size_mb") @db.Decimal(10, 2)
+  storageProvider  StorageProvider  @default(Other) @map("storage_provider")
+  submittedDate    DateTime         @default(now()) @map("submitted_date")
+  isLate           Boolean          @default(false) @map("is_late")
+  version          Int              @default(1) @map("version")
   submissionStatus SubmissionStatus @default(Submitted) @map("submission_status")
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [enrollmentId], onDelete: Cascade)

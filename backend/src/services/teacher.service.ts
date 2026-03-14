@@ -12,7 +12,8 @@ export interface CreateTeacherInput {
   // Teacher fields
   employeeNumber: string;
   hireDate: string; // ISO date
-  department?: string;
+  schoolLevelId?: number;
+  departmentId?: number;
   specialization?: string;
   qualification?: string;
   yearsOfExperience?: number;
@@ -22,19 +23,21 @@ export interface CreateTeacherInput {
 
 export interface TeacherFilters {
   search?: string;
-  department?: string;
+  schoolLevelId?: number;
+  departmentId?: number;
   page?: number;
   limit?: number;
 }
 
 // List all teachers with user info
 export async function findAll(filters: TeacherFilters = {}) {
-  const { search, department, page = 1, limit = 20 } = filters;
+  const { search, schoolLevelId, departmentId, page = 1, limit = 20 } = filters;
   const skip = (page - 1) * limit;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const where: any = {};
-  if (department) where.department = { contains: department, mode: 'insensitive' };
+  if (schoolLevelId) where.schoolLevelId = schoolLevelId;
+  if (departmentId) where.departmentId = departmentId;
   if (search) {
     where.user = {
       OR: [
@@ -63,6 +66,8 @@ export async function findAll(filters: TeacherFilters = {}) {
             status: true,
           },
         },
+        schoolLevel: true,
+        department: true,
       },
     }),
     prisma.teacher.count({ where }),
@@ -96,6 +101,8 @@ export async function findById(teacherId: number) {
           createdAt: true,
         },
       },
+      schoolLevel: true,
+      department: true,
       classes: {
         include: { course: true, term: true },
         orderBy: { classId: 'desc' },
@@ -142,7 +149,8 @@ export async function create(input: CreateTeacherInput) {
         userId: user.userId,
         employeeNumber: input.employeeNumber,
         hireDate: new Date(input.hireDate),
-        department: input.department,
+        schoolLevelId: input.schoolLevelId ?? null,
+        departmentId: input.departmentId ?? null,
         specialization: input.specialization,
         qualification: input.qualification,
         yearsOfExperience: input.yearsOfExperience,
@@ -175,7 +183,8 @@ export async function update(teacherId: number, data: Partial<CreateTeacherInput
     return tx.teacher.update({
       where: { teacherId },
       data: {
-        department: data.department,
+        schoolLevelId: data.schoolLevelId ?? null,
+        departmentId: data.departmentId ?? null,
         specialization: data.specialization,
         qualification: data.qualification,
         yearsOfExperience: data.yearsOfExperience,

@@ -4,11 +4,12 @@ import * as teacherService from '../services/teacher.service';
 export async function list(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const search = req.query['search'] as string | undefined;
-    const department = req.query['department'] as string | undefined;
+    const schoolLevelId = req.query['schoolLevelId'] ? parseInt(req.query['schoolLevelId'] as string, 10) : undefined;
+    const departmentId = req.query['departmentId'] ? parseInt(req.query['departmentId'] as string, 10) : undefined;
     const page = req.query['page'] ? parseInt(req.query['page'] as string, 10) : undefined;
     const limit = req.query['limit'] ? parseInt(req.query['limit'] as string, 10) : undefined;
 
-    const result = await teacherService.findAll({ search, department, page, limit });
+    const result = await teacherService.findAll({ search, schoolLevelId, departmentId, page, limit });
     res.json(result);
   } catch (error: unknown) {
     next(error);

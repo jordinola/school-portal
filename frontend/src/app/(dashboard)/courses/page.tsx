@@ -6,6 +6,7 @@ import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { CourseCard } from '@/components/courses/CourseCard';
 import { CourseFilters } from '@/components/courses/CourseFilters';
+import { CourseForm } from '@/components/courses/CourseForm';
 import { SkeletonCard } from '@/components/common/SkeletonCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Alert } from '@/components/ui/Alert';
@@ -23,6 +24,8 @@ export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
@@ -46,7 +49,7 @@ export default function CoursesPage() {
     };
 
     fetchCourses();
-  }, [statusFilter, t]);
+  }, [statusFilter, t, refreshKey]);
 
   /** Client-side name filter applied on top of the server status filter */
   const filteredCourses = useMemo(() => {
@@ -68,9 +71,7 @@ export default function CoursesPage() {
           <button
             type="button"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
-            onClick={() => {
-              /* TODO: open CourseForm modal */
-            }}
+            onClick={() => setShowForm(true)}
           >
             + {t('addCourse')}
           </button>
@@ -116,6 +117,44 @@ export default function CoursesPage() {
               : 'No courses are available for the selected status.'
           }
         />
+      )}
+
+      {/* Add Course modal */}
+      {showForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setShowForm(false)}
+          />
+          <div className="relative z-10 w-full max-w-lg max-h-[90vh] flex flex-col bg-bg-surface rounded-xl shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+              <h2 className="text-lg font-semibold text-text-primary">{t('addCourse')}</h2>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="text-text-secondary hover:text-text-primary transition-colors"
+                aria-label="Close"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fillRule="evenodd"
+                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+              <CourseForm
+                onSuccess={() => {
+                  setShowForm(false);
+                  setRefreshKey((k) => k + 1);
+                }}
+                onCancel={() => setShowForm(false)}
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

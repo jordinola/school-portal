@@ -37,7 +37,6 @@ export async function findAll(filters: StudentFilters = {}) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const where: any = {};
   if (status) where.status = status;
-  if (gradeLevel) where.currentGradeLevel = gradeLevel;
   if (search) {
     where.user = {
       OR: [
@@ -196,11 +195,8 @@ export async function create(input: CreateStudentInput, createdByUserId: number)
         userId: user.userId,
         studentNumber,
         enrollmentDate: new Date(input.enrollmentDate),
-        currentGradeLevel: gradeLevel || null,
-        section: input.section || null,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         status: input.status as any,
-        academicYearId: input.academicYearId || null,
         createdBy: createdByUserId,
         // Legacy flat columns — kept for backwards compat with existing GET endpoints
         emergencyContactName: input.emergencyContacts[0]?.fullName ?? null,
@@ -288,8 +284,6 @@ export async function update(studentId: number, data: UpdateStudentInput) {
     return tx.student.update({
       where: { studentId },
       data: {
-        currentGradeLevel: data.currentGradeLevel,
-        section: data.section,
         bloodGroup: data.bloodGroup,
         emergencyContactName: data.emergencyContactName,
         emergencyContactPhone: data.emergencyContactPhone,
