@@ -24,7 +24,10 @@ export interface TeacherClass {
 export interface Teacher {
   teacherId: number;
   employeeNumber: string;
+  /** @deprecated replaced by departmentId */
   department?: string;
+  schoolLevelId?: number;
+  departmentId?: number | null;
   specialization?: string;
   qualification?: string;
   yearsOfExperience?: number;
