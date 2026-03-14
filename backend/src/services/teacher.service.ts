@@ -10,7 +10,6 @@ export interface CreateTeacherInput {
   lastName: string;
   phoneNumber?: string;
   // Teacher fields
-  employeeNumber: string;
   hireDate: string; // ISO date
   schoolLevelId?: number;
   departmentId?: number;
@@ -27,6 +26,25 @@ export interface TeacherFilters {
   departmentId?: number;
   page?: number;
   limit?: number;
+}
+
+async function generateEmployeeNumber(): Promise<string> {
+  const year = new Date().getFullYear();
+  const prefix = `TCH-${year}-`;
+
+  const last = await prisma.teacher.findFirst({
+    where: { employeeNumber: { startsWith: prefix } },
+    orderBy: { employeeNumber: 'desc' },
+  });
+
+  let seq = 1;
+  if (last) {
+    const parts = last.employeeNumber.split('-');
+    const lastSeq = parseInt(parts[2], 10);
+    if (!isNaN(lastSeq)) seq = lastSeq + 1;
+  }
+
+  return `${prefix}${String(seq).padStart(3, '0')}`;
 }
 
 // List all teachers with user info
@@ -116,10 +134,7 @@ export async function findById(teacherId: number) {
 
 // Create user + teacher atomically
 export async function create(input: CreateTeacherInput) {
-  const existing = await prisma.teacher.findUnique({
-    where: { employeeNumber: input.employeeNumber },
-  });
-  if (existing) throw new Error(`Employee number ${input.employeeNumber} already exists`);
+  const employeeNumber = await generateEmployeeNumber();
 
   const existingUser = await prisma.user.findFirst({
     where: { OR: [{ username: input.username }, { email: input.email }] },
@@ -147,7 +162,7 @@ export async function create(input: CreateTeacherInput) {
     return tx.teacher.create({
       data: {
         userId: user.userId,
-        employeeNumber: input.employeeNumber,
+        employeeNumber,
         hireDate: new Date(input.hireDate),
         schoolLevelId: input.schoolLevelId ?? null,
         departmentId: input.departmentId ?? null,
