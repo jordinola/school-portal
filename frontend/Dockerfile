@@ -14,7 +14,6 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY frontend/package.json ./frontend/package.json
 COPY backend/package.json ./backend/package.json
-COPY database/package.json ./database/package.json
 COPY infrastructure/package.json ./infrastructure/package.json
 
 # Install only frontend deps using the workspace lockfile (exact versions, no drift)
