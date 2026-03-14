@@ -123,7 +123,7 @@ export async function getAttendanceSummary(): Promise<AttendanceSummary> {
   const currentTerm = await prisma.term.findFirst({ where: { isCurrent: true } });
 
   const baseWhere = currentTerm
-    ? { class: { termId: currentTerm.termId } }
+    ? { enrollment: { class: { termId: currentTerm.termId } } }
     : {};
 
   const [totalRecords, presentCount, absentCount, lateCount, excusedCount] = await Promise.all([
@@ -269,7 +269,7 @@ export async function getTeacherDashboard(teacherId: number): Promise<TeacherDas
 
   const recentAttendanceRecords = await prisma.attendance.findMany({
     where: {
-      classId: { in: classIds },
+      enrollment: { classId: { in: classIds } },
       attendanceDate: { gte: sevenDaysAgo },
     },
     select: {

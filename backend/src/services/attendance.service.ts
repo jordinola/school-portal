@@ -4,7 +4,6 @@ import { AttendanceStatus } from '@prisma/client';
 // Mark a single attendance record (upsert — idempotent)
 export async function markAttendance(data: {
   enrollmentId: number;
-  classId: number;
   attendanceDate: string; // YYYY-MM-DD
   status: 'Present' | 'Absent' | 'Late' | 'Excused';
   checkInTime?: string;
@@ -14,9 +13,8 @@ export async function markAttendance(data: {
   const date = new Date(data.attendanceDate);
   return prisma.attendance.upsert({
     where: {
-      enrollmentId_classId_attendanceDate: {
+      enrollmentId_attendanceDate: {
         enrollmentId: data.enrollmentId,
-        classId: data.classId,
         attendanceDate: date,
       },
     },
@@ -29,7 +27,6 @@ export async function markAttendance(data: {
     },
     create: {
       enrollmentId: data.enrollmentId,
-      classId: data.classId,
       attendanceDate: date,
       status: data.status as AttendanceStatus,
       checkInTime: data.checkInTime,
@@ -43,7 +40,6 @@ export async function markAttendance(data: {
 export async function bulkMarkAttendance(
   records: Array<{
     enrollmentId: number;
-    classId: number;
     attendanceDate: string;
     status: 'Present' | 'Absent' | 'Late' | 'Excused';
     notes?: string;
@@ -53,11 +49,14 @@ export async function bulkMarkAttendance(
   return Promise.all(records.map((r) => markAttendance(r)));
 }
 
-// Get attendance for a class on a specific date
+// Get attendance for a class on a specific date (via enrollment relation)
 export async function getClassAttendanceByDate(classId: number, date: string) {
   const attendanceDate = new Date(date);
   return prisma.attendance.findMany({
-    where: { classId, attendanceDate },
+    where: {
+      enrollment: { classId },
+      attendanceDate,
+    },
     include: {
       enrollment: {
         include: {
@@ -75,14 +74,20 @@ export async function getClassAttendanceByDate(classId: number, date: string) {
 
 // Get attendance history for a student
 export async function getStudentAttendance(studentId: number, classId?: number) {
-  const where: { enrollment: { studentId: number }; classId?: number } = {
+  const where: {
+    enrollment: { studentId: number; classId?: number };
+  } = {
     enrollment: { studentId },
   };
-  if (classId !== undefined) where.classId = classId;
+  if (classId !== undefined) where.enrollment.classId = classId;
   return prisma.attendance.findMany({
     where,
     include: {
-      class: { include: { course: { select: { courseName: true } } } },
+      enrollment: {
+        include: {
+          class: { include: { course: { select: { courseName: true } } } },
+        },
+      },
     },
     orderBy: { attendanceDate: 'desc' },
   });
@@ -112,7 +117,9 @@ export async function updateAttendance(
 // Attendance report for a class
 export async function getClassAttendanceReport(classId: number) {
   const records = await prisma.attendance.findMany({
-    where: { classId },
+    where: {
+      enrollment: { classId },
+    },
     include: {
       enrollment: {
         include: {
@@ -154,11 +161,14 @@ export async function getClassAttendanceReport(classId: number) {
 export async function getStudentAttendanceReport(studentId: number, termId: number) {
   const records = await prisma.attendance.findMany({
     where: {
-      enrollment: { studentId },
-      class: { termId },
+      enrollment: { studentId, class: { termId } },
     },
     include: {
-      class: { include: { course: { select: { courseName: true, courseCode: true } } } },
+      enrollment: {
+        include: {
+          class: { include: { course: { select: { courseName: true, courseCode: true } } } },
+        },
+      },
     },
     orderBy: { attendanceDate: 'desc' },
   });

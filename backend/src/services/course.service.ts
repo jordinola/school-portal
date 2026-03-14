@@ -6,8 +6,8 @@ export interface CreateCourseInput {
   courseName: string;
   description?: string;
   credits?: number;
-  gradeLevel?: string;
-  department?: string;
+  schoolLevelId?: number;
+  departmentId?: number;
   isMandatory?: boolean;
   status?: CourseStatus;
 }
@@ -17,15 +17,16 @@ export interface UpdateCourseInput {
   courseName?: string;
   description?: string;
   credits?: number;
-  gradeLevel?: string;
-  department?: string;
+  schoolLevelId?: number;
+  departmentId?: number;
   isMandatory?: boolean;
   status?: CourseStatus;
 }
 
 export interface CourseFilters {
   status?: string;
-  department?: string;
+  schoolLevelId?: number;
+  departmentId?: number;
 }
 
 const courseSelect = {
@@ -34,24 +35,25 @@ const courseSelect = {
   courseName: true,
   description: true,
   credits: true,
-  gradeLevel: true,
-  department: true,
+  schoolLevelId: true,
+  departmentId: true,
   isMandatory: true,
   status: true,
   createdAt: true,
   updatedAt: true,
+  schoolLevel: true,
+  department: true,
   _count: { select: { classes: true } },
 } as const;
 
 export async function findAll(filters?: CourseFilters) {
-  const where: { status?: CourseStatus; department?: string } = {};
+  const where: { status?: CourseStatus; schoolLevelId?: number; departmentId?: number } = {};
 
   if (filters?.status) {
     where.status = filters.status as CourseStatus;
   }
-  if (filters?.department) {
-    where.department = filters.department;
-  }
+  if (filters?.schoolLevelId) where.schoolLevelId = filters.schoolLevelId;
+  if (filters?.departmentId) where.departmentId = filters.departmentId;
 
   return prisma.course.findMany({ where, select: courseSelect });
 }
@@ -70,8 +72,8 @@ export async function create(data: CreateCourseInput) {
       courseName: data.courseName,
       description: data.description,
       credits: data.credits,
-      gradeLevel: data.gradeLevel,
-      department: data.department,
+      schoolLevelId: data.schoolLevelId ?? null,
+      departmentId: data.departmentId ?? null,
       isMandatory: data.isMandatory,
       status: data.status,
     },
@@ -87,8 +89,8 @@ export async function update(id: number, data: UpdateCourseInput) {
       courseName: data.courseName,
       description: data.description,
       credits: data.credits,
-      gradeLevel: data.gradeLevel,
-      department: data.department,
+      schoolLevelId: data.schoolLevelId ?? null,
+      departmentId: data.departmentId ?? null,
       isMandatory: data.isMandatory,
       status: data.status,
     },
@@ -98,11 +100,4 @@ export async function update(id: number, data: UpdateCourseInput) {
 
 export async function remove(id: number) {
   return prisma.course.delete({ where: { courseId: id } });
-}
-
-export async function findByDepartment(dept: string) {
-  return prisma.course.findMany({
-    where: { department: dept },
-    select: courseSelect,
-  });
 }

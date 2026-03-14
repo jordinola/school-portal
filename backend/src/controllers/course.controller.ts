@@ -5,7 +5,8 @@ export async function getAll(req: Request, res: Response, next: NextFunction): P
   try {
     const filters: courseService.CourseFilters = {
       status: req.query['status'] as string | undefined,
-      department: req.query['department'] as string | undefined,
+      schoolLevelId: req.query['schoolLevelId'] ? parseInt(req.query['schoolLevelId'] as string, 10) : undefined,
+      departmentId: req.query['departmentId'] ? parseInt(req.query['departmentId'] as string, 10) : undefined,
     };
     const courses = await courseService.findAll(filters);
     res.json({ data: courses });
@@ -57,16 +58,6 @@ export async function deleteCourse(req: Request, res: Response, next: NextFuncti
     const id = parseInt(req.params['id'] as string, 10);
     await courseService.remove(id);
     res.json({ message: 'Deleted successfully' });
-  } catch (error: unknown) {
-    next(error);
-  }
-}
-
-export async function getByDepartment(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const dept = req.params['dept'] as string;
-    const courses = await courseService.findByDepartment(dept);
-    res.json({ data: courses });
   } catch (error: unknown) {
     next(error);
   }

@@ -5,6 +5,7 @@ export interface CreateDepartmentInput {
   departmentHead?: number;
   description?: string;
   budget?: number;
+  schoolLevelId?: number;
 }
 
 export interface UpdateDepartmentInput {
@@ -12,6 +13,7 @@ export interface UpdateDepartmentInput {
   departmentHead?: number;
   description?: string;
   budget?: number;
+  schoolLevelId?: number;
 }
 
 const departmentInclude = {
@@ -27,6 +29,7 @@ const departmentInclude = {
       },
     },
   },
+  schoolLevel: true,
 } as const;
 
 export async function findAll() {
@@ -48,6 +51,7 @@ export async function create(data: CreateDepartmentInput) {
       departmentHead: data.departmentHead,
       description: data.description,
       budget: data.budget,
+      schoolLevelId: data.schoolLevelId ?? null,
     },
     include: departmentInclude,
   });
@@ -61,6 +65,7 @@ export async function update(id: number, data: UpdateDepartmentInput) {
       departmentHead: data.departmentHead,
       description: data.description,
       budget: data.budget,
+      schoolLevelId: data.schoolLevelId ?? null,
     },
     include: departmentInclude,
   });

@@ -5,6 +5,7 @@ export interface CreateClassInput {
   termId: number;
   teacherId: number;
   className: string;
+  sectionId?: number;
   section?: string;
   roomNumber?: string;
   scheduleDays?: string;
@@ -18,6 +19,7 @@ export interface UpdateClassInput {
   termId?: number;
   teacherId?: number;
   className?: string;
+  sectionId?: number;
   section?: string;
   roomNumber?: string;
   scheduleDays?: string;
@@ -46,6 +48,9 @@ const classInclude = {
         },
       },
     },
+  },
+  section: {
+    include: { gradeLevel: { include: { schoolLevel: true } } },
   },
   _count: { select: { enrollments: true } },
 } as const;
@@ -106,7 +111,7 @@ export async function create(data: CreateClassInput) {
       termId: data.termId,
       teacherId: data.teacherId,
       className: data.className,
-      section: data.section,
+      sectionId: data.sectionId ?? null,
       roomNumber: data.roomNumber,
       scheduleDays: data.scheduleDays,
       startTime: data.startTime,
@@ -126,7 +131,7 @@ export async function update(id: number, data: UpdateClassInput) {
       termId: data.termId,
       teacherId: data.teacherId,
       className: data.className,
-      section: data.section,
+      sectionId: data.sectionId ?? null,
       roomNumber: data.roomNumber,
       scheduleDays: data.scheduleDays,
       startTime: data.startTime,

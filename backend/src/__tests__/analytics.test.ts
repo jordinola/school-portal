@@ -172,13 +172,15 @@ describe('Analytics Service', () => {
 
       await analyticsService.getAttendanceSummary();
 
-      // All count calls should include a class.termId filter
+      // All count calls should include an enrollment.class.termId filter
       const calls = (prisma.attendance.count as jest.Mock).mock.calls;
       for (const [args] of calls) {
         expect(args).toEqual(
           expect.objectContaining({
             where: expect.objectContaining({
-              class: expect.objectContaining({ termId: 7 }),
+              enrollment: expect.objectContaining({
+                class: expect.objectContaining({ termId: 7 }),
+              }),
             }),
           })
         );

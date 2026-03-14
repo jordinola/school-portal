@@ -5,9 +5,6 @@ import { authorize } from '../middleware/authorize';
 
 const router: IRouter = Router();
 
-// IMPORTANT: /department/:dept must come before /:id to avoid route conflicts
-router.get('/department/:dept', authenticate, courseController.getByDepartment);
-
 router.get('/', authenticate, courseController.getAll);
 router.get('/:id', authenticate, courseController.getById);
 

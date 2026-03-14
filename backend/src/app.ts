@@ -26,6 +26,7 @@ import schoolLevelRouter from './routes/schoolLevel.routes';
 import gradeLevelRouter from './routes/gradeLevel.routes';
 import sectionRouter from './routes/section.routes';
 import studentGradeHistoryRouter from './routes/studentGradeHistory.routes';
+import periodGradeRouter from './routes/periodGrade.routes';
 import { initSocket } from './socket';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
@@ -71,6 +72,7 @@ app.use('/api/school-levels', schoolLevelRouter);
 app.use('/api/grade-levels', gradeLevelRouter);
 app.use('/api/sections', sectionRouter);
 app.use('/api', studentGradeHistoryRouter);
+app.use('/api', periodGradeRouter);
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
