@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../utils/hash';
 
@@ -29,7 +30,7 @@ export interface TeacherFilters {
 }
 
 async function generateEmployeeNumber(
-  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  tx: Prisma.TransactionClient,
 ): Promise<string> {
   const year = new Date().getFullYear();
   const prefix = `TCH-${year}-`;
@@ -45,7 +46,7 @@ async function generateEmployeeNumber(
     if (!isNaN(lastSeq)) seq = lastSeq + 1;
   }
 
-  return `${prefix}${String(seq).padStart(3, '0')}`;
+  return `${prefix}${String(seq).padStart(4, '0')}`;
 }
 
 // List all teachers with user info
@@ -176,7 +177,7 @@ export async function create(input: CreateTeacherInput) {
       },
       include: { user: true },
     });
-  });
+  }, { isolationLevel: 'Serializable' });
 }
 
 // Update teacher + user fields

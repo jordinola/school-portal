@@ -37,7 +37,7 @@ export async function create(req: Request, res: Response, next: NextFunction): P
     res.status(201).json({ data: teacher });
   } catch (error: unknown) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      res.status(409).json({ error: 'A unique constraint was violated. Please try again.' });
+      res.status(409).json({ error: 'A record with a duplicate unique field already exists.' });
       return;
     }
     if (error instanceof Error && error.message.includes('already exists')) {
