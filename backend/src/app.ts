@@ -24,6 +24,8 @@ import analyticsRouter from './routes/analytics.routes';
 import calendarEventRouter from './routes/calendarEvent.routes';
 import schoolLevelRouter from './routes/schoolLevel.routes';
 import gradeLevelRouter from './routes/gradeLevel.routes';
+import sectionRouter from './routes/section.routes';
+import studentGradeHistoryRouter from './routes/studentGradeHistory.routes';
 import { initSocket } from './socket';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
@@ -67,6 +69,8 @@ app.use('/api/analytics', analyticsRouter);
 app.use('/api/calendar', calendarEventRouter);
 app.use('/api/school-levels', schoolLevelRouter);
 app.use('/api/grade-levels', gradeLevelRouter);
+app.use('/api/sections', sectionRouter);
+app.use('/api', studentGradeHistoryRouter);
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
