@@ -28,19 +28,20 @@ export interface TeacherFilters {
   limit?: number;
 }
 
-async function generateEmployeeNumber(): Promise<string> {
+async function generateEmployeeNumber(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+): Promise<string> {
   const year = new Date().getFullYear();
   const prefix = `TCH-${year}-`;
 
-  const last = await prisma.teacher.findFirst({
+  const last = await tx.teacher.findFirst({
     where: { employeeNumber: { startsWith: prefix } },
     orderBy: { employeeNumber: 'desc' },
   });
 
   let seq = 1;
   if (last) {
-    const parts = last.employeeNumber.split('-');
-    const lastSeq = parseInt(parts[2], 10);
+    const lastSeq = parseInt(last.employeeNumber.slice(prefix.length), 10);
     if (!isNaN(lastSeq)) seq = lastSeq + 1;
   }
 
@@ -134,8 +135,6 @@ export async function findById(teacherId: number) {
 
 // Create user + teacher atomically
 export async function create(input: CreateTeacherInput) {
-  const employeeNumber = await generateEmployeeNumber();
-
   const existingUser = await prisma.user.findFirst({
     where: { OR: [{ username: input.username }, { email: input.email }] },
   });
@@ -147,6 +146,8 @@ export async function create(input: CreateTeacherInput) {
   const passwordHash = await hashPassword(input.password);
 
   return await prisma.$transaction(async (tx) => {
+    const employeeNumber = await generateEmployeeNumber(tx);
+
     const user = await tx.user.create({
       data: {
         username: input.username,

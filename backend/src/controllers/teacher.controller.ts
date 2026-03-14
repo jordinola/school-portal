@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { Prisma } from '@prisma/client';
 import * as teacherService from '../services/teacher.service';
 
 export async function list(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -35,6 +36,10 @@ export async function create(req: Request, res: Response, next: NextFunction): P
     const teacher = await teacherService.create(req.body as teacherService.CreateTeacherInput);
     res.status(201).json({ data: teacher });
   } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      res.status(409).json({ error: 'A unique constraint was violated. Please try again.' });
+      return;
+    }
     if (error instanceof Error && error.message.includes('already exists')) {
       res.status(409).json({ error: error.message });
       return;
