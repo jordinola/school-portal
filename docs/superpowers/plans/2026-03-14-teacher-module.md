@@ -30,6 +30,93 @@
 
 ## Chunk 1: Backend — Filters + Rich Includes
 
+### Task 0: Auto-generate `employeeNumber` on teacher creation
+
+**Files:**
+- Modify: `backend/src/services/teacher.service.ts`
+
+`employeeNumber` uses the format `TCH-YYYY-NNN` (e.g. `TCH-2026-001`). `YYYY` = current year, `NNN` = zero-padded sequential counter scoped to that year. It is set only on creation and is never updated.
+
+- [ ] **Step 1: Add `generateEmployeeNumber` helper function**
+
+  Add this function to `teacher.service.ts`, above the `findAll` function:
+
+  ```typescript
+  async function generateEmployeeNumber(): Promise<string> {
+    const year = new Date().getFullYear();
+    const prefix = `TCH-${year}-`;
+
+    const last = await prisma.teacher.findFirst({
+      where: { employeeNumber: { startsWith: prefix } },
+      orderBy: { employeeNumber: 'desc' },
+    });
+
+    let seq = 1;
+    if (last) {
+      const parts = last.employeeNumber.split('-');
+      const lastSeq = parseInt(parts[2], 10);
+      if (!isNaN(lastSeq)) seq = lastSeq + 1;
+    }
+
+    return `${prefix}${String(seq).padStart(3, '0')}`;
+  }
+  ```
+
+- [ ] **Step 2: Remove `employeeNumber` from `CreateTeacherInput`**
+
+  In the `CreateTeacherInput` interface, delete the `employeeNumber` field:
+
+  ```typescript
+  // Remove this line:
+  employeeNumber: string;
+  ```
+
+- [ ] **Step 3: Use `generateEmployeeNumber()` in the `create` function**
+
+  Inside `create`, replace the `existing` duplicate-check block and the `employeeNumber` data field:
+
+  ```typescript
+  // Remove:
+  const existing = await prisma.teacher.findUnique({
+    where: { employeeNumber: input.employeeNumber },
+  });
+  if (existing) throw new Error(`Employee number ${input.employeeNumber} already exists`);
+
+  // Add before the existingUser check:
+  const employeeNumber = await generateEmployeeNumber();
+  ```
+
+  In the `tx.teacher.create` data block, replace `employeeNumber: input.employeeNumber` with:
+
+  ```typescript
+  employeeNumber,
+  ```
+
+- [ ] **Step 4: Remove `employeeNumber` from the `update` function**
+
+  The `update` function accepts `Partial<CreateTeacherInput>`. Since `employeeNumber` is now removed from `CreateTeacherInput`, it is automatically excluded from updates. Verify the `tx.teacher.update` data block does **not** reference `employeeNumber` (it currently does not — confirm and leave unchanged).
+
+- [ ] **Step 5: Verify TypeScript compiles**
+
+  ```bash
+  cd backend && pnpm tsc --noEmit
+  ```
+
+  Expected: no errors.
+
+- [ ] **Step 6: Manual smoke test**
+
+  Call `POST /api/teachers` without an `employeeNumber` field. The created teacher should have `employeeNumber` like `TCH-2026-001`. Create a second teacher — should be `TCH-2026-002`.
+
+- [ ] **Step 7: Commit**
+
+  ```bash
+  git add backend/src/services/teacher.service.ts
+  git commit -m "feat(backend): auto-generate teacher employeeNumber in TCH-YYYY-NNN format"
+  ```
+
+---
+
 ### Task 1: Extend `TeacherFilters` and `findAll` with `employmentType` and `status`
 
 **Files:**
@@ -255,7 +342,6 @@
   "firstName": "First Name",
   "lastName": "Last Name",
   "phoneNumber": "Phone Number",
-  "employeeNumber": "Employee Number",
   "schoolLevel": "School Level",
   "selectSchoolLevel": "— Select school level —",
   "selectDepartment": "— Select department —",
@@ -301,7 +387,6 @@
   "firstName": "Nombre",
   "lastName": "Apellido",
   "phoneNumber": "Número de Teléfono",
-  "employeeNumber": "Número de Empleado",
   "schoolLevel": "Nivel Escolar",
   "selectSchoolLevel": "— Selecciona nivel escolar —",
   "selectDepartment": "— Selecciona departamento —",
@@ -347,7 +432,6 @@
   "firstName": "Prénom",
   "lastName": "Nom",
   "phoneNumber": "Numéro de téléphone",
-  "employeeNumber": "Numéro d'employé",
   "schoolLevel": "Niveau scolaire",
   "selectSchoolLevel": "— Sélectionner un niveau —",
   "selectDepartment": "— Sélectionner un département —",
@@ -389,7 +473,39 @@
 
 `TeacherForm` currently has no `useTranslation` call and all labels are hardcoded in English.
 
-- [ ] **Step 1: Add `useTranslation` import and hook**
+- [ ] **Step 1: Remove `employeeNumber` from the form schema, type, and JSX**
+
+  `employeeNumber` is now auto-generated — it must not appear in the add or edit form.
+
+  In the Yup schema (currently outside the component, will be moved in Step 2), remove:
+  ```typescript
+  // Remove:
+  employeeNumber: yup.string().required('Employee number is required'),
+  ```
+
+  In the `TeacherFormValues` type, remove:
+  ```typescript
+  // Remove:
+  employeeNumber: string;
+  ```
+
+  In `defaultValues` inside `useForm`, remove:
+  ```typescript
+  // Remove:
+  employeeNumber: '',
+  ```
+
+  In the JSX, remove the entire `employeeNumber` field block (the `<div className="flex flex-col gap-1">` containing the `Employee Number` label and input, and its error message).
+
+  In the `onSubmit` payload, remove:
+  ```typescript
+  // Remove:
+  employeeNumber: values.employeeNumber,
+  ```
+
+  After this step, the `TeacherFormValues` type no longer has `employeeNumber`, and the `defaultValues` passed from parent components (list page and detail page edit modals) must also drop the `employeeNumber` field — update those in Task 9 Step 9 and Task 11 Step 8 accordingly (remove `employeeNumber: editingTeacher.employeeNumber` and `employeeNumber: teacher.employeeNumber` from the `defaultValues` objects).
+
+- [ ] **Step 2: Add `useTranslation` import and hook**
 
   At the top of the file, add to the imports:
 
@@ -413,7 +529,6 @@
   | `'Last Name'` (label text) | `{t('lastName')}` | new key (added in Task 5) |
   | `'Email'` (label text) | `{t('email')}` | (exists) |
   | `'Phone Number'` (label text) | `{t('phoneNumber')}` | new key (added in Task 5) |
-  | `'Employee Number'` (label text) | `{t('employeeNumber')}` | new key (added in Task 5) |
   | `'Hire Date'` (label text) | `{t('hireDate')}` | (exists) |
   | `'School Level'` (label text) | `{t('schoolLevel')}` | new key (added in Task 5) |
   | `'— Select school level —'` (option) | `{t('selectSchoolLevel')}` | new key (added in Task 5) |
@@ -500,7 +615,6 @@
   "lastNameRequired": "Last name is required",
   "emailRequired": "Email is required",
   "invalidEmail": "Invalid email address",
-  "employeeNumberRequired": "Employee number is required",
   "hireDateRequired": "Hire date is required",
   "mustBeNumber": "Must be a number"
   ```
@@ -511,7 +625,6 @@
   "lastNameRequired": "El apellido es obligatorio",
   "emailRequired": "El correo es obligatorio",
   "invalidEmail": "Dirección de correo inválida",
-  "employeeNumberRequired": "El número de empleado es obligatorio",
   "hireDateRequired": "La fecha de contratación es obligatoria",
   "mustBeNumber": "Debe ser un número"
   ```
@@ -522,7 +635,6 @@
   "lastNameRequired": "Le nom est requis",
   "emailRequired": "L'e-mail est requis",
   "invalidEmail": "Adresse e-mail invalide",
-  "employeeNumberRequired": "Le numéro d'employé est requis",
   "hireDateRequired": "La date d'embauche est requise",
   "mustBeNumber": "Doit être un nombre"
   ```
