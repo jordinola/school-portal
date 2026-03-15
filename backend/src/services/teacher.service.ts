@@ -138,6 +138,16 @@ export async function findById(teacherId: number) {
         orderBy: { classId: 'desc' },
         take: 10,
       },
+      tutoredSections: {
+        include: {
+          gradeLevel: {
+            select: { gradeLevelId: true, levelName: true },
+          },
+          academicYear: {
+            select: { academicYearId: true, yearName: true },
+          },
+        },
+      },
     },
   });
   if (!teacher) throw new Error('Teacher not found');
