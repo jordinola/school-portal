@@ -5,6 +5,7 @@ export interface CreateHistoryInput {
   studentId: number;
   sectionId: number;
   academicYearId: number;
+  paymentProofUrl?: string;
 }
 
 const historyInclude = {
@@ -40,6 +41,7 @@ export async function create(data: CreateHistoryInput) {
       sectionId: data.sectionId,
       academicYearId: data.academicYearId,
       status: 'InProgress',
+      paymentProofUrl: data.paymentProofUrl,
     },
     include: historyInclude,
   });
