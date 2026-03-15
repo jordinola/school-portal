@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Fragment, useState } from 'react';
+import { useForm, FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { CreateStudentPayload, AddStudentResponse } from '@/types/student';
 import { createStudent } from '@/lib/students.api';
 import { PersonalInfoStep } from './steps/PersonalInfoStep';
-import { AcademicInfoStep } from './steps/AcademicInfoStep';
 import { EmergencyContactsStep } from './steps/EmergencyContactsStep';
 import { HealthInfoStep } from './steps/HealthInfoStep';
 import { ReviewStep } from './steps/ReviewStep';
@@ -17,7 +16,7 @@ interface AddStudentModalProps {
   onSuccess: () => void; // called after successful create to trigger list refresh
 }
 
-const STEPS = ['personal', 'academic', 'emergency', 'health', 'review'] as const;
+const STEPS = ['personal', 'emergency', 'health', 'review'] as const;
 type StepKey = (typeof STEPS)[number];
 
 function parseApiError(err: unknown): string {
@@ -54,16 +53,34 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
     mode: 'onTouched',
   });
 
-  const { control, formState: { errors }, watch, handleSubmit, setError } = form;
+  const { control, formState: { errors }, watch, handleSubmit, setError, trigger, getValues } = form;
 
   if (!open) return null;
 
   const stepLabels: Record<StepKey, string> = {
     personal: t('steps.personal'),
-    academic: t('steps.academic'),
     emergency: t('steps.emergency'),
     health: t('steps.health'),
     review: t('steps.review'),
+  };
+
+  const handleNext = async () => {
+    let fieldsToValidate: FieldPath<CreateStudentPayload>[] = [];
+    if (currentStep === 0) {
+      fieldsToValidate = ['firstName', 'lastName', 'email', 'dateOfBirth'];
+    } else if (currentStep === 1) {
+      const contacts = getValues('emergencyContacts') ?? [];
+      fieldsToValidate = contacts.flatMap((_, i) => [
+        `emergencyContacts.${i}.fullName` as FieldPath<CreateStudentPayload>,
+        `emergencyContacts.${i}.relationship` as FieldPath<CreateStudentPayload>,
+        `emergencyContacts.${i}.phone` as FieldPath<CreateStudentPayload>,
+      ]);
+    }
+    if (fieldsToValidate.length > 0) {
+      const valid = await trigger(fieldsToValidate);
+      if (!valid) return;
+    }
+    setCurrentStep((s) => s + 1);
   };
 
   const onSubmit = async (data: CreateStudentPayload) => {
@@ -103,8 +120,6 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
     switch (stepKey) {
       case 'personal':
         return <PersonalInfoStep control={control} errors={errors} />;
-      case 'academic':
-        return <AcademicInfoStep control={control} errors={errors} watch={watch} />;
       case 'emergency':
         return <EmergencyContactsStep control={control} errors={errors} />;
       case 'health':
@@ -187,12 +202,12 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
         ) : (
           <>
             {/* Step indicator */}
-            <div className="px-6 pt-4">
-              <div className="flex items-center gap-1">
+            <div className="px-6 pt-4 pb-1">
+              <div className="flex items-center">
                 {STEPS.map((step, idx) => (
-                  <div key={step} className="flex items-center gap-1 flex-1">
+                  <Fragment key={step}>
                     <div
-                      className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium shrink-0 ${
+                      className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-medium shrink-0 transition-colors ${
                         idx < currentStep
                           ? 'bg-primary text-white'
                           : idx === currentStep
@@ -201,26 +216,27 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
                       }`}
                     >
                       {idx < currentStep ? (
-                        <svg className="w-3 h-3" viewBox="0 0 12 12" fill="currentColor">
-                          <path d="M10 3L5 8.5 2 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                        <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none">
+                          <path d="M10 3L5 8.5 2 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       ) : (
                         idx + 1
                       )}
                     </div>
-                    <span className="hidden sm:block text-xs text-text-secondary truncate">
-                      {stepLabels[step]}
-                    </span>
                     {idx < STEPS.length - 1 && (
                       <div
-                        className={`flex-1 h-px mx-1 ${
-                          idx < currentStep ? 'bg-primary' : 'bg-border-subtle'
-                        }`}
+                        className={`flex-1 h-px ${idx < currentStep ? 'bg-primary' : 'bg-border-subtle'}`}
                       />
                     )}
-                  </div>
+                  </Fragment>
                 ))}
               </div>
+              <p className="mt-2 text-xs text-text-secondary">
+                {currentStep + 1} / {STEPS.length}{' '}
+                <span className="font-medium text-text-primary">
+                  — {stepLabels[STEPS[currentStep]]}
+                </span>
+              </p>
             </div>
 
             {/* Step content */}
@@ -258,7 +274,7 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
                   {currentStep < STEPS.length - 1 ? (
                     <button
                       type="button"
-                      onClick={() => setCurrentStep((s) => s + 1)}
+                      onClick={handleNext}
                       className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
                     >
                       {t('actions.next')}

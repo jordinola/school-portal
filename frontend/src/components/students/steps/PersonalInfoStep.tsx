@@ -23,6 +23,7 @@ export function PersonalInfoStep({ control, errors }: PersonalInfoStepProps) {
           <Controller
             name="firstName"
             control={control}
+            rules={{ required: t('validation.firstNameRequired') }}
             render={({ field }) => (
               <input
                 {...field}
@@ -44,6 +45,7 @@ export function PersonalInfoStep({ control, errors }: PersonalInfoStepProps) {
           <Controller
             name="lastName"
             control={control}
+            rules={{ required: t('validation.lastNameRequired') }}
             render={({ field }) => (
               <input
                 {...field}
@@ -66,6 +68,10 @@ export function PersonalInfoStep({ control, errors }: PersonalInfoStepProps) {
         <Controller
           name="email"
           control={control}
+          rules={{
+            required: t('validation.emailRequired'),
+            pattern: { value: /^\S+@\S+\.\S+$/, message: t('validation.emailInvalid') },
+          }}
           render={({ field }) => (
             <input
               {...field}
@@ -107,6 +113,7 @@ export function PersonalInfoStep({ control, errors }: PersonalInfoStepProps) {
           <Controller
             name="dateOfBirth"
             control={control}
+            rules={{ required: t('validation.dateOfBirthRequired') }}
             render={({ field }) => (
               <input
                 {...field}
