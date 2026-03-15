@@ -61,6 +61,15 @@ export async function findById(id: number) {
 }
 
 export async function create(data: CreateSectionInput) {
+  if (data.tutorId) {
+    const conflict = await prisma.section.findFirst({
+      where: { tutorId: data.tutorId, academicYearId: data.academicYearId },
+    });
+    if (conflict) {
+      throw makeError('Teacher is already assigned as tutor to another section in this academic year', 409);
+    }
+  }
+
   return prisma.section.create({
     data: {
       gradeLevelId: data.gradeLevelId,
@@ -73,6 +82,25 @@ export async function create(data: CreateSectionInput) {
 }
 
 export async function update(id: number, data: UpdateSectionInput) {
+  if (data.tutorId !== undefined && data.tutorId !== null) {
+    const existing = await prisma.section.findUnique({
+      where: { sectionId: id },
+      select: { academicYearId: true },
+    });
+    if (!existing) throw makeError('Section not found', 404);
+
+    const conflict = await prisma.section.findFirst({
+      where: {
+        tutorId: data.tutorId,
+        academicYearId: existing.academicYearId,
+        NOT: { sectionId: id },
+      },
+    });
+    if (conflict) {
+      throw makeError('Teacher is already assigned as tutor to another section in this academic year', 409);
+    }
+  }
+
   return prisma.section.update({
     where: { sectionId: id },
     data: {

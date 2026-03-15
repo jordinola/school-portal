@@ -44,15 +44,57 @@ describe('Section Service', () => {
         })
       );
     });
+
+    it('should throw 409 when tutorId is already assigned to another section in the same academic year', async () => {
+      (prisma.section.findFirst as jest.Mock).mockResolvedValue({ sectionId: 2, tutorId: 5, academicYearId: 1 });
+
+      await expect(
+        sectionService.create({ gradeLevelId: 1, academicYearId: 1, sectionName: 'B', tutorId: 5 })
+      ).rejects.toMatchObject({ statusCode: 409 });
+
+      expect(prisma.section.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('update', () => {
     it('should assign a tutor by updating tutorId', async () => {
+      const mockSection = { sectionId: 1, academicYearId: 1 };
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue(mockSection);
+      (prisma.section.findFirst as jest.Mock).mockResolvedValue(null);
       const updated = { sectionId: 1, gradeLevelId: 1, academicYearId: 1, sectionName: 'A', tutorId: 5 };
       (prisma.section.update as jest.Mock).mockResolvedValue(updated);
 
       const result = await sectionService.update(1, { tutorId: 5 });
       expect(result.tutorId).toBe(5);
+    });
+
+    it('should throw 409 when tutorId is already assigned to a different section in the same academic year', async () => {
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue({ sectionId: 1, academicYearId: 1 });
+      (prisma.section.findFirst as jest.Mock).mockResolvedValue({ sectionId: 2, tutorId: 5, academicYearId: 1 });
+
+      await expect(sectionService.update(1, { tutorId: 5 })).rejects.toMatchObject({ statusCode: 409 });
+
+      expect(prisma.section.update).not.toHaveBeenCalled();
+    });
+
+    it('should succeed when re-saving the same tutor on the same section', async () => {
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue({ sectionId: 1, academicYearId: 1 });
+      // findFirst returns null because the NOT: { sectionId: 1 } excludes the current section
+      (prisma.section.findFirst as jest.Mock).mockResolvedValue(null);
+      const updated = { sectionId: 1, gradeLevelId: 1, academicYearId: 1, sectionName: 'A', tutorId: 5 };
+      (prisma.section.update as jest.Mock).mockResolvedValue(updated);
+
+      const result = await sectionService.update(1, { tutorId: 5 });
+      expect(result.tutorId).toBe(5);
+    });
+
+    it('should skip tutor conflict check when tutorId is null (unassigning)', async () => {
+      const updated = { sectionId: 1, gradeLevelId: 1, academicYearId: 1, sectionName: 'A', tutorId: null };
+      (prisma.section.update as jest.Mock).mockResolvedValue(updated);
+
+      const result = await sectionService.update(1, { tutorId: null });
+      expect(result.tutorId).toBeNull();
+      expect(prisma.section.findUnique).not.toHaveBeenCalled();
     });
   });
 

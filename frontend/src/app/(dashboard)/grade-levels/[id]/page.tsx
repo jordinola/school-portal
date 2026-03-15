@@ -196,6 +196,9 @@ export default function GradeLevelDetailPage() {
           gradeLevelId={gradeLevelId}
           academicYearId={selectedYearId}
           section={editSection ?? undefined}
+          occupiedTutorIds={sections
+            .filter((s) => s.tutor !== null && s.sectionId !== editSection?.sectionId)
+            .map((s) => s.tutor!.teacherId)}
           onSuccess={handleSectionFormSuccess}
           onClose={() => { setShowSectionForm(false); setEditSection(null); }}
         />
