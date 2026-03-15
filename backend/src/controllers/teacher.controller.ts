@@ -7,10 +7,12 @@ export async function list(req: Request, res: Response, next: NextFunction): Pro
     const search = req.query['search'] as string | undefined;
     const schoolLevelId = req.query['schoolLevelId'] ? parseInt(req.query['schoolLevelId'] as string, 10) : undefined;
     const departmentId = req.query['departmentId'] ? parseInt(req.query['departmentId'] as string, 10) : undefined;
+    const employmentType = req.query['employmentType'] as string | undefined;
+    const status = req.query['status'] as string | undefined;
     const page = req.query['page'] ? parseInt(req.query['page'] as string, 10) : undefined;
     const limit = req.query['limit'] ? parseInt(req.query['limit'] as string, 10) : undefined;
 
-    const result = await teacherService.findAll({ search, schoolLevelId, departmentId, page, limit });
+    const result = await teacherService.findAll({ search, schoolLevelId, departmentId, employmentType, status, page, limit });
     res.json(result);
   } catch (error: unknown) {
     next(error);
