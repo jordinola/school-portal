@@ -43,4 +43,84 @@ describe('GradeLevel Service', () => {
       expect(result).toBeNull();
     });
   });
+
+  describe('findAll with academicYearId', () => {
+    it('should include filtered section count when academicYearId provided', async () => {
+      (prisma.gradeLevel.findMany as jest.Mock).mockResolvedValue([]);
+      await gradeLevelService.findAll({ academicYearId: 5 });
+      expect(prisma.gradeLevel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            _count: { select: { sections: { where: { academicYearId: 5 } } } },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('create', () => {
+    it('should create a grade level with required fields', async () => {
+      const mock = { gradeLevelId: 1, schoolLevelId: 1, levelNumber: 1, levelName: '1st Grade' };
+      (prisma.gradeLevel.create as jest.Mock).mockResolvedValue(mock);
+
+      const result = await gradeLevelService.create({ schoolLevelId: 1, levelNumber: 1, levelName: '1st Grade' });
+
+      expect(result).toEqual(mock);
+      expect(prisma.gradeLevel.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: { schoolLevelId: 1, levelNumber: 1, levelName: '1st Grade' },
+        })
+      );
+    });
+  });
+
+  describe('update', () => {
+    it('should update levelName', async () => {
+      const mock = { gradeLevelId: 1, schoolLevelId: 1, levelNumber: 1, levelName: 'First Grade' };
+      (prisma.gradeLevel.update as jest.Mock).mockResolvedValue(mock);
+
+      const result = await gradeLevelService.update(1, { levelName: 'First Grade' });
+
+      expect(result.levelName).toBe('First Grade');
+      expect(prisma.gradeLevel.update).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { gradeLevelId: 1 } })
+      );
+    });
+  });
+
+  describe('remove', () => {
+    it('should delete grade level when no sections exist', async () => {
+      (prisma.section.count as jest.Mock).mockResolvedValue(0);
+      (prisma.gradeLevel.delete as jest.Mock).mockResolvedValue({ gradeLevelId: 1 });
+
+      await gradeLevelService.remove(1);
+
+      expect(prisma.gradeLevel.delete).toHaveBeenCalledWith({ where: { gradeLevelId: 1 } });
+    });
+
+    it('should throw 409 when sections exist', async () => {
+      (prisma.section.count as jest.Mock).mockResolvedValue(2);
+
+      await expect(gradeLevelService.remove(1)).rejects.toMatchObject({ statusCode: 409 });
+    });
+  });
+
+  describe('findEligibleStudents', () => {
+    it('should return active students without a history record for the given academicYearId', async () => {
+      const mockStudents = [{ studentId: 1, studentNumber: 'STU-001', status: 'Active', user: { firstName: 'Ana', lastName: 'Lopez' } }];
+      (prisma.student.findMany as jest.Mock).mockResolvedValue(mockStudents);
+
+      const result = await gradeLevelService.findEligibleStudents(1, 3);
+
+      expect(result).toEqual(mockStudents);
+      expect(prisma.student.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: 'Active',
+            gradeLevelHistories: { none: { academicYearId: 3 } },
+          }),
+        })
+      );
+    });
+  });
 });
