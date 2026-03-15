@@ -29,6 +29,10 @@ export interface TeacherFilters {
   limit?: number;
 }
 
+// Generates the next employee number for the current year in format TCH-YYYY-NNNN.
+// Padding is 4 digits (not 3) so that lexicographic DESC ordering on the varchar column
+// correctly identifies the highest sequence even past sequence 999
+// (e.g. 'TCH-2026-1000' sorts after 'TCH-2026-0999'). All records use consistent padding.
 async function generateEmployeeNumber(
   tx: Prisma.TransactionClient,
 ): Promise<string> {

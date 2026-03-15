@@ -35,7 +35,7 @@
 **Files:**
 - Modify: `backend/src/services/teacher.service.ts`
 
-`employeeNumber` uses the format `TCH-YYYY-NNN` (e.g. `TCH-2026-001`). `YYYY` = current year, `NNN` = zero-padded sequential counter scoped to that year. It is set only on creation and is never updated.
+`employeeNumber` uses the format `TCH-YYYY-NNNN` (e.g. `TCH-2026-0001`). `YYYY` = current year, `NNNN` = 4-digit zero-padded sequential counter scoped to that year (4 digits keeps lexicographic DESC sort correct past sequence 999). It is set only on creation and is never updated.
 
 - [ ] **Step 1: Add `generateEmployeeNumber` helper function**
 

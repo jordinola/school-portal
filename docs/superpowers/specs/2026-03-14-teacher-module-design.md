@@ -26,7 +26,7 @@ Full CRUD for teachers with multi-language support (EN, ES, FR), enhanced filter
 
 ## Business Rules
 
-- **Employee number auto-generation:** `employeeNumber` is generated automatically on teacher creation using the format `TCH-YYYY-NNN` (e.g. `TCH-2026-001`), where `YYYY` is the current year and `NNN` is a zero-padded sequential counter scoped to that year. It is never supplied by the user and cannot be updated after creation. The field is displayed read-only on the card and detail page.
+- **Employee number auto-generation:** `employeeNumber` is generated automatically on teacher creation using the format `TCH-YYYY-NNNN` (e.g. `TCH-2026-0001`), where `YYYY` is the current year and `NNNN` is a 4-digit zero-padded sequential counter scoped to that year. 4 digits are used so lexicographic sort on the varchar column correctly identifies the highest sequence past 999. It is never supplied by the user and cannot be updated after creation. The field is displayed read-only on the card and detail page.
 - **One tutor per section:** A section has at most one tutor teacher.
 - **One section per teacher:** A teacher can only be tutor of one section at a time. Re-assigning triggers a warning and prompts admin to assign a replacement tutor for the vacated section (handled in Section module).
 - **Admin-only mutations:** Add, Edit, Deactivate buttons are hidden for non-admin users via `isAdmin` from `useAuthStore`.
