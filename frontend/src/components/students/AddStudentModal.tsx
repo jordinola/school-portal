@@ -281,8 +281,9 @@ export function AddStudentModal({ open, onClose, onSuccess }: AddStudentModalPro
                     </button>
                   ) : (
                     <button
-                      type="submit"
+                      type="button"
                       disabled={submitting}
+                      onClick={() => { void handleSubmit(onSubmit)(); }}
                       className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors disabled:opacity-60"
                     >
                       {submitting ? '...' : t('actions.submit')}
