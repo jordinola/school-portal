@@ -11,4 +11,9 @@ router.post('/', authenticate, authorize('Administrator'), sectionController.cre
 router.put('/:id', authenticate, authorize('Administrator'), sectionController.updateSection);
 router.delete('/:id', authenticate, authorize('Administrator'), sectionController.deleteSection);
 
+router.get('/:id/students', authenticate, sectionController.getStudents);
+router.post('/:id/students', authenticate, authorize('Administrator'), sectionController.assignStudent);
+router.put('/:id/students/:studentId', authenticate, authorize('Administrator'), sectionController.reassignStudent);
+router.delete('/:id/students/:studentId', authenticate, authorize('Administrator'), sectionController.unassignStudent);
+
 export default router;

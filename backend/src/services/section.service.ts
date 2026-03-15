@@ -24,6 +24,23 @@ const sectionInclude = {
   _count: { select: { classes: true, studentHistories: true } },
 } as const;
 
+const studentHistoryInclude = {
+  student: {
+    select: {
+      studentId: true,
+      studentNumber: true,
+      status: true,
+      user: { select: { firstName: true, lastName: true } },
+    },
+  },
+} as const;
+
+function makeError(message: string, statusCode: number): Error {
+  const err = new Error(message) as Error & { statusCode: number };
+  err.statusCode = statusCode;
+  return err;
+}
+
 export async function findAll(filters: SectionFilters = {}) {
   const where: { gradeLevelId?: number; academicYearId?: number } = {};
   if (filters.gradeLevelId) where.gradeLevelId = filters.gradeLevelId;
@@ -67,5 +84,59 @@ export async function update(id: number, data: UpdateSectionInput) {
 }
 
 export async function remove(id: number) {
+  const assignedCount = await prisma.studentGradeLevelHistory.count({ where: { sectionId: id } });
+  if (assignedCount > 0) {
+    throw makeError('Section has students assigned and cannot be deleted', 409);
+  }
   return prisma.section.delete({ where: { sectionId: id } });
+}
+
+export async function findStudents(sectionId: number) {
+  return prisma.studentGradeLevelHistory.findMany({
+    where: { sectionId },
+    include: studentHistoryInclude,
+    orderBy: [{ student: { user: { lastName: 'asc' } } }, { student: { user: { firstName: 'asc' } } }],
+  });
+}
+
+export async function assignStudent(sectionId: number, studentId: number) {
+  const section = await prisma.section.findUnique({ where: { sectionId } });
+  if (!section) throw makeError('Section not found', 404);
+
+  const existing = await prisma.studentGradeLevelHistory.findFirst({
+    where: { studentId, academicYearId: section.academicYearId },
+  });
+  if (existing) throw makeError('Student already assigned to a section for this academic year', 409);
+
+  return prisma.studentGradeLevelHistory.create({
+    data: {
+      studentId,
+      sectionId,
+      academicYearId: section.academicYearId,
+      status: 'InProgress',
+    },
+    include: studentHistoryInclude,
+  });
+}
+
+export async function reassignStudent(fromSectionId: number, studentId: number, toSectionId: number) {
+  const existing = await prisma.studentGradeLevelHistory.findFirst({
+    where: { studentId, sectionId: fromSectionId },
+  });
+  if (!existing) throw makeError('Student assignment not found', 404);
+
+  return prisma.studentGradeLevelHistory.update({
+    where: { historyId: existing.historyId },
+    data: { sectionId: toSectionId },
+    include: studentHistoryInclude,
+  });
+}
+
+export async function unassignStudent(sectionId: number, studentId: number) {
+  const existing = await prisma.studentGradeLevelHistory.findFirst({
+    where: { studentId, sectionId },
+  });
+  if (!existing) throw makeError('Student assignment not found', 404);
+
+  return prisma.studentGradeLevelHistory.delete({ where: { historyId: existing.historyId } });
 }
