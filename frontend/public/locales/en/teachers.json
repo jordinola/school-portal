@@ -73,5 +73,10 @@
   "resigned": "Resigned",
   "employeeNumber": "Employee Number",
   "hireDateRequired": "Hire date is required",
-  "employeeNumberRequired": "Employee number is required"
+  "employeeNumberRequired": "Employee number is required",
+  "firstNameRequired": "First name is required",
+  "lastNameRequired": "Last name is required",
+  "emailRequired": "Email is required",
+  "invalidEmail": "Invalid email address",
+  "mustBeNumber": "Must be a number"
 }

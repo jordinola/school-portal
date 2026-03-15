@@ -73,5 +73,10 @@
   "resigned": "Démissionnaire",
   "employeeNumber": "Numéro d'employé",
   "hireDateRequired": "La date d'embauche est obligatoire",
-  "employeeNumberRequired": "Le numéro d'employé est obligatoire"
+  "employeeNumberRequired": "Le numéro d'employé est obligatoire",
+  "firstNameRequired": "Le prénom est requis",
+  "lastNameRequired": "Le nom est requis",
+  "emailRequired": "L'e-mail est requis",
+  "invalidEmail": "Adresse e-mail invalide",
+  "mustBeNumber": "Doit être un nombre"
 }

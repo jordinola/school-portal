@@ -73,5 +73,10 @@
   "resigned": "Resignado",
   "employeeNumber": "Número de Empleado",
   "hireDateRequired": "La fecha de contratación es obligatoria",
-  "employeeNumberRequired": "El número de empleado es obligatorio"
+  "employeeNumberRequired": "El número de empleado es obligatorio",
+  "firstNameRequired": "El nombre es obligatorio",
+  "lastNameRequired": "El apellido es obligatorio",
+  "emailRequired": "El correo es obligatorio",
+  "invalidEmail": "Dirección de correo inválida",
+  "mustBeNumber": "Debe ser un número"
 }
