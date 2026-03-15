@@ -12,6 +12,7 @@ import { MedicalTab } from '@/components/students/tabs/MedicalTab';
 import { EnrollmentsTab } from '@/components/students/tabs/EnrollmentsTab';
 import { ReportCardTab } from '@/components/students/tabs/ReportCardTab';
 import { AcademicHistoryTab } from '@/components/students/tabs/AcademicHistoryTab';
+import { EditStudentModal } from '@/components/students/EditStudentModal';
 
 type Tab = 'Overview' | 'Medical' | 'Enrollments' | 'ReportCard' | 'AcademicHistory'
          | 'Courses' | 'Schedule' | 'Enroll';
@@ -56,6 +57,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
   const [student, setStudent] = useState<Student | null>(null);
   const [reportCard, setReportCard] = useState<ReportCard[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>('Overview');
+  const [showEdit, setShowEdit] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [gradeHistory, setGradeHistory] = useState<GradeHistoryEntry[]>([]);
@@ -140,9 +142,9 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
         </div>
         {isAdmin && (
           <div className="flex gap-2 flex-shrink-0 self-start">
-            {/* Edit and Reset Password buttons — wired in Tasks 9 & 10 */}
-            <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-text-secondary opacity-50">
-              Edit
+            <button type="button" onClick={() => setShowEdit(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors">
+              ✏️ {t('editStudent')}
             </button>
             <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 opacity-50">
               Reset Password
@@ -184,6 +186,14 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
         {activeTab === 'Schedule' && <p className="text-text-muted text-sm py-4">Coming soon</p>}
         {activeTab === 'Enroll' && <p className="text-text-muted text-sm py-4">Coming soon</p>}
       </div>
+
+      {showEdit && student && (
+        <EditStudentModal
+          student={student}
+          onSuccess={(updated) => { setStudent(updated); setShowEdit(false); }}
+          onCancel={() => setShowEdit(false)}
+        />
+      )}
     </div>
   );
 }
