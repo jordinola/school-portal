@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma, EmploymentType, TeacherStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../utils/hash';
 
@@ -18,15 +18,15 @@ export interface CreateTeacherInput {
   qualification?: string;
   yearsOfExperience?: number;
   salary?: number;
-  employmentType?: 'FullTime' | 'PartTime' | 'Contract';
+  employmentType?: EmploymentType;
 }
 
 export interface TeacherFilters {
   search?: string;
   schoolLevelId?: number;
   departmentId?: number;
-  employmentType?: string;
-  status?: string;
+  employmentType?: EmploymentType;
+  status?: TeacherStatus;
   page?: number;
   limit?: number;
 }
@@ -60,14 +60,11 @@ export async function findAll(filters: TeacherFilters = {}) {
   const { search, schoolLevelId, departmentId, page = 1, limit = 20 } = filters;
   const skip = (page - 1) * limit;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: any = {};
+  const where: Prisma.TeacherWhereInput = {};
   if (schoolLevelId) where.schoolLevelId = schoolLevelId;
   if (departmentId) where.departmentId = departmentId;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (filters.employmentType) where.employmentType = filters.employmentType as any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (filters.status) where.status = filters.status as any;
+  if (filters.employmentType) where.employmentType = filters.employmentType as EmploymentType;
+  if (filters.status) where.status = filters.status as TeacherStatus;
   if (search) {
     where.user = {
       OR: [

@@ -1,16 +1,41 @@
 import { Request, Response, NextFunction } from 'express';
-import { Prisma } from '@prisma/client';
+import { Prisma, EmploymentType, TeacherStatus } from '@prisma/client';
 import * as teacherService from '../services/teacher.service';
 
 export async function list(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const search = req.query['search'] as string | undefined;
-    const schoolLevelId = req.query['schoolLevelId'] ? parseInt(req.query['schoolLevelId'] as string, 10) : undefined;
-    const departmentId = req.query['departmentId'] ? parseInt(req.query['departmentId'] as string, 10) : undefined;
-    const employmentType = req.query['employmentType'] as string | undefined;
-    const status = req.query['status'] as string | undefined;
-    const page = req.query['page'] ? parseInt(req.query['page'] as string, 10) : undefined;
-    const limit = req.query['limit'] ? parseInt(req.query['limit'] as string, 10) : undefined;
+
+    const schoolLevelIdRaw = req.query['schoolLevelId'] ? parseInt(req.query['schoolLevelId'] as string, 10) : undefined;
+    if (schoolLevelIdRaw !== undefined && isNaN(schoolLevelIdRaw)) {
+      res.status(400).json({ error: 'schoolLevelId must be a number' });
+      return;
+    }
+    const schoolLevelId = schoolLevelIdRaw;
+
+    const departmentIdRaw = req.query['departmentId'] ? parseInt(req.query['departmentId'] as string, 10) : undefined;
+    if (departmentIdRaw !== undefined && isNaN(departmentIdRaw)) {
+      res.status(400).json({ error: 'departmentId must be a number' });
+      return;
+    }
+    const departmentId = departmentIdRaw;
+
+    const employmentType = req.query['employmentType'] as EmploymentType | undefined;
+    const status = req.query['status'] as TeacherStatus | undefined;
+
+    const pageRaw = req.query['page'] ? parseInt(req.query['page'] as string, 10) : undefined;
+    if (pageRaw !== undefined && isNaN(pageRaw)) {
+      res.status(400).json({ error: 'page must be a number' });
+      return;
+    }
+    const page = pageRaw;
+
+    const limitRaw = req.query['limit'] ? parseInt(req.query['limit'] as string, 10) : undefined;
+    if (limitRaw !== undefined && isNaN(limitRaw)) {
+      res.status(400).json({ error: 'limit must be a number' });
+      return;
+    }
+    const limit = limitRaw;
 
     const result = await teacherService.findAll({ search, schoolLevelId, departmentId, employmentType, status, page, limit });
     res.json(result);
