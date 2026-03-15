@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
@@ -20,36 +21,11 @@ interface Department {
   schoolLevelId?: number | null;
 }
 
-const schema = yup.object({
-  firstName: yup.string().required('First name is required'),
-  lastName: yup.string().required('Last name is required'),
-  email: yup.string().email('Invalid email').required('Email is required'),
-  phoneNumber: yup.string().optional(),
-  employeeNumber: yup.string().required('Employee number is required'),
-  hireDate: yup.string().required('Hire date is required'),
-  schoolLevelId: yup.number().nullable().optional(),
-  departmentId: yup.number().nullable().optional(),
-  specialization: yup.string().optional(),
-  qualification: yup.string().optional(),
-  yearsOfExperience: yup
-    .number()
-    .typeError('Must be a number')
-    .min(0)
-    .nullable()
-    .optional(),
-  employmentType: yup
-    .string()
-    .oneOf(['FullTime', 'PartTime', 'Contract', ''])
-    .optional(),
-  status: yup.string().oneOf(['Active', 'Inactive']).optional(),
-});
-
 type TeacherFormValues = {
   firstName: string;
   lastName: string;
   email: string;
   phoneNumber?: string;
-  employeeNumber: string;
   hireDate: string;
   schoolLevelId?: number | null;
   departmentId?: number | null;
@@ -57,7 +33,7 @@ type TeacherFormValues = {
   qualification?: string;
   yearsOfExperience?: number | null;
   employmentType?: 'FullTime' | 'PartTime' | 'Contract' | '';
-  status?: 'Active' | 'Inactive';
+  status?: 'Active' | 'Inactive' | 'OnLeave' | 'Resigned';
 };
 
 interface TeacherFormProps {
@@ -70,10 +46,43 @@ interface TeacherFormProps {
 export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: TeacherFormProps) {
   const isEdit = teacherId !== undefined;
 
+  const { t } = useTranslation('teachers');
+
+  const schema = useMemo(
+    () =>
+      yup.object({
+        firstName: yup.string().required(t('firstNameRequired')),
+        lastName: yup.string().required(t('lastNameRequired')),
+        email: yup
+          .string()
+          .email(t('invalidEmail'))
+          .required(t('emailRequired')),
+        phoneNumber: yup.string().optional(),
+        hireDate: yup.string().required(t('hireDateRequired')),
+        schoolLevelId: yup.number().nullable().optional(),
+        departmentId: yup.number().nullable().optional(),
+        specialization: yup.string().optional(),
+        qualification: yup.string().optional(),
+        yearsOfExperience: yup
+          .number()
+          .typeError(t('mustBeNumber'))
+          .min(0)
+          .nullable()
+          .optional(),
+        employmentType: yup
+          .string()
+          .oneOf(['FullTime', 'PartTime', 'Contract', ''])
+          .optional(),
+        status: yup.string().oneOf(['Active', 'Inactive', 'OnLeave', 'Resigned']).optional(),
+      }),
+    [t],
+  );
+
   const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [tempPassword, setTempPassword] = useState<string | null>(null);
 
   useEffect(() => {
     apiClient
@@ -99,7 +108,6 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       lastName: '',
       email: '',
       phoneNumber: '',
-      employeeNumber: '',
       hireDate: new Date().toISOString().split('T')[0],
       schoolLevelId: null,
       departmentId: null,
@@ -130,7 +138,6 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
         lastName: values.lastName,
         email: values.email,
         phoneNumber: values.phoneNumber || undefined,
-        employeeNumber: values.employeeNumber,
         hireDate: values.hireDate,
         schoolLevelId: values.schoolLevelId ? Number(values.schoolLevelId) : undefined,
         departmentId: values.departmentId ? Number(values.departmentId) : undefined,
@@ -143,19 +150,47 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
 
       if (isEdit) {
         await apiClient.put(`/api/teachers/${teacherId}`, payload);
+        onSuccess();
       } else {
-        await apiClient.post('/api/teachers', payload);
+        const res = await apiClient.post<{ tempPassword: string }>('/api/teachers', payload);
+        setTempPassword(res.data.tempPassword);
+        setFormStatus('idle');
       }
-      onSuccess();
     } catch (err: unknown) {
       const axiosError = err as { response?: { data?: { error?: string } } };
-      setErrorMessage(axiosError.response?.data?.error ?? 'An error occurred. Please try again.');
+      setErrorMessage(axiosError.response?.data?.error ?? t('loadError'));
       setFormStatus('error');
     }
   };
 
   const inputClass =
     'w-full rounded-lg border border-border px-3 py-2 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+
+  if (tempPassword) {
+    return (
+      <div className="space-y-4">
+        <div className="rounded-lg bg-green-50 border border-green-200 p-4 space-y-3">
+          <p className="text-sm font-semibold text-green-800">{t('teacherCreated')}</p>
+          <p className="text-sm text-green-700">{t('tempPasswordInfo')}</p>
+          <div className="flex items-center gap-3">
+            <code className="flex-1 rounded bg-white border border-green-300 px-3 py-2 text-sm font-mono font-bold tracking-widest text-green-900 select-all">
+              {tempPassword}
+            </code>
+          </div>
+          <p className="text-xs text-green-600">{t('tempPasswordWarning')}</p>
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onSuccess}
+            className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover transition-colors"
+          >
+            {t('done')}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -165,7 +200,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="firstName" className="text-sm font-medium text-text-secondary">
-            First Name <span className="text-red-500">*</span>
+            {t('firstName')} <span className="text-red-500">*</span>
           </label>
           <input id="firstName" type="text" {...register('firstName')} className={inputClass} />
           {errors.firstName && (
@@ -175,7 +210,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
 
         <div className="flex flex-col gap-1">
           <label htmlFor="lastName" className="text-sm font-medium text-text-secondary">
-            Last Name <span className="text-red-500">*</span>
+            {t('lastName')} <span className="text-red-500">*</span>
           </label>
           <input id="lastName" type="text" {...register('lastName')} className={inputClass} />
           {errors.lastName && (
@@ -187,7 +222,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       {/* Email */}
       <div className="flex flex-col gap-1">
         <label htmlFor="teacherEmail" className="text-sm font-medium text-text-secondary">
-          Email <span className="text-red-500">*</span>
+          {t('email')} <span className="text-red-500">*</span>
         </label>
         <input id="teacherEmail" type="email" {...register('email')} className={inputClass} />
         {errors.email && (
@@ -195,35 +230,18 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
         )}
       </div>
 
-      {/* Phone + Employee Number row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="phoneNumber" className="text-sm font-medium text-text-secondary">
-            Phone Number
-          </label>
-          <input id="phoneNumber" type="text" {...register('phoneNumber')} className={inputClass} />
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="employeeNumber" className="text-sm font-medium text-text-secondary">
-            Employee Number <span className="text-red-500">*</span>
-          </label>
-          <input
-            id="employeeNumber"
-            type="text"
-            {...register('employeeNumber')}
-            className={inputClass}
-          />
-          {errors.employeeNumber && (
-            <p className="text-xs text-red-600">{errors.employeeNumber.message}</p>
-          )}
-        </div>
+      {/* Phone Number */}
+      <div className="flex flex-col gap-1">
+        <label htmlFor="phoneNumber" className="text-sm font-medium text-text-secondary">
+          {t('phoneNumber')}
+        </label>
+        <input id="phoneNumber" type="text" {...register('phoneNumber')} className={inputClass} />
       </div>
 
       {/* Hire Date */}
       <div className="flex flex-col gap-1">
         <label htmlFor="hireDate" className="text-sm font-medium text-text-secondary">
-          Hire Date <span className="text-red-500">*</span>
+          {t('hireDate')} <span className="text-red-500">*</span>
         </label>
         <input id="hireDate" type="date" {...register('hireDate')} className={inputClass} />
         {errors.hireDate && (
@@ -234,14 +252,14 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       {/* School Level */}
       <div className="flex flex-col gap-1">
         <label htmlFor="teacherSchoolLevelId" className="text-sm font-medium text-text-secondary">
-          School Level
+          {t('schoolLevel')}
         </label>
         <select
           id="teacherSchoolLevelId"
           {...register('schoolLevelId', { valueAsNumber: true })}
           className={inputClass}
         >
-          <option value="">— Select school level —</option>
+          <option value="">{t('selectSchoolLevel')}</option>
           {schoolLevels.map((sl) => (
             <option key={sl.schoolLevelId} value={sl.schoolLevelId}>
               {sl.name}
@@ -253,14 +271,14 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       {/* Department (optional) */}
       <div className="flex flex-col gap-1">
         <label htmlFor="teacherDepartmentId" className="text-sm font-medium text-text-secondary">
-          Department <span className="text-xs text-text-muted font-normal">(optional)</span>
+          {t('department')} <span className="text-xs text-text-muted font-normal">({t('optional')})</span>
         </label>
         <select
           id="teacherDepartmentId"
           {...register('departmentId', { valueAsNumber: true })}
           className={inputClass}
         >
-          <option value="">— Select department —</option>
+          <option value="">{t('selectDepartment')}</option>
           {filteredDepartments.map((d) => (
             <option key={d.departmentId} value={d.departmentId}>
               {d.departmentName}
@@ -273,7 +291,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="specialization" className="text-sm font-medium text-text-secondary">
-            Specialization
+            {t('specialization')}
           </label>
           <input
             id="specialization"
@@ -285,7 +303,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
 
         <div className="flex flex-col gap-1">
           <label htmlFor="qualification" className="text-sm font-medium text-text-secondary">
-            Qualification
+            {t('qualification')}
           </label>
           <input
             id="qualification"
@@ -299,7 +317,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       {/* Years of Experience */}
       <div className="flex flex-col gap-1">
         <label htmlFor="yearsOfExperience" className="text-sm font-medium text-text-secondary">
-          Years of Experience
+          {t('yearsOfExperience')}
         </label>
         <input
           id="yearsOfExperience"
@@ -317,23 +335,25 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="employmentType" className="text-sm font-medium text-text-secondary">
-            Employment Type
+            {t('employmentType')}
           </label>
           <select id="employmentType" {...register('employmentType')} className={inputClass}>
-            <option value="">— Select —</option>
-            <option value="FullTime">Full-time</option>
-            <option value="PartTime">Part-time</option>
-            <option value="Contract">Contract</option>
+            <option value="">{t('selectEmploymentType')}</option>
+            <option value="FullTime">{t('fullTime')}</option>
+            <option value="PartTime">{t('partTime')}</option>
+            <option value="Contract">{t('contract')}</option>
           </select>
         </div>
 
         <div className="flex flex-col gap-1">
           <label htmlFor="teacherStatus" className="text-sm font-medium text-text-secondary">
-            Status
+            {t('status')}
           </label>
           <select id="teacherStatus" {...register('status')} className={inputClass}>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
+            <option value="Active">{t('active')}</option>
+            <option value="Inactive">{t('inactive')}</option>
+            <option value="OnLeave">{t('onLeave')}</option>
+            <option value="Resigned">{t('resigned')}</option>
           </select>
         </div>
       </div>
@@ -346,14 +366,14 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
         >
           {formStatus === 'loading' && <Spinner size="sm" />}
-          {formStatus === 'loading' ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Teacher'}
+          {formStatus === 'loading' ? t('saving') : isEdit ? t('saveChanges') : t('addTeacher')}
         </button>
         <button
           type="button"
           onClick={onCancel}
           className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
         >
-          Cancel
+          {t('cancel')}
         </button>
       </div>
     </form>

@@ -19,14 +19,30 @@ export interface TeacherClass {
   currentEnrollment?: number;
   course: { courseName: string; courseCode: string };
   term: { termName: string; isCurrent?: boolean };
+  section?: {
+    sectionName: string;
+    gradeLevel: { levelName: string };
+  };
+}
+
+export interface TutoredSection {
+  sectionId: number;
+  sectionName: string;
+  gradeLevel: {
+    gradeLevelId: number;
+    levelName: string;
+  };
+  academicYear?: {
+    academicYearId: number;
+    yearName: string;
+  };
 }
 
 export interface Teacher {
   teacherId: number;
   employeeNumber: string;
-  /** @deprecated replaced by departmentId */
-  department?: string;
-  schoolLevelId?: number;
+  department?: { departmentId: number; departmentName: string } | null;
+  schoolLevel?: { schoolLevelId: number; name: string } | null;
   departmentId?: number | null;
   specialization?: string;
   qualification?: string;
@@ -36,6 +52,7 @@ export interface Teacher {
   hireDate: string;
   user: TeacherUser;
   classes?: TeacherClass[];
+  tutoredSections?: TutoredSection[];
 }
 
 export interface TeachersApiResponse {
