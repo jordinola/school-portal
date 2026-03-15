@@ -13,6 +13,7 @@ import { TeacherForm } from '@/components/teachers/TeacherForm';
 import { DeleteTeacherModal } from '@/components/teachers/DeleteTeacherModal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAuthStore } from '@/store/authStore';
+import { ResetPasswordButton } from '@/components/students/ResetPasswordButton';
 
 type Tab = 'Profile' | 'Courses' | 'Schedule';
 
@@ -176,6 +177,12 @@ export default function TeacherDetailPage({
               </svg>
               {t('deactivate')}
             </button>
+            <ResetPasswordButton
+              resourceType="teacher"
+              resourceId={teacher.teacherId}
+              labelReset={t('resetPassword')}
+              labelConfirmMessage={t('resetPasswordConfirm')}
+            />
           </div>
         )}
       </div>

@@ -13,6 +13,7 @@ import { EnrollmentsTab } from '@/components/students/tabs/EnrollmentsTab';
 import { ReportCardTab } from '@/components/students/tabs/ReportCardTab';
 import { AcademicHistoryTab } from '@/components/students/tabs/AcademicHistoryTab';
 import { EditStudentModal } from '@/components/students/EditStudentModal';
+import { ResetPasswordButton } from '@/components/students/ResetPasswordButton';
 
 type Tab = 'Overview' | 'Medical' | 'Enrollments' | 'ReportCard' | 'AcademicHistory'
          | 'Courses' | 'Schedule' | 'Enroll';
@@ -146,9 +147,12 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
               className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors">
               ✏️ {t('editStudent')}
             </button>
-            <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 opacity-50">
-              Reset Password
-            </button>
+            <ResetPasswordButton
+              resourceType="student"
+              resourceId={student.studentId}
+              labelReset={t('resetPassword')}
+              labelConfirmMessage={t('resetPasswordConfirm')}
+            />
           </div>
         )}
       </div>
