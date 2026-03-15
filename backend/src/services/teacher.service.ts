@@ -25,6 +25,8 @@ export interface TeacherFilters {
   search?: string;
   schoolLevelId?: number;
   departmentId?: number;
+  employmentType?: string;
+  status?: string;
   page?: number;
   limit?: number;
 }
@@ -62,6 +64,10 @@ export async function findAll(filters: TeacherFilters = {}) {
   const where: any = {};
   if (schoolLevelId) where.schoolLevelId = schoolLevelId;
   if (departmentId) where.departmentId = departmentId;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  if (filters.employmentType) where.employmentType = filters.employmentType as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  if (filters.status) where.status = filters.status as any;
   if (search) {
     where.user = {
       OR: [
