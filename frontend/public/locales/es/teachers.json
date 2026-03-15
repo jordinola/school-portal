@@ -78,5 +78,13 @@
   "lastNameRequired": "El apellido es obligatorio",
   "emailRequired": "El correo es obligatorio",
   "invalidEmail": "Dirección de correo inválida",
-  "mustBeNumber": "Debe ser un número"
+  "mustBeNumber": "Debe ser un número",
+  "noScheduleTitle": "Sin horario",
+  "noScheduleDescription": "Este profesor no tiene clases programadas en este momento.",
+  "scheduleDay": "Días",
+  "scheduleStart": "Inicio",
+  "scheduleEnd": "Fin",
+  "scheduleRoom": "Aula",
+  "scheduleClass": "Clase",
+  "scheduleCourse": "Curso"
 }

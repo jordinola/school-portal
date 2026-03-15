@@ -203,7 +203,7 @@ export async function update(teacherId: number, data: Partial<CreateTeacherInput
   if (!teacher) throw new Error('Teacher not found');
 
   return await prisma.$transaction(async (tx) => {
-    if (data.firstName || data.lastName || data.phoneNumber) {
+    if ('firstName' in data || 'lastName' in data || 'phoneNumber' in data) {
       await tx.user.update({
         where: { userId: teacher.userId },
         data: {

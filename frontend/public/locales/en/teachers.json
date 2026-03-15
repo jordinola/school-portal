@@ -78,5 +78,13 @@
   "lastNameRequired": "Last name is required",
   "emailRequired": "Email is required",
   "invalidEmail": "Invalid email address",
-  "mustBeNumber": "Must be a number"
+  "mustBeNumber": "Must be a number",
+  "noScheduleTitle": "No schedule found",
+  "noScheduleDescription": "There are no scheduled classes for this teacher at the moment.",
+  "scheduleDay": "Days",
+  "scheduleStart": "Start",
+  "scheduleEnd": "End",
+  "scheduleRoom": "Room",
+  "scheduleClass": "Class",
+  "scheduleCourse": "Course"
 }

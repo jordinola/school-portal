@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import { TeacherClass } from '@/types/teacher';
 import { EmptyState } from '@/components/common/EmptyState';
 
@@ -12,11 +13,13 @@ interface TeacherScheduleProps {
  * Each row shows: Days | Start | End | Room | Class | Course.
  */
 export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
+  const { t } = useTranslation('teachers');
+
   if (schedule.length === 0) {
     return (
       <EmptyState
-        title="No schedule found"
-        description="There are no scheduled classes for this teacher at the moment."
+        title={t('noScheduleTitle')}
+        description={t('noScheduleDescription')}
       />
     );
   }
@@ -26,7 +29,7 @@ export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
       <table className="min-w-full divide-y divide-border-subtle">
         <thead className="bg-bg-subtle">
           <tr>
-            {['Days', 'Start', 'End', 'Room', 'Class', 'Course'].map((h) => (
+            {[t('scheduleDay'), t('scheduleStart'), t('scheduleEnd'), t('scheduleRoom'), t('scheduleClass'), t('scheduleCourse')].map((h) => (
               <th
                 key={h}
                 className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"

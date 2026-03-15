@@ -238,7 +238,7 @@ export default function TeachersPage() {
               teacher={teacher}
               isAdmin={isAdmin}
               onEdit={(teacher) => setEditingTeacher(teacher)}
-              onDelete={(t) => setDeletingTeacher(t)}
+              onDelete={(teacher) => setDeletingTeacher(teacher)}
             />
           ))}
         </div>
