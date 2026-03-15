@@ -118,6 +118,20 @@ export async function remove(req: Request, res: Response, next: NextFunction): P
   }
 }
 
+export async function resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const teacherId = parseInt(req.params['id'] as string, 10);
+    const result = await teacherService.resetPassword(teacherId);
+    res.json(result);
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Teacher not found') {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+}
+
 export async function getClasses(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const teacherId = parseInt(req.params['id'] as string, 10);

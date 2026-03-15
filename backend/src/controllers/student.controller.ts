@@ -93,6 +93,20 @@ export async function search(req: Request, res: Response, next: NextFunction): P
   }
 }
 
+export async function resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const studentId = parseInt(req.params['id'] as string, 10);
+    const result = await studentService.resetPassword(studentId);
+    res.json(result);
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Student not found') {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+}
+
 export async function getEnrollments(
   req: Request,
   res: Response,

@@ -138,6 +138,36 @@ describe('Student Service', () => {
     });
   });
 
+  // ─── resetPassword ────────────────────────────────────────────────────────
+
+  describe('resetPassword', () => {
+    it('should hash a new temp password and update the user record', async () => {
+      (prisma.student.findUnique as jest.Mock).mockResolvedValue({
+        studentId: 1,
+        userId: 99,
+        user: { userId: 99 },
+      });
+      (prisma.user.update as jest.Mock).mockResolvedValue({ userId: 99 });
+
+      const result = await studentService.resetPassword(1);
+
+      expect(result.tempPassword).toBeDefined();
+      expect(typeof result.tempPassword).toBe('string');
+      expect(result.tempPassword.length).toBeGreaterThan(0);
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: 99 },
+          data: expect.objectContaining({ passwordHash: expect.any(String) }),
+        })
+      );
+    });
+
+    it('should throw if student not found', async () => {
+      (prisma.student.findUnique as jest.Mock).mockResolvedValue(null);
+      await expect(studentService.resetPassword(999)).rejects.toThrow('Student not found');
+    });
+  });
+
   // ─── remove ───────────────────────────────────────────────────────────────
 
   describe('remove', () => {

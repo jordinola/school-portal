@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto';
 import { Prisma, EmploymentType, TeacherStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../utils/hash';
+import { generateTempPassword } from '../utils/tempPassword';
 
 export interface CreateTeacherInput {
   // User fields
@@ -272,6 +273,20 @@ export async function remove(teacherId: number) {
     where: { teacherId },
     data: { status: 'Resigned' },
   });
+}
+
+// Reset a teacher's password with a new temporary password
+export async function resetPassword(teacherId: number): Promise<{ tempPassword: string }> {
+  const teacher = await prisma.teacher.findUnique({
+    where: { teacherId },
+    select: { userId: true },
+  });
+  if (!teacher) throw new Error('Teacher not found');
+
+  const tempPassword = generateTempPassword();
+  const passwordHash = await hashPassword(tempPassword);
+  await prisma.user.update({ where: { userId: teacher.userId }, data: { passwordHash } });
+  return { tempPassword };
 }
 
 // Get all classes taught by teacher

@@ -104,6 +104,8 @@ router.post('/', authenticate, authorize('Administrator'), teacherController.cre
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
+router.post('/:id/reset-password', authenticate, authorize('Administrator'), teacherController.resetPassword);
+
 router.get('/:id', authenticate, teacherController.detail);
 
 /**

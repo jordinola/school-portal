@@ -306,6 +306,20 @@ export async function remove(studentId: number) {
   });
 }
 
+// Reset a student's password with a new temporary password
+export async function resetPassword(studentId: number): Promise<{ tempPassword: string }> {
+  const student = await prisma.student.findUnique({
+    where: { studentId },
+    select: { userId: true },
+  });
+  if (!student) throw new Error('Student not found');
+
+  const tempPassword = generateTempPassword();
+  const passwordHash = await hashPassword(tempPassword);
+  await prisma.user.update({ where: { userId: student.userId }, data: { passwordHash } });
+  return { tempPassword };
+}
+
 // Search students by name/number/email
 export async function search(q: string) {
   return prisma.student.findMany({
