@@ -419,6 +419,7 @@ model Section {
   studentHistories StudentGradeLevelHistory[]
 
   @@unique([gradeLevelId, academicYearId, sectionName])
+  @@unique([tutorId, academicYearId])
   @@index([tutorId])
   @@map("sections")
 }

@@ -22,11 +22,12 @@ interface Props {
   gradeLevelId: number;
   academicYearId: number;
   section?: GradeLevelSection;
+  occupiedTutorIds?: number[];
   onSuccess: () => void;
   onClose: () => void;
 }
 
-export default function SectionForm({ gradeLevelId, academicYearId, section, onSuccess, onClose }: Props) {
+export default function SectionForm({ gradeLevelId, academicYearId, section, occupiedTutorIds, onSuccess, onClose }: Props) {
   const isEdit = !!section;
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -120,11 +121,13 @@ export default function SectionForm({ gradeLevelId, academicYearId, section, onS
               className="w-full rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="">No tutor assigned</option>
-              {teachers.map((t) => (
-                <option key={t.teacherId} value={t.teacherId}>
-                  {t.user.firstName} {t.user.lastName}
-                </option>
-              ))}
+              {teachers
+                .filter((t) => !occupiedTutorIds?.includes(t.teacherId))
+                .map((t) => (
+                  <option key={t.teacherId} value={t.teacherId}>
+                    {t.user.firstName} {t.user.lastName}
+                  </option>
+                ))}
             </select>
           </div>
 
