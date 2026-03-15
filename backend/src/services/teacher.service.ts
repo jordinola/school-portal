@@ -248,7 +248,16 @@ export async function remove(teacherId: number) {
 export async function getClasses(teacherId: number) {
   return prisma.class.findMany({
     where: { teacherId },
-    include: { course: true, term: true },
+    include: {
+      course: true,
+      term: true,
+      section: {
+        select: {
+          sectionName: true,
+          gradeLevel: { select: { levelName: true } },
+        },
+      },
+    },
     orderBy: { classId: 'desc' },
   });
 }
