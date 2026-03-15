@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Teacher, TeacherClass } from '@/types/teacher';
 import { Badge } from '@/components/common/Badge';
-import { EmptyState } from '@/components/common/EmptyState';
 import { TeacherSchedule } from '@/components/teachers/TeacherSchedule';
+import { TeacherCoursesTab } from '@/components/teachers/tabs/CoursesTab';
 import { TeacherForm } from '@/components/teachers/TeacherForm';
 import { DeleteTeacherModal } from '@/components/teachers/DeleteTeacherModal';
 import { Spinner } from '@/components/ui/Spinner';
@@ -250,65 +250,7 @@ export default function TeacherDetailPage({
         )}
 
         {/* Courses tab — replaces the former Classes tab */}
-        {activeTab === 'Courses' && (
-          <>
-            <p className="text-xs text-text-muted mb-4">{t('coursesSubtitle')}</p>
-            {courses.length === 0 ? (
-              <EmptyState
-                title={t('noCoursesTitle')}
-                description={t('noCoursesDescription')}
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-border-subtle">
-                  <thead className="bg-bg-subtle">
-                    <tr>
-                      {[t('course'), t('term'), t('section'), t('enrollmentCapacity')].map((h) => (
-                        <th
-                          key={h}
-                          className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-subtle">
-                    {courses.map((cls) => (
-                      <tr key={cls.classId} className="hover:bg-bg-subtle transition-colors">
-                        <td className="px-4 py-3">
-                          <p className="text-sm font-medium text-text-primary">{cls.course.courseName}</p>
-                          <p className="text-xs text-text-muted">{cls.course.courseCode}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          {cls.term.isCurrent ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                              {t('currentTerm')}
-                            </span>
-                          ) : (
-                            <span className="text-sm text-text-secondary">{cls.term.termName}</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-text-secondary">
-                          {cls.section
-                            ? `${cls.section.gradeLevel.levelName} – ${cls.section.sectionName}`
-                            : '—'}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-text-secondary">
-                          {cls.currentEnrollment != null
-                            ? cls.maxCapacity != null
-                              ? `${cls.currentEnrollment} / ${cls.maxCapacity}`
-                              : String(cls.currentEnrollment)
-                            : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
+        {activeTab === 'Courses' && <TeacherCoursesTab courses={courses} />}
 
         {/* Schedule tab */}
         {activeTab === 'Schedule' && <TeacherSchedule schedule={schedule} />}
