@@ -13,7 +13,7 @@ export default function Sidebar() {
     { href: "/students", label: t('students'), icon: "🎓" },
     { href: "/teachers", label: t('teachers'), icon: "👨‍🏫" },
     { href: "/courses", label: t('courses'), icon: "📚" },
-    { href: "/sections", label: t('sections'), icon: "🏷️" },
+    { href: "/grade-levels", label: t('gradeLevels'), icon: "🏷️" },
     { href: "/attendance", label: t('attendance'), icon: "✅" },
     { href: "/grades", label: t('grades'), icon: "📊" },
     { href: "/announcements", label: t('announcements'), icon: "📢" },
