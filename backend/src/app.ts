@@ -1,4 +1,5 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
+import path from 'path';
 import { createServer } from 'http';
 import { applyMiddleware } from './middleware';
 import healthRouter from './routes/health';
@@ -27,6 +28,7 @@ import gradeLevelRouter from './routes/gradeLevel.routes';
 import sectionRouter from './routes/section.routes';
 import studentGradeHistoryRouter from './routes/studentGradeHistory.routes';
 import periodGradeRouter from './routes/periodGrade.routes';
+import uploadRouter from './routes/upload.routes';
 import { initSocket } from './socket';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
@@ -73,6 +75,8 @@ app.use('/api/grade-levels', gradeLevelRouter);
 app.use('/api/sections', sectionRouter);
 app.use('/api', studentGradeHistoryRouter);
 app.use('/api', periodGradeRouter);
+app.use('/api', uploadRouter);
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
