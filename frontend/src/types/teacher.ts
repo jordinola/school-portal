@@ -19,6 +19,23 @@ export interface TeacherClass {
   currentEnrollment?: number;
   course: { courseName: string; courseCode: string };
   term: { termName: string; isCurrent?: boolean };
+  section?: {
+    sectionName: string;
+    gradeLevel: { levelName: string };
+  };
+}
+
+export interface TutoredSection {
+  sectionId: number;
+  sectionName: string;
+  gradeLevel: {
+    gradeLevelId: number;
+    levelName: string;
+  };
+  academicYear?: {
+    academicYearId: number;
+    yearName: string;
+  };
 }
 
 export interface Teacher {
@@ -36,6 +53,7 @@ export interface Teacher {
   hireDate: string;
   user: TeacherUser;
   classes?: TeacherClass[];
+  tutoredSections?: TutoredSection[];
 }
 
 export interface TeachersApiResponse {
