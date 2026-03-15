@@ -25,6 +25,7 @@ type TeacherFormValues = {
   firstName: string;
   lastName: string;
   email: string;
+  password?: string;
   phoneNumber?: string;
   hireDate: string;
   schoolLevelId?: number | null;
@@ -57,6 +58,9 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           .string()
           .email(t('invalidEmail'))
           .required(t('emailRequired')),
+        password: isEdit
+          ? yup.string().optional()
+          : yup.string().min(8, t('passwordMin')).required(t('passwordRequired')),
         phoneNumber: yup.string().optional(),
         hireDate: yup.string().required(t('hireDateRequired')),
         schoolLevelId: yup.number().nullable().optional(),
@@ -75,7 +79,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           .optional(),
         status: yup.string().oneOf(['Active', 'Inactive', 'OnLeave', 'Resigned']).optional(),
       }),
-    [t],
+    [t, isEdit],
   );
 
   const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
@@ -106,6 +110,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       firstName: '',
       lastName: '',
       email: '',
+      password: '',
       phoneNumber: '',
       hireDate: new Date().toISOString().split('T')[0],
       schoolLevelId: null,
@@ -136,6 +141,7 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
+        ...(!isEdit && { password: values.password }),
         phoneNumber: values.phoneNumber || undefined,
         hireDate: values.hireDate,
         schoolLevelId: values.schoolLevelId ? Number(values.schoolLevelId) : undefined,
@@ -200,6 +206,25 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           <p className="text-xs text-red-600">{errors.email.message}</p>
         )}
       </div>
+
+      {/* Password (add mode only) */}
+      {!isEdit && (
+        <div className="flex flex-col gap-1">
+          <label htmlFor="teacherPassword" className="text-sm font-medium text-text-secondary">
+            {t('password')} <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="teacherPassword"
+            type="password"
+            autoComplete="new-password"
+            {...register('password')}
+            className={inputClass}
+          />
+          {errors.password && (
+            <p className="text-xs text-red-600">{errors.password.message}</p>
+          )}
+        </div>
+      )}
 
       {/* Phone Number */}
       <div className="flex flex-col gap-1">

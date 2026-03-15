@@ -86,5 +86,8 @@
   "scheduleEnd": "End",
   "scheduleRoom": "Room",
   "scheduleClass": "Class",
-  "scheduleCourse": "Course"
+  "scheduleCourse": "Course",
+  "password": "Password",
+  "passwordRequired": "Password is required",
+  "passwordMin": "Password must be at least 8 characters"
 }
