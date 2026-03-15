@@ -25,7 +25,6 @@ type TeacherFormValues = {
   firstName: string;
   lastName: string;
   email: string;
-  password?: string;
   phoneNumber?: string;
   hireDate: string;
   schoolLevelId?: number | null;
@@ -58,9 +57,6 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           .string()
           .email(t('invalidEmail'))
           .required(t('emailRequired')),
-        password: isEdit
-          ? yup.string().optional()
-          : yup.string().min(8, t('passwordMin')).required(t('passwordRequired')),
         phoneNumber: yup.string().optional(),
         hireDate: yup.string().required(t('hireDateRequired')),
         schoolLevelId: yup.number().nullable().optional(),
@@ -79,13 +75,14 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           .optional(),
         status: yup.string().oneOf(['Active', 'Inactive', 'OnLeave', 'Resigned']).optional(),
       }),
-    [t, isEdit],
+    [t],
   );
 
   const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [tempPassword, setTempPassword] = useState<string | null>(null);
 
   useEffect(() => {
     apiClient
@@ -110,7 +107,6 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
       firstName: '',
       lastName: '',
       email: '',
-      password: '',
       phoneNumber: '',
       hireDate: new Date().toISOString().split('T')[0],
       schoolLevelId: null,
@@ -141,7 +137,6 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
-        ...(!isEdit && { password: values.password }),
         phoneNumber: values.phoneNumber || undefined,
         hireDate: values.hireDate,
         schoolLevelId: values.schoolLevelId ? Number(values.schoolLevelId) : undefined,
@@ -155,10 +150,12 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
 
       if (isEdit) {
         await apiClient.put(`/api/teachers/${teacherId}`, payload);
+        onSuccess();
       } else {
-        await apiClient.post('/api/teachers', payload);
+        const res = await apiClient.post<{ tempPassword: string }>('/api/teachers', payload);
+        setTempPassword(res.data.tempPassword);
+        setFormStatus('idle');
       }
-      onSuccess();
     } catch (err: unknown) {
       const axiosError = err as { response?: { data?: { error?: string } } };
       setErrorMessage(axiosError.response?.data?.error ?? t('loadError'));
@@ -168,6 +165,32 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
 
   const inputClass =
     'w-full rounded-lg border border-border px-3 py-2 text-sm bg-bg-surface text-text-primary focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+
+  if (tempPassword) {
+    return (
+      <div className="space-y-4">
+        <div className="rounded-lg bg-green-50 border border-green-200 p-4 space-y-3">
+          <p className="text-sm font-semibold text-green-800">{t('teacherCreated')}</p>
+          <p className="text-sm text-green-700">{t('tempPasswordInfo')}</p>
+          <div className="flex items-center gap-3">
+            <code className="flex-1 rounded bg-white border border-green-300 px-3 py-2 text-sm font-mono font-bold tracking-widest text-green-900 select-all">
+              {tempPassword}
+            </code>
+          </div>
+          <p className="text-xs text-green-600">{t('tempPasswordWarning')}</p>
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onSuccess}
+            className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover transition-colors"
+          >
+            {t('done')}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -206,25 +229,6 @@ export function TeacherForm({ teacherId, defaultValues, onSuccess, onCancel }: T
           <p className="text-xs text-red-600">{errors.email.message}</p>
         )}
       </div>
-
-      {/* Password (add mode only) */}
-      {!isEdit && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor="teacherPassword" className="text-sm font-medium text-text-secondary">
-            {t('password')} <span className="text-red-500">*</span>
-          </label>
-          <input
-            id="teacherPassword"
-            type="password"
-            autoComplete="new-password"
-            {...register('password')}
-            className={inputClass}
-          />
-          {errors.password && (
-            <p className="text-xs text-red-600">{errors.password.message}</p>
-          )}
-        </div>
-      )}
 
       {/* Phone Number */}
       <div className="flex flex-col gap-1">

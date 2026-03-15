@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Prisma, EmploymentType, TeacherStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../utils/hash';
@@ -6,7 +7,6 @@ export interface CreateTeacherInput {
   // User fields
   username: string;
   email: string;
-  password: string;
   firstName: string;
   lastName: string;
   phoneNumber?: string;
@@ -161,9 +161,11 @@ export async function create(input: CreateTeacherInput) {
   const teacherRole = await prisma.role.findUnique({ where: { roleName: 'Teacher' } });
   if (!teacherRole) throw new Error('Teacher role not found');
 
-  const passwordHash = await hashPassword(input.password);
+  // Generate a secure temporary password — returned to the caller so the admin can share it
+  const tempPassword = randomBytes(6).toString('base64url'); // 8 URL-safe chars
+  const passwordHash = await hashPassword(tempPassword);
 
-  return await prisma.$transaction(async (tx) => {
+  const teacher = await prisma.$transaction(async (tx) => {
     const employeeNumber = await generateEmployeeNumber(tx);
 
     const user = await tx.user.create({
@@ -195,6 +197,8 @@ export async function create(input: CreateTeacherInput) {
       include: { user: true },
     });
   }, { isolationLevel: 'Serializable' });
+
+  return { teacher, tempPassword };
 }
 
 // Update teacher + user fields

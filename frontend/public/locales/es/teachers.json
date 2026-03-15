@@ -87,7 +87,8 @@
   "scheduleRoom": "Aula",
   "scheduleClass": "Clase",
   "scheduleCourse": "Curso",
-  "password": "Contraseña",
-  "passwordRequired": "La contraseña es obligatoria",
-  "passwordMin": "La contraseña debe tener al menos 8 caracteres"
+  "teacherCreated": "Profesor creado exitosamente",
+  "tempPasswordInfo": "Comparte esta contraseña temporal con el profesor. Debe cambiarla después de su primer inicio de sesión.",
+  "tempPasswordWarning": "Esta contraseña no se mostrará de nuevo.",
+  "done": "Listo"
 }

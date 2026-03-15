@@ -87,7 +87,8 @@
   "scheduleRoom": "Salle",
   "scheduleClass": "Classe",
   "scheduleCourse": "Cours",
-  "password": "Mot de passe",
-  "passwordRequired": "Le mot de passe est requis",
-  "passwordMin": "Le mot de passe doit comporter au moins 8 caractères"
+  "teacherCreated": "Professeur créé avec succès",
+  "tempPasswordInfo": "Partagez ce mot de passe temporaire avec le professeur. Il doit le changer après sa première connexion.",
+  "tempPasswordWarning": "Ce mot de passe ne sera plus affiché.",
+  "done": "Terminé"
 }

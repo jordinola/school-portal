@@ -64,8 +64,8 @@ export async function detail(req: Request, res: Response, next: NextFunction): P
 
 export async function create(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const teacher = await teacherService.create(req.body as teacherService.CreateTeacherInput);
-    res.status(201).json({ data: teacher });
+    const { teacher, tempPassword } = await teacherService.create(req.body as teacherService.CreateTeacherInput);
+    res.status(201).json({ data: teacher, tempPassword });
   } catch (error: unknown) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       res.status(409).json({ error: 'A record with a duplicate unique field already exists.' });
