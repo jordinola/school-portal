@@ -5,7 +5,6 @@ import { hashPassword } from '../utils/hash';
 
 export interface CreateTeacherInput {
   // User fields
-  username: string;
   email: string;
   firstName: string;
   lastName: string;
@@ -29,6 +28,35 @@ export interface TeacherFilters {
   status?: TeacherStatus;
   page?: number;
   limit?: number;
+}
+
+// Generates a username as firstname.lastname (lowercased, ascii-normalised).
+// If that username is taken, appends an incrementing suffix: firstname.lastname2,
+// firstname.lastname3, etc. Runs inside the caller's transaction to prevent races.
+async function generateUsername(
+  tx: Prisma.TransactionClient,
+  firstName: string,
+  lastName: string,
+): Promise<string> {
+  const base = `${firstName}.${lastName}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // strip diacritics
+    .replace(/[^a-z0-9.]/g, '');    // keep only alphanumeric + dot
+
+  const existing = await tx.user.findMany({
+    where: { username: { startsWith: base } },
+    select: { username: true },
+  });
+
+  if (existing.length === 0) return base;
+
+  const taken = new Set(existing.map((u) => u.username));
+  if (!taken.has(base)) return base;
+
+  let suffix = 2;
+  while (taken.has(`${base}${suffix}`)) suffix++;
+  return `${base}${suffix}`;
 }
 
 // Generates the next employee number for the current year in format TCH-YYYY-NNNN.
@@ -153,10 +181,8 @@ export async function findById(teacherId: number) {
 
 // Create user + teacher atomically
 export async function create(input: CreateTeacherInput) {
-  const existingUser = await prisma.user.findFirst({
-    where: { OR: [{ username: input.username }, { email: input.email }] },
-  });
-  if (existingUser) throw new Error('Username or email already exists');
+  const existingEmail = await prisma.user.findFirst({ where: { email: input.email } });
+  if (existingEmail) throw new Error('Email already exists');
 
   const teacherRole = await prisma.role.findUnique({ where: { roleName: 'Teacher' } });
   if (!teacherRole) throw new Error('Teacher role not found');
@@ -166,11 +192,14 @@ export async function create(input: CreateTeacherInput) {
   const passwordHash = await hashPassword(tempPassword);
 
   const teacher = await prisma.$transaction(async (tx) => {
-    const employeeNumber = await generateEmployeeNumber(tx);
+    const [employeeNumber, username] = await Promise.all([
+      generateEmployeeNumber(tx),
+      generateUsername(tx, input.firstName, input.lastName),
+    ]);
 
     const user = await tx.user.create({
       data: {
-        username: input.username,
+        username,
         email: input.email,
         passwordHash,
         firstName: input.firstName,
