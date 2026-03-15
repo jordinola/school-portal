@@ -111,6 +111,7 @@ jest.mock('../lib/prisma', () => ({
       update: jest.fn(),
       delete: jest.fn(),
       upsert: jest.fn(),
+      count: jest.fn(),
     },
     periodGrade: {
       findMany: jest.fn(),
