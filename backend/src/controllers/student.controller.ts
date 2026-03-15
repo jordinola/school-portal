@@ -107,6 +107,23 @@ export async function resetPassword(req: Request, res: Response, next: NextFunct
   }
 }
 
+export async function enrollmentStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const studentId = parseInt(req.params['id'] as string, 10);
+    const academicYearId = req.query['academicYearId']
+      ? parseInt(req.query['academicYearId'] as string, 10)
+      : undefined;
+    if (!academicYearId || isNaN(academicYearId)) {
+      res.status(400).json({ error: 'academicYearId query param is required' });
+      return;
+    }
+    const result = await studentService.getEnrollmentStatus(studentId, academicYearId);
+    res.json({ data: result });
+  } catch (error: unknown) {
+    next(error);
+  }
+}
+
 export async function getEnrollments(
   req: Request,
   res: Response,

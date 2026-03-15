@@ -168,6 +168,38 @@ describe('Student Service', () => {
     });
   });
 
+  // ─── getEnrollmentStatus ──────────────────────────────────────────────────
+
+  describe('getEnrollmentStatus', () => {
+    it('should return null when student has no history for the given year', async () => {
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(null);
+      const result = await studentService.getEnrollmentStatus(1, 5);
+      expect(result).toBeNull();
+    });
+
+    it('should return formatted enrollment when found', async () => {
+      const mock = {
+        historyId: 10,
+        status: 'InProgress',
+        paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg',
+        section: {
+          sectionName: 'A',
+          gradeLevel: { levelName: 'Grade 10', schoolLevel: { name: 'Secondary' } },
+        },
+      };
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(mock);
+
+      const result = await studentService.getEnrollmentStatus(1, 3);
+      expect(result).toMatchObject({
+        historyId: 10,
+        gradeLevel: 'Grade 10 — Secondary',
+        section: 'A',
+        status: 'InProgress',
+        paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg',
+      });
+    });
+  });
+
   // ─── remove ───────────────────────────────────────────────────────────────
 
   describe('remove', () => {

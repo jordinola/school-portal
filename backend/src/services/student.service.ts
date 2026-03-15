@@ -320,6 +320,28 @@ export async function resetPassword(studentId: number): Promise<{ tempPassword: 
   return { tempPassword };
 }
 
+// Get student's enrollment status for a given academic year
+export async function getEnrollmentStatus(studentId: number, academicYearId: number) {
+  const record = await prisma.studentGradeLevelHistory.findFirst({
+    where: { studentId, academicYearId },
+    include: {
+      section: {
+        include: {
+          gradeLevel: { include: { schoolLevel: true } },
+        },
+      },
+    },
+  });
+  if (!record) return null;
+  return {
+    historyId: record.historyId,
+    gradeLevel: `${record.section.gradeLevel.levelName} — ${record.section.gradeLevel.schoolLevel?.name ?? ''}`.trim(),
+    section: record.section.sectionName,
+    status: record.status,
+    paymentProofUrl: record.paymentProofUrl ?? null,
+  };
+}
+
 // Search students by name/number/email
 export async function search(q: string) {
   return prisma.student.findMany({
