@@ -14,6 +14,7 @@ import { ReportCardTab } from '@/components/students/tabs/ReportCardTab';
 import { AcademicHistoryTab } from '@/components/students/tabs/AcademicHistoryTab';
 import { EnrollAcademicYearTab } from '@/components/students/tabs/EnrollAcademicYearTab';
 import { StudentCoursesTab } from '@/components/students/tabs/CoursesTab';
+import { StudentScheduleTab } from '@/components/students/tabs/ScheduleTab';
 import { EditStudentModal } from '@/components/students/EditStudentModal';
 import { ResetPasswordButton } from '@/components/students/ResetPasswordButton';
 
@@ -189,7 +190,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
           <AcademicHistoryTab gradeHistory={gradeHistory} loading={historyLoading} error={historyError} />
         )}
         {activeTab === 'Courses' && <StudentCoursesTab studentId={student.studentId} />}
-        {activeTab === 'Schedule' && <p className="text-text-muted text-sm py-4">Coming soon</p>}
+        {activeTab === 'Schedule' && <StudentScheduleTab studentId={student.studentId} />}
         {activeTab === 'Enroll' && <EnrollAcademicYearTab studentId={student.studentId} />}
       </div>
 
