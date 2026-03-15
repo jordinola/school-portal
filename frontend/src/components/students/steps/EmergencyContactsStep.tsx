@@ -48,6 +48,7 @@ export function EmergencyContactsStep({ control, errors }: EmergencyContactsStep
               <Controller
                 name={`emergencyContacts.${index}.fullName`}
                 control={control}
+                rules={{ required: t('validation.emergencyNameRequired') }}
                 render={({ field: f }) => (
                   <input
                     {...f}
@@ -71,6 +72,7 @@ export function EmergencyContactsStep({ control, errors }: EmergencyContactsStep
               <Controller
                 name={`emergencyContacts.${index}.relationship`}
                 control={control}
+                rules={{ required: t('validation.emergencyRelationshipRequired') }}
                 render={({ field: f }) => (
                   <input
                     {...f}
@@ -96,6 +98,7 @@ export function EmergencyContactsStep({ control, errors }: EmergencyContactsStep
               <Controller
                 name={`emergencyContacts.${index}.phone`}
                 control={control}
+                rules={{ required: t('validation.emergencyPhoneRequired') }}
                 render={({ field: f }) => (
                   <input
                     {...f}

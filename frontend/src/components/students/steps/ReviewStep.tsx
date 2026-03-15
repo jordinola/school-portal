@@ -49,21 +49,6 @@ export function ReviewStep({ watch }: ReviewStepProps) {
         <Row label={t('form.nationality')} value={data.nationality} />
       </Section>
 
-      {/* Academic */}
-      <Section title={t('review.academicSection')}>
-        <Row
-          label={t('studentNumber')}
-          value={data.studentNumber || t('review.studentNumberAuto')}
-        />
-        <Row label={t('form.enrollmentDate')} value={data.enrollmentDate} />
-        <Row
-          label={t('form.gradeLevel')}
-          value={data.currentGradeLevel || t('review.gradeLevelAuto')}
-        />
-        <Row label={t('form.section')} value={data.section} />
-        <Row label={t('form.enrollmentStatus')} value={data.status} />
-      </Section>
-
       {/* Emergency Contacts */}
       <Section title={t('review.emergencySection')}>
         {(data.emergencyContacts ?? []).map((contact, i) => (

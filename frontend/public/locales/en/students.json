@@ -24,6 +24,7 @@
   "tabMedical": "Medical",
   "tabEnrollments": "Enrollments",
   "tabReportCard": "Report Card",
+  "tabAcademicHistory": "Academic History",
   "name": "Name",
   "email": "Email",
   "studentNumber": "Student Number",
@@ -150,5 +151,24 @@
     "studentNumberAuto": "Will be auto-generated",
     "noMedications": "No medications",
     "noRestrictions": "No restrictions"
-  }
+  },
+  "tabCourses": "Courses",
+  "tabSchedule": "Schedule",
+  "tabEnroll": "Enroll",
+  "username": "Username",
+  "resetPassword": "Reset Password",
+  "resetPasswordConfirm": "This will invalidate the current password. Continue?",
+  "enrollAcademicYear": "Enroll in Academic Year",
+  "alreadyEnrolled": "Student is already enrolled for this academic year",
+  "reassignNote": "Need to change the section?",
+  "reassignDesc": "Section reassignment must be done through the Grade Levels module.",
+  "goToGradeLevels": "Go to Grade Levels",
+  "paymentProof": "Payment Proof",
+  "confirmEnrollment": "Confirm Enrollment",
+  "uploadInstruction": "Click to upload or drag and drop",
+  "uploadHint": "PNG, JPG, PDF up to 10 MB",
+  "viewProof": "View receipt",
+  "enrollmentStatus": "Enrollment Status",
+  "noCoursesTitle": "No courses found",
+  "noCoursesDescription": "This student is not enrolled in any courses yet"
 }

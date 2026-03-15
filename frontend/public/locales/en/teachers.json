@@ -90,5 +90,7 @@
   "teacherCreated": "Teacher created successfully",
   "tempPasswordInfo": "Share this temporary password with the teacher. They should change it after their first login.",
   "tempPasswordWarning": "This password will not be shown again.",
-  "done": "Done"
+  "done": "Done",
+  "resetPassword": "Reset Password",
+  "resetPasswordConfirm": "This will invalidate the current password. Continue?"
 }

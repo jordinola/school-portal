@@ -24,6 +24,7 @@
   "tabMedical": "Médical",
   "tabEnrollments": "Inscriptions",
   "tabReportCard": "Bulletin de notes",
+  "tabAcademicHistory": "Historique académique",
   "name": "Nom",
   "email": "E-mail",
   "studentNumber": "Numéro d'étudiant",
@@ -150,5 +151,24 @@
     "studentNumberAuto": "Sera généré automatiquement",
     "noMedications": "Aucun médicament",
     "noRestrictions": "Aucune restriction"
-  }
+  },
+  "tabCourses": "Cours",
+  "tabSchedule": "Emploi du temps",
+  "tabEnroll": "Inscrire",
+  "username": "Nom d'utilisateur",
+  "resetPassword": "Réinitialiser le mot de passe",
+  "resetPasswordConfirm": "Cela invalidera le mot de passe actuel. Continuer ?",
+  "enrollAcademicYear": "Inscrire à une année académique",
+  "alreadyEnrolled": "L'étudiant est déjà inscrit pour cette année académique",
+  "reassignNote": "Besoin de changer de section ?",
+  "reassignDesc": "Le réaffectation de section doit être effectuée via le module Niveaux scolaires.",
+  "goToGradeLevels": "Aller aux niveaux scolaires",
+  "paymentProof": "Justificatif de paiement",
+  "confirmEnrollment": "Confirmer l'inscription",
+  "uploadInstruction": "Cliquez pour télécharger ou glissez-déposez",
+  "uploadHint": "PNG, JPG, PDF jusqu'à 10 Mo",
+  "viewProof": "Voir le reçu",
+  "enrollmentStatus": "Statut d'inscription",
+  "noCoursesTitle": "Aucun cours trouvé",
+  "noCoursesDescription": "Cet étudiant n'est inscrit à aucun cours pour le moment"
 }

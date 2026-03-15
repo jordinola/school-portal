@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../utils/hash';
 import { generateStudentNumber } from './studentNumber.service';
@@ -126,6 +127,35 @@ export async function findById(studentId: number) {
   return student;
 }
 
+// Generates username as firstName.lastName (lowercased, diacritics stripped).
+// If taken, appends an incrementing suffix: john.doe2, john.doe3, etc.
+// Must run inside a transaction to prevent races.
+async function generateUsername(
+  tx: Prisma.TransactionClient,
+  firstName: string,
+  lastName: string,
+): Promise<string> {
+  const base = `${firstName}.${lastName}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9.]/g, '');
+
+  const existing = await tx.user.findMany({
+    where: { username: { startsWith: base } },
+    select: { username: true },
+  });
+
+  if (existing.length === 0) return base;
+
+  const taken = new Set(existing.map((u) => u.username));
+  if (!taken.has(base)) return base;
+
+  let suffix = 2;
+  while (taken.has(`${base}${suffix}`)) suffix++;
+  return `${base}${suffix}`;
+}
+
 // Create student (creates user account + student record atomically)
 // Returns the created student, user summary, and a one-time plaintext temp password.
 export async function create(input: CreateStudentInput, createdByUserId: number) {
@@ -154,22 +184,14 @@ export async function create(input: CreateStudentInput, createdByUserId: number)
   const tempPassword = generateTempPassword();
   const passwordHash = await hashPassword(tempPassword);
 
-  // 6. Auto-derive username from email prefix (lowercase, alphanumeric only)
-  const baseUsername = input.email
-    .split('@')[0]
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  let finalUsername = baseUsername;
-  const existingUsername = await prisma.user.findUnique({ where: { username: baseUsername } });
-  if (existingUsername) {
-    finalUsername = `${baseUsername}${Date.now()}`;
-  }
-
   return await prisma.$transaction(async (tx) => {
+    // 6. Generate username: firstName.lastName with conflict resolution
+    const username = await generateUsername(tx, input.firstName, input.lastName);
+
     // Create User
     const user = await tx.user.create({
       data: {
-        username: finalUsername,
+        username,
         email: input.email,
         passwordHash,
         firstName: input.firstName,
@@ -304,6 +326,42 @@ export async function remove(studentId: number) {
     where: { studentId },
     data: { status: 'Dropped' },
   });
+}
+
+// Reset a student's password with a new temporary password
+export async function resetPassword(studentId: number): Promise<{ tempPassword: string }> {
+  const student = await prisma.student.findUnique({
+    where: { studentId },
+    select: { userId: true },
+  });
+  if (!student) throw new Error('Student not found');
+
+  const tempPassword = generateTempPassword();
+  const passwordHash = await hashPassword(tempPassword);
+  await prisma.user.update({ where: { userId: student.userId }, data: { passwordHash } });
+  return { tempPassword };
+}
+
+// Get student's enrollment status for a given academic year
+export async function getEnrollmentStatus(studentId: number, academicYearId: number) {
+  const record = await prisma.studentGradeLevelHistory.findFirst({
+    where: { studentId, academicYearId },
+    include: {
+      section: {
+        include: {
+          gradeLevel: { include: { schoolLevel: true } },
+        },
+      },
+    },
+  });
+  if (!record) return null;
+  return {
+    historyId: record.historyId,
+    gradeLevel: `${record.section.gradeLevel.levelName} — ${record.section.gradeLevel.schoolLevel?.name ?? ''}`.trim(),
+    section: record.section.sectionName,
+    status: record.status,
+    paymentProofUrl: record.paymentProofUrl ?? null,
+  };
 }
 
 // Search students by name/number/email

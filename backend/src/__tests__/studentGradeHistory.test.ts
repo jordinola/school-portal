@@ -51,6 +51,29 @@ describe('StudentGradeLevelHistory Service', () => {
         })
       );
     });
+
+    it('should persist paymentProofUrl when provided', async () => {
+      const mockRecord = {
+        historyId: 1, studentId: 1, sectionId: 2, academicYearId: 3,
+        paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg',
+        status: 'InProgress',
+        section: { gradeLevel: { schoolLevel: {} }, academicYear: {}, tutor: null },
+        academicYear: {},
+      };
+      (prisma.studentGradeLevelHistory.create as jest.Mock).mockResolvedValue(mockRecord);
+
+      const result = await historyService.create({
+        studentId: 1, sectionId: 2, academicYearId: 3,
+        paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg',
+      });
+
+      expect(prisma.studentGradeLevelHistory.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg' }),
+        })
+      );
+      expect(result.paymentProofUrl).toBe('http://localhost:4000/uploads/receipt.jpg');
+    });
   });
 
   describe('updateStatus', () => {

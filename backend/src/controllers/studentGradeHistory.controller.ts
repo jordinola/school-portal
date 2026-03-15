@@ -25,7 +25,8 @@ export async function getCurrentForStudent(req: Request, res: Response, next: Ne
 
 export async function createHistory(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const data = await historyService.create(req.body as historyService.CreateHistoryInput);
+    const { studentId, sectionId, academicYearId, paymentProofUrl } = req.body as historyService.CreateHistoryInput;
+    const data = await historyService.create({ studentId, sectionId, academicYearId, paymentProofUrl });
     res.status(201).json({ data });
   } catch (err) {
     next(err);

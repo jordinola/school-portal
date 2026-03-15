@@ -27,8 +27,8 @@ export interface StudentEnrollment {
   class: {
     classId: number;
     className: string;
-    course: { courseName: string; courseCode: string };
-    term: { termName: string };
+    course: { courseId: number; courseName: string; courseCode: string };
+    term: { termName: string; isCurrent?: boolean };
     teacher?: { user: { firstName: string; lastName: string } };
   };
 }

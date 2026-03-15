@@ -24,6 +24,7 @@
   "tabMedical": "Médico",
   "tabEnrollments": "Inscripciones",
   "tabReportCard": "Boleta de Calificaciones",
+  "tabAcademicHistory": "Historial Académico",
   "name": "Nombre",
   "email": "Correo electrónico",
   "studentNumber": "Número de Estudiante",
@@ -150,5 +151,24 @@
     "studentNumberAuto": "Se generará automáticamente",
     "noMedications": "Sin medicamentos",
     "noRestrictions": "Sin restricciones"
-  }
+  },
+  "tabCourses": "Cursos",
+  "tabSchedule": "Horario",
+  "tabEnroll": "Inscribir",
+  "username": "Nombre de usuario",
+  "resetPassword": "Restablecer contraseña",
+  "resetPasswordConfirm": "Esto invalidará la contraseña actual. ¿Continuar?",
+  "enrollAcademicYear": "Inscribir en año académico",
+  "alreadyEnrolled": "El estudiante ya está inscrito en este año académico",
+  "reassignNote": "¿Necesita cambiar la sección?",
+  "reassignDesc": "La reasignación de sección debe hacerse a través del módulo Niveles de grado.",
+  "goToGradeLevels": "Ir a Niveles de grado",
+  "paymentProof": "Comprobante de pago",
+  "confirmEnrollment": "Confirmar inscripción",
+  "uploadInstruction": "Haga clic para cargar o arrastre y suelte",
+  "uploadHint": "PNG, JPG, PDF hasta 10 MB",
+  "viewProof": "Ver recibo",
+  "enrollmentStatus": "Estado de inscripción",
+  "noCoursesTitle": "No se encontraron cursos",
+  "noCoursesDescription": "Este estudiante no está inscrito en ningún curso todavía"
 }

@@ -138,6 +138,68 @@ describe('Student Service', () => {
     });
   });
 
+  // ─── resetPassword ────────────────────────────────────────────────────────
+
+  describe('resetPassword', () => {
+    it('should hash a new temp password and update the user record', async () => {
+      (prisma.student.findUnique as jest.Mock).mockResolvedValue({
+        studentId: 1,
+        userId: 99,
+        user: { userId: 99 },
+      });
+      (prisma.user.update as jest.Mock).mockResolvedValue({ userId: 99 });
+
+      const result = await studentService.resetPassword(1);
+
+      expect(result.tempPassword).toBeDefined();
+      expect(typeof result.tempPassword).toBe('string');
+      expect(result.tempPassword.length).toBeGreaterThan(0);
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: 99 },
+          data: expect.objectContaining({ passwordHash: expect.any(String) }),
+        })
+      );
+    });
+
+    it('should throw if student not found', async () => {
+      (prisma.student.findUnique as jest.Mock).mockResolvedValue(null);
+      await expect(studentService.resetPassword(999)).rejects.toThrow('Student not found');
+    });
+  });
+
+  // ─── getEnrollmentStatus ──────────────────────────────────────────────────
+
+  describe('getEnrollmentStatus', () => {
+    it('should return null when student has no history for the given year', async () => {
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(null);
+      const result = await studentService.getEnrollmentStatus(1, 5);
+      expect(result).toBeNull();
+    });
+
+    it('should return formatted enrollment when found', async () => {
+      const mock = {
+        historyId: 10,
+        status: 'InProgress',
+        paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg',
+        section: {
+          sectionName: 'A',
+          gradeLevel: { levelName: 'Grade 10', schoolLevel: { name: 'Secondary' } },
+        },
+      };
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(mock);
+
+      const result = await studentService.getEnrollmentStatus(1, 3);
+      expect(result).toMatchObject({
+        historyId: 10,
+        gradeLevel: 'Grade 10 — Secondary',
+        section: 'A',
+        status: 'InProgress',
+        paymentProofUrl: 'http://localhost:4000/uploads/receipt.jpg',
+      });
+    });
+  });
+
   // ─── remove ───────────────────────────────────────────────────────────────
 
   describe('remove', () => {
