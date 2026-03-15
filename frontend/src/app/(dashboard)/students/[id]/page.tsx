@@ -12,6 +12,7 @@ import { MedicalTab } from '@/components/students/tabs/MedicalTab';
 import { EnrollmentsTab } from '@/components/students/tabs/EnrollmentsTab';
 import { ReportCardTab } from '@/components/students/tabs/ReportCardTab';
 import { AcademicHistoryTab } from '@/components/students/tabs/AcademicHistoryTab';
+import { EnrollAcademicYearTab } from '@/components/students/tabs/EnrollAcademicYearTab';
 import { EditStudentModal } from '@/components/students/EditStudentModal';
 import { ResetPasswordButton } from '@/components/students/ResetPasswordButton';
 
@@ -188,7 +189,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
         )}
         {activeTab === 'Courses' && <p className="text-text-muted text-sm py-4">Coming soon</p>}
         {activeTab === 'Schedule' && <p className="text-text-muted text-sm py-4">Coming soon</p>}
-        {activeTab === 'Enroll' && <p className="text-text-muted text-sm py-4">Coming soon</p>}
+        {activeTab === 'Enroll' && <EnrollAcademicYearTab studentId={student.studentId} />}
       </div>
 
       {showEdit && student && (
