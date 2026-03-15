@@ -26,6 +26,11 @@ export async function getById(req: Request, res: Response, next: NextFunction): 
 
 export async function createSection(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    const { gradeLevelId, academicYearId, sectionName } = req.body as sectionService.CreateSectionInput;
+    if (!gradeLevelId || !academicYearId || !sectionName?.trim()) {
+      res.status(400).json({ error: 'gradeLevelId, academicYearId, and sectionName are required' });
+      return;
+    }
     const data = await sectionService.create(req.body as sectionService.CreateSectionInput);
     res.status(201).json({ data });
   } catch (err) {
