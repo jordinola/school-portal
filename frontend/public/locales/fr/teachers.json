@@ -90,5 +90,7 @@
   "teacherCreated": "Professeur créé avec succès",
   "tempPasswordInfo": "Partagez ce mot de passe temporaire avec le professeur. Il doit le changer après sa première connexion.",
   "tempPasswordWarning": "Ce mot de passe ne sera plus affiché.",
-  "done": "Terminé"
+  "done": "Terminé",
+  "resetPassword": "Réinitialiser le mot de passe",
+  "resetPasswordConfirm": "Cela invalidera le mot de passe actuel. Continuer ?"
 }

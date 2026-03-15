@@ -90,5 +90,7 @@
   "teacherCreated": "Profesor creado exitosamente",
   "tempPasswordInfo": "Comparte esta contraseña temporal con el profesor. Debe cambiarla después de su primer inicio de sesión.",
   "tempPasswordWarning": "Esta contraseña no se mostrará de nuevo.",
-  "done": "Listo"
+  "done": "Listo",
+  "resetPassword": "Restablecer contraseña",
+  "resetPasswordConfirm": "Esto invalidará la contraseña actual. ¿Continuar?"
 }
