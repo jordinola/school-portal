@@ -151,7 +151,7 @@ export default function TeacherDetailPage({
             #{teacher.employeeNumber}
           </p>
           {teacher.department && (
-            <p className="text-sm text-text-secondary mt-1">{teacher.department}</p>
+            <p className="text-sm text-text-secondary mt-1">{teacher.department.departmentName}</p>
           )}
         </div>
         {isAdmin && (
@@ -208,7 +208,7 @@ export default function TeacherDetailPage({
               [
                 [t('email'), teacher.user.email],
                 [t('phone'), teacher.user.phoneNumber ?? '—'],
-                [t('department'), teacher.department ?? '—'],
+                [t('department'), teacher.department?.departmentName ?? '—'],
                 [t('specialization'), teacher.specialization ?? '—'],
                 [t('qualification'), teacher.qualification ?? '—'],
                 [
@@ -337,7 +337,7 @@ export default function TeacherDetailPage({
                   email: teacher.user.email,
                   phoneNumber: teacher.user.phoneNumber ?? '',
                   hireDate: teacher.hireDate.split('T')[0],
-                  schoolLevelId: teacher.schoolLevelId ?? null,
+                  schoolLevelId: teacher.schoolLevel?.schoolLevelId ?? null,
                   departmentId: teacher.departmentId ?? null,
                   specialization: teacher.specialization ?? '',
                   qualification: teacher.qualification ?? '',

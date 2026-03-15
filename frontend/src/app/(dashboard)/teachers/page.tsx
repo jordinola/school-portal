@@ -317,7 +317,7 @@ export default function TeachersPage() {
                   email: editingTeacher.user.email,
                   phoneNumber: editingTeacher.user.phoneNumber ?? '',
                   hireDate: editingTeacher.hireDate.split('T')[0],
-                  schoolLevelId: editingTeacher.schoolLevelId ?? null,
+                  schoolLevelId: editingTeacher.schoolLevel?.schoolLevelId ?? null,
                   departmentId: editingTeacher.departmentId ?? null,
                   specialization: editingTeacher.specialization ?? '',
                   qualification: editingTeacher.qualification ?? '',

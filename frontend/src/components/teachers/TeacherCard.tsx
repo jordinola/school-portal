@@ -83,7 +83,7 @@ export function TeacherCard({ teacher, isAdmin, onEdit, onDelete }: TeacherCardP
       {/* Department / specialization */}
       <div className="space-y-0.5">
         {teacher.department && (
-          <p className="text-sm text-text-secondary truncate">{teacher.department}</p>
+          <p className="text-sm text-text-secondary truncate">{teacher.department.departmentName}</p>
         )}
         {teacher.specialization && (
           <p className="text-xs text-text-muted truncate">{teacher.specialization}</p>

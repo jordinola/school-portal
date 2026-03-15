@@ -41,9 +41,8 @@ export interface TutoredSection {
 export interface Teacher {
   teacherId: number;
   employeeNumber: string;
-  /** @deprecated replaced by departmentId */
-  department?: string;
-  schoolLevelId?: number;
+  department?: { departmentId: number; departmentName: string } | null;
+  schoolLevel?: { schoolLevelId: number; name: string } | null;
   departmentId?: number | null;
   specialization?: string;
   qualification?: string;
