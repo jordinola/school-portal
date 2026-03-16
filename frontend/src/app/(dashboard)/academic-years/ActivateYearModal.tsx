@@ -19,7 +19,7 @@ export default function ActivateYearModal({ year, onSuccess, onClose }: Props) {
     setError(null);
     setIsActivating(true);
     try {
-      await apiClient.put(`/api/academic-years/${year.academicYearId}/activate`);
+      await apiClient.patch(`/api/academic-years/${year.academicYearId}/activate`);
       onSuccess();
     } catch (err) {
       const axiosError = err as { response?: { data?: { error?: string } } };
