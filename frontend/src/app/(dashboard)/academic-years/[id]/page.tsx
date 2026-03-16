@@ -98,7 +98,7 @@ export default function AcademicYearDetailPage() {
       {/* Read-only banner for Completed years */}
       {year.status === 'Completed' && (
         <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-700">
-          This academic year is completed — view only.
+          Viewing {year.yearName} — this year is read-only.
         </div>
       )}
 

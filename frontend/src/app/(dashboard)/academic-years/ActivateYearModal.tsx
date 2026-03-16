@@ -37,8 +37,8 @@ export default function ActivateYearModal({ year, onSuccess, onClose }: Props) {
         {error && <Alert variant="error" message={error} />}
         <p className="text-sm text-text-secondary">
           Are you sure you want to activate{' '}
-          <span className="font-semibold text-text-primary">{year.yearName}</span>? Any currently active
-          academic year will be deactivated.
+          <span className="font-semibold text-text-primary">{year.yearName}</span>? This will mark the year
+          as active. Only one active academic year is allowed at a time.
         </p>
         <div className="flex gap-3">
           <button

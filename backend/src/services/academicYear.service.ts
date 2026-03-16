@@ -31,7 +31,6 @@ export interface CreateTermForYearInput {
   termName: string;
   startDate: string;
   endDate: string;
-  isCurrent?: boolean;
 }
 
 export interface UpdateTermInput {
@@ -82,16 +81,23 @@ export async function create(data: CreateAcademicYearInput) {
   const end = new Date(data.endDate);
   if (start >= end) throw makeError('Start date must be before end date', 400);
 
-  return prisma.academicYear.create({
-    data: {
-      yearName: data.yearName,
-      startDate: start,
-      endDate: end,
-      status: AcademicYearStatus.Planned,
-      isCurrent: false,
-    },
-    select: listSelect,
-  });
+  try {
+    return await prisma.academicYear.create({
+      data: {
+        yearName: data.yearName,
+        startDate: start,
+        endDate: end,
+        status: AcademicYearStatus.Planned,
+        isCurrent: false,
+      },
+      select: listSelect,
+    });
+  } catch (err) {
+    if ((err as { code?: string }).code === 'P2002') {
+      throw makeError('An academic year with this name already exists', 409);
+    }
+    throw err;
+  }
 }
 
 export async function update(id: number, data: UpdateAcademicYearInput) {
@@ -105,15 +111,22 @@ export async function update(id: number, data: UpdateAcademicYearInput) {
   const end = data.endDate ? new Date(data.endDate) : year.endDate;
   if (start >= end) throw makeError('Start date must be before end date', 400);
 
-  return prisma.academicYear.update({
-    where: { academicYearId: id },
-    data: {
-      yearName: data.yearName,
-      startDate: data.startDate ? start : undefined,
-      endDate: data.endDate ? end : undefined,
-    },
-    select: listSelect,
-  });
+  try {
+    return await prisma.academicYear.update({
+      where: { academicYearId: id },
+      data: {
+        yearName: data.yearName,
+        startDate: data.startDate ? start : undefined,
+        endDate: data.endDate ? end : undefined,
+      },
+      select: listSelect,
+    });
+  } catch (err) {
+    if ((err as { code?: string }).code === 'P2002') {
+      throw makeError('An academic year with this name already exists', 409);
+    }
+    throw err;
+  }
 }
 
 export async function remove(id: number) {
@@ -126,19 +139,12 @@ export async function remove(id: number) {
 }
 
 export async function activate(id: number) {
-  const year = await prisma.academicYear.findUnique({ where: { academicYearId: id } });
-  if (!year) throw makeError('Academic year not found', 404);
-  if (year.status !== AcademicYearStatus.Planned) {
-    throw makeError('This academic year cannot be activated', 400);
-  }
-
   return prisma.$transaction(async (tx) => {
-    const activeYear = await tx.academicYear.findFirst({
-      where: { status: AcademicYearStatus.Active },
-    });
-    if (activeYear) {
-      throw makeError('Complete the current active year before activating a new one', 409);
-    }
+    const year = await tx.academicYear.findUnique({ where: { academicYearId: id } });
+    if (!year) throw makeError('Academic year not found', 404);
+    if (year.status !== AcademicYearStatus.Planned) throw makeError('This academic year cannot be activated', 400);
+    const activeYear = await tx.academicYear.findFirst({ where: { status: AcademicYearStatus.Active } });
+    if (activeYear) throw makeError('Complete the current active year before activating a new one', 409);
     await tx.academicYear.updateMany({ data: { isCurrent: false } });
     return tx.academicYear.update({
       where: { academicYearId: id },
@@ -177,7 +183,7 @@ export async function createTermForYear(academicYearId: number, data: CreateTerm
       termName: data.termName,
       startDate: start,
       endDate: end,
-      isCurrent: data.isCurrent ?? false,
+      isCurrent: false,
     },
   });
 }
