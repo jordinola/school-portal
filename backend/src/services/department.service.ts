@@ -33,15 +33,32 @@ const departmentInclude = {
 } as const;
 
 export async function findAll() {
-  return prisma.department.findMany({ include: departmentInclude });
+  return prisma.department.findMany({
+    include: {
+      ...departmentInclude,
+      _count: { select: { courses: true } },
+    },
+  });
 }
 
 export async function findById(id: number) {
-  const department = await prisma.department.findUnique({
+  return prisma.department.findUnique({
     where: { departmentId: id },
-    include: departmentInclude,
+    include: {
+      ...departmentInclude,
+      courses: {
+        select: {
+          courseId: true,
+          courseCode: true,
+          courseName: true,
+          status: true,
+          credits: true,
+          isMandatory: true,
+        },
+        orderBy: { courseName: 'asc' },
+      },
+    },
   });
-  return department;
 }
 
 export async function create(data: CreateDepartmentInput) {
@@ -72,5 +89,13 @@ export async function update(id: number, data: UpdateDepartmentInput) {
 }
 
 export async function remove(id: number) {
+  const courseCount = await prisma.course.count({
+    where: { departmentId: id },
+  });
+  if (courseCount > 0) {
+    const err = new Error('Cannot delete — courses exist for this department') as Error & { status: number };
+    err.status = 409;
+    throw err;
+  }
   return prisma.department.delete({ where: { departmentId: id } });
 }
