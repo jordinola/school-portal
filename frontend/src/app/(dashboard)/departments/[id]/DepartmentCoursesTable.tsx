@@ -5,7 +5,6 @@ import type { DepartmentCourse } from '@/types/department';
 
 interface Props {
   courses: DepartmentCourse[];
-  departmentId: number;
   isAdmin: boolean;
   onAddCourse: () => void;
   onEditCourse: (c: DepartmentCourse) => void;

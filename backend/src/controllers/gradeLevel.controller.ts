@@ -64,6 +64,7 @@ export async function remove(req: Request, res: Response, next: NextFunction): P
 export async function getCourses(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);
+    if (isNaN(id)) { res.status(400).json({ error: 'Invalid grade level id' }); return; }
     const records = await cglService.listByGradeLevel(id);
     res.json({ data: records.map((r) => r.course) });
   } catch (err: unknown) {

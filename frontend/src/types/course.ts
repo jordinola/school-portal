@@ -16,6 +16,7 @@ export interface Course {
   /** @deprecated replaced by departmentId */
   department?: string | { departmentId: number; departmentName: string };
   schoolLevelId?: number;
+  schoolLevel?: { schoolLevelId: number; name: string; type: string };
   departmentId?: number;
   isMandatory: boolean;
   status: 'Active' | 'Inactive';

@@ -23,7 +23,7 @@ export default function CourseOverviewTab({ course }: Props) {
       )}
       <div className="grid grid-cols-2 gap-4">
         <InfoTile label="Department" value={deptName} />
-        <InfoTile label="School Level" value={course.schoolLevelId !== undefined ? String(course.schoolLevelId) : '—'} />
+        <InfoTile label="School Level" value={course.schoolLevel?.name ?? (course.schoolLevelId !== undefined ? String(course.schoolLevelId) : '—')} />
       </div>
     </div>
   );

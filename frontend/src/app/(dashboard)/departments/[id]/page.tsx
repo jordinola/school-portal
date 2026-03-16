@@ -87,7 +87,6 @@ export default function DepartmentDetailPage({ params }: Props) {
 
       <DepartmentCoursesTable
         courses={department.courses}
-        departmentId={department.departmentId}
         isAdmin={isAdmin}
         onAddCourse={() => { setEditCourse(null); setShowCourseForm(true); }}
         onEditCourse={(c) => { setEditCourse(c); setShowCourseForm(true); }}

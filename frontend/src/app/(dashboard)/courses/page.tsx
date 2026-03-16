@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, Suspense } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'next/navigation';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import CourseForm from './CourseForm';
@@ -11,10 +12,11 @@ import type { Course } from '@/types/course';
 
 interface Department { departmentId: number; departmentName: string }
 
-export default function CoursesPage() {
+function CoursesPageContent() {
   const { t } = useTranslation('courses');
   const { user } = useAuthStore();
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
+  const searchParams = useSearchParams();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -24,6 +26,7 @@ export default function CoursesPage() {
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [gradeLevelFilter, setGradeLevelFilter] = useState(searchParams.get('gradeLevelId') ?? '');
 
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<Course | null>(null);
@@ -36,6 +39,7 @@ export default function CoursesPage() {
       const params: Record<string, string> = {};
       if (deptFilter) params.departmentId = deptFilter;
       if (statusFilter) params.status = statusFilter;
+      if (gradeLevelFilter) params.gradeLevelId = gradeLevelFilter;
 
       const [coursesRes, deptRes] = await Promise.all([
         apiClient.get<{ data: Course[] }>('/api/courses', { params }),
@@ -48,7 +52,7 @@ export default function CoursesPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [deptFilter, statusFilter, t]);
+  }, [deptFilter, statusFilter, gradeLevelFilter, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -202,4 +206,8 @@ export default function CoursesPage() {
       )}
     </div>
   );
+}
+
+export default function CoursesPage() {
+  return <Suspense><CoursesPageContent /></Suspense>;
 }
