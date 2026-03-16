@@ -122,16 +122,32 @@ export default function GradeLevelsPage() {
           <p className="text-text-muted">{t('noGradeLevels')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {gradeLevels.map((gl) => (
-            <GradeLevelCard
-              key={gl.gradeLevelId}
-              gradeLevel={gl}
-              selectedYearId={selectedYearId}
-              isAdmin={isAdmin && !isReadOnly}
-              onEdit={(g) => { setEditTarget(g); setShowForm(true); }}
-              onDelete={(g) => setDeleteTarget(g)}
-            />
+        <div className="space-y-8">
+          {Array.from(
+            gradeLevels.reduce((map, gl) => {
+              const key = gl.schoolLevel.name;
+              if (!map.has(key)) map.set(key, []);
+              map.get(key)!.push(gl);
+              return map;
+            }, new Map<string, typeof gradeLevels>())
+          ).map(([schoolLevelName, levels]) => (
+            <div key={schoolLevelName}>
+              <h2 className="text-base font-semibold text-text-primary mb-3 pb-2 border-b border-border-subtle">
+                {schoolLevelName}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {levels.map((gl) => (
+                  <GradeLevelCard
+                    key={gl.gradeLevelId}
+                    gradeLevel={gl}
+                    selectedYearId={selectedYearId}
+                    isAdmin={isAdmin && !isReadOnly}
+                    onEdit={(g) => { setEditTarget(g); setShowForm(true); }}
+                    onDelete={(g) => setDeleteTarget(g)}
+                  />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       )}

@@ -54,11 +54,12 @@ export default function GradeLevelForm({ gradeLevel, onSuccess, onClose }: Props
   });
 
   useEffect(() => {
+    if (isEdit) return;
     apiClient
       .get<{ data: SchoolLevel[] }>('/api/school-levels')
       .then((res) => setSchoolLevels(res.data.data))
       .catch(() => setErrorMessage('Failed to load school levels'));
-  }, []);
+  }, [isEdit]);
 
   const onSubmit = async (values: FormValues) => {
     setErrorMessage(null);
@@ -95,19 +96,29 @@ export default function GradeLevelForm({ gradeLevel, onSuccess, onClose }: Props
 
           <div>
             <label className="block text-sm font-medium text-text-primary mb-1">
-              School Level <span className="text-red-500">*</span>
+              School Level {!isEdit && <span className="text-red-500">*</span>}
             </label>
-            <select
-              {...register('schoolLevelId', { valueAsNumber: true })}
-              disabled={isEdit}
-              className="w-full rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
-            >
-              <option value="">Select school level</option>
-              {schoolLevels.map((sl) => (
-                <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
-              ))}
-            </select>
-            {errors.schoolLevelId && <p className="text-xs text-red-500 mt-1">{errors.schoolLevelId.message}</p>}
+            {isEdit ? (
+              <>
+                <input type="hidden" {...register('schoolLevelId', { valueAsNumber: true })} />
+                <p className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-secondary">
+                  {gradeLevel.schoolLevel.name}
+                </p>
+              </>
+            ) : (
+              <>
+                <select
+                  {...register('schoolLevelId', { valueAsNumber: true })}
+                  className="w-full rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">Select school level</option>
+                  {schoolLevels.map((sl) => (
+                    <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
+                  ))}
+                </select>
+                {errors.schoolLevelId && <p className="text-xs text-red-500 mt-1">{errors.schoolLevelId.message}</p>}
+              </>
+            )}
           </div>
 
           <div>
