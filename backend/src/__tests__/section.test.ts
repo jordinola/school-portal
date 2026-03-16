@@ -130,27 +130,37 @@ describe('Section Service', () => {
   });
 
   describe('assignStudent', () => {
-    it('should create a history record for the student in the section', async () => {
+    it('should update the sectionId when student is enrolled in a different section', async () => {
       const mockSection = { sectionId: 2, academicYearId: 1 };
+      const existingHistory = { historyId: 99, sectionId: 7 }; // different section
+      const updated = { historyId: 99, studentId: 5, sectionId: 2, academicYearId: 1, status: 'InProgress' };
       (prisma.section.findUnique as jest.Mock).mockResolvedValue(mockSection);
-      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(null);
-      const mockHistory = { historyId: 1, studentId: 5, sectionId: 2, academicYearId: 1, status: 'InProgress' };
-      (prisma.studentGradeLevelHistory.create as jest.Mock).mockResolvedValue(mockHistory);
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(existingHistory);
+      (prisma.studentGradeLevelHistory.update as jest.Mock).mockResolvedValue(updated);
 
       const result = await sectionService.assignStudent(2, 5);
 
-      expect(result).toEqual(mockHistory);
-      expect(prisma.studentGradeLevelHistory.create).toHaveBeenCalledWith(
+      expect(result).toEqual(updated);
+      expect(prisma.studentGradeLevelHistory.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ studentId: 5, sectionId: 2, status: 'InProgress' }),
+          where: { historyId: 99 },
+          data: { sectionId: 2 },
         })
       );
     });
 
-    it('should throw 409 if student already has a history record for that academic year', async () => {
+    it('should throw 400 if student has no enrollment for this academic year', async () => {
       const mockSection = { sectionId: 2, academicYearId: 1 };
       (prisma.section.findUnique as jest.Mock).mockResolvedValue(mockSection);
-      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue({ historyId: 99 });
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(null);
+
+      await expect(sectionService.assignStudent(2, 5)).rejects.toMatchObject({ statusCode: 400 });
+    });
+
+    it('should throw 409 if student is already in this exact section', async () => {
+      const mockSection = { sectionId: 2, academicYearId: 1 };
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue(mockSection);
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue({ historyId: 99, sectionId: 2 });
 
       await expect(sectionService.assignStudent(2, 5)).rejects.toMatchObject({ statusCode: 409 });
     });

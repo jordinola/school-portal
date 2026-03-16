@@ -68,8 +68,7 @@ export default function StudentAssignmentModal({
     } catch (err) {
       const axiosError = err as { response?: { status?: number; data?: { error?: string } } };
       if (axiosError.response?.status === 409) {
-        setError('Student was already assigned — refreshing list');
-        // Refresh eligible list
+        setError('Student is already assigned to this section — refreshing list');
         const res = await apiClient.get<{ data: EligibleStudent[] }>(`/api/grade-levels/${gradeLevelId}/eligible-students`, { params: { academicYearId } });
         setStudents(res.data.data);
         setFiltered(res.data.data);
@@ -111,7 +110,7 @@ export default function StudentAssignmentModal({
             <div className="flex justify-center py-10"><Spinner size="md" /></div>
           ) : filtered.length === 0 ? (
             <div className="px-6 py-10 text-center text-sm text-text-muted">
-              No eligible enrolled students for this grade level and year.
+              No enrolled students available. Students must be enrolled via the student detail page first.
             </div>
           ) : (
             <ul className="divide-y divide-border-subtle">

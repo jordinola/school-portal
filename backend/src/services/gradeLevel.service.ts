@@ -78,12 +78,23 @@ export async function remove(id: number) {
 }
 
 export async function findEligibleStudents(gradeLevelId: number, academicYearId: number) {
-  // gradeLevelId reserved for when enrollment module enforces grade-level matching
-  void gradeLevelId;
+  // Resolve the section IDs that belong to this grade level for this year
+  const sections = await prisma.section.findMany({
+    where: { gradeLevelId, academicYearId },
+    select: { sectionId: true },
+  });
+  const gradeLevelSectionIds = sections.map((s) => s.sectionId);
+
+  // Return students who:
+  //   - are enrolled in this academic year (have a history record for it)
+  //   - are NOT already assigned to a section in this grade level
   return prisma.student.findMany({
     where: {
       status: 'Active',
-      gradeLevelHistories: { none: { academicYearId } },
+      gradeLevelHistories: {
+        some: { academicYearId },
+        none: { sectionId: { in: gradeLevelSectionIds } },
+      },
     },
     include: {
       user: { select: { firstName: true, lastName: true } },
