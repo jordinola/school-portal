@@ -3,9 +3,13 @@ import { AcademicYearStatus, Prisma } from '@prisma/client';
 
 // ── Shared error factory ──────────────────────────────────────────────────────
 
-function makeError(message: string, statusCode: number): Error {
-  const err = new Error(message);
-  (err as Error & { statusCode: number }).statusCode = statusCode;
+interface AppError extends Error {
+  statusCode: number;
+}
+
+function makeError(message: string, statusCode: number): AppError {
+  const err = new Error(message) as AppError;
+  err.statusCode = statusCode;
   return err;
 }
 
@@ -105,8 +109,8 @@ export async function update(id: number, data: UpdateAcademicYearInput) {
     where: { academicYearId: id },
     data: {
       yearName: data.yearName,
-      startDate: data.startDate ? new Date(data.startDate) : undefined,
-      endDate: data.endDate ? new Date(data.endDate) : undefined,
+      startDate: data.startDate ? start : undefined,
+      endDate: data.endDate ? end : undefined,
     },
     select: listSelect,
   });
@@ -127,14 +131,14 @@ export async function activate(id: number) {
   if (year.status !== AcademicYearStatus.Planned) {
     throw makeError('This academic year cannot be activated', 400);
   }
-  const activeYear = await prisma.academicYear.findFirst({
-    where: { status: AcademicYearStatus.Active },
-  });
-  if (activeYear) {
-    throw makeError('Complete the current active year before activating a new one', 409);
-  }
 
   return prisma.$transaction(async (tx) => {
+    const activeYear = await tx.academicYear.findFirst({
+      where: { status: AcademicYearStatus.Active },
+    });
+    if (activeYear) {
+      throw makeError('Complete the current active year before activating a new one', 409);
+    }
     await tx.academicYear.updateMany({ data: { isCurrent: false } });
     return tx.academicYear.update({
       where: { academicYearId: id },
@@ -197,8 +201,8 @@ export async function updateTerm(termId: number, academicYearId: number, data: U
     where: { termId },
     data: {
       termName: data.termName,
-      startDate: data.startDate ? new Date(data.startDate) : undefined,
-      endDate: data.endDate ? new Date(data.endDate) : undefined,
+      startDate: data.startDate ? start : undefined,
+      endDate: data.endDate ? end : undefined,
     },
   });
 }
