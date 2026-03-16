@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import DepartmentCoursesTable from './DepartmentCoursesTable';
+import CourseForm from '../../courses/CourseForm';
+import DeleteCourseModal from '../../courses/DeleteCourseModal';
 import type { DepartmentDetail, DepartmentCourse } from '@/types/department';
 
 interface Props { params: Promise<{ id: string }> }
@@ -26,10 +28,10 @@ export default function DepartmentDetailPage({ params }: Props) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Course modal state — wired to CourseForm/DeleteCourseModal in Chunk 3
-  const [, setShowCourseForm] = useState(false);
-  const [, setEditCourse] = useState<DepartmentCourse | null>(null);
-  const [, setDeleteCourse] = useState<DepartmentCourse | null>(null);
+  // Course modal state
+  const [showCourseForm, setShowCourseForm] = useState(false);
+  const [editCourse, setEditCourse] = useState<DepartmentCourse | null>(null);
+  const [deleteCourse, setDeleteCourse] = useState<DepartmentCourse | null>(null);
 
   const load = async () => {
     setIsLoading(true);
@@ -92,7 +94,42 @@ export default function DepartmentDetailPage({ params }: Props) {
         onDeleteCourse={(c) => setDeleteCourse(c)}
       />
 
-      {/* CourseForm and DeleteCourseModal wired in Task 13 (Chunk 3) */}
+      {showCourseForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => { setShowCourseForm(false); setEditCourse(null); }} />
+          <div className="relative z-10 w-full max-w-lg max-h-[90vh] flex flex-col bg-bg-surface rounded-xl shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+              <h2 className="text-lg font-semibold text-text-primary">{editCourse ? 'Edit Course' : 'Add Course'}</h2>
+              <button type="button" onClick={() => { setShowCourseForm(false); setEditCourse(null); }} className="text-text-secondary hover:text-text-primary">✕</button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+              <CourseForm
+                course={editCourse ? {
+                  courseId: editCourse.courseId,
+                  courseCode: editCourse.courseCode,
+                  courseName: editCourse.courseName,
+                  status: editCourse.status,
+                  credits: editCourse.credits,
+                  isMandatory: editCourse.isMandatory,
+                  schoolLevelId: undefined,
+                  departmentId: department.departmentId,
+                } : undefined}
+                defaultDepartmentId={department.departmentId}
+                onSuccess={() => { setShowCourseForm(false); setEditCourse(null); load(); }}
+                onCancel={() => { setShowCourseForm(false); setEditCourse(null); }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteCourse && (
+        <DeleteCourseModal
+          course={deleteCourse}
+          onSuccess={() => { setDeleteCourse(null); load(); }}
+          onClose={() => setDeleteCourse(null)}
+        />
+      )}
     </div>
   );
 }
