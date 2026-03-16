@@ -5,7 +5,7 @@
   "current": "(Current)",
   "loadError": "Failed to load grade levels. Please try again.",
   "noGradeLevels": "No grade levels found.",
-  "readOnlyBanner": "Viewing {{yearName}} — this year is read-only. Select the active year to make changes.",
+  "readOnlyBanner": "Viewing {{yearName}} — completed years are read-only.",
   "sectionSingular": "section",
   "sectionPlural": "sections",
   "thisYear": "this year",

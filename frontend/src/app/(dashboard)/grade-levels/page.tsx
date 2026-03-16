@@ -33,7 +33,7 @@ export default function GradeLevelsPage() {
   const selectedYearId = searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : null;
 
   const selectedYear = academicYears.find((y) => y.academicYearId === selectedYearId) ?? null;
-  const isReadOnly = selectedYear !== null && selectedYear.status !== 'Active';
+  const isReadOnly = selectedYear?.status === 'Completed';
 
   const setYear = (yearId: number) => {
     const params = new URLSearchParams(searchParams.toString());

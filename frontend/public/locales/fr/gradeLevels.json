@@ -5,7 +5,7 @@
   "current": "(Actuel)",
   "loadError": "Impossible de charger les niveaux de classe. Veuillez réessayer.",
   "noGradeLevels": "Aucun niveau de classe trouvé.",
-  "readOnlyBanner": "Consultation de {{yearName}} — cette année est en lecture seule. Sélectionnez l'année active pour effectuer des modifications.",
+  "readOnlyBanner": "Consultation de {{yearName}} — les années terminées sont en lecture seule.",
   "sectionSingular": "section",
   "sectionPlural": "sections",
   "thisYear": "cette année",

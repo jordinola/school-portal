@@ -5,7 +5,7 @@
   "current": "(Actual)",
   "loadError": "Error al cargar los niveles de grado. Por favor, inténtalo de nuevo.",
   "noGradeLevels": "No se encontraron niveles de grado.",
-  "readOnlyBanner": "Visualizando {{yearName}} — este año es de solo lectura. Selecciona el año activo para realizar cambios.",
+  "readOnlyBanner": "Visualizando {{yearName}} — los años completados son de solo lectura.",
   "sectionSingular": "sección",
   "sectionPlural": "secciones",
   "thisYear": "este año",
