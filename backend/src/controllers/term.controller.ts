@@ -13,15 +13,6 @@ export async function getAll(req: Request, res: Response, next: NextFunction): P
   }
 }
 
-export async function createTerm(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const term = await termService.create(req.body as termService.CreateTermInput);
-    res.status(201).json({ data: term });
-  } catch (error: unknown) {
-    next(error);
-  }
-}
-
 export async function setCurrentTerm(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);
