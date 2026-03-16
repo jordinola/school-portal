@@ -14,6 +14,7 @@ export default function Sidebar() {
     { href: "/teachers", label: t('teachers'), icon: "👨‍🏫" },
     { href: "/courses", label: t('courses'), icon: "📚" },
     { href: "/grade-levels", label: t('gradeLevels'), icon: "🏷️" },
+    { href: "/academic-years", label: t('academicYears'), icon: "📆" },
     { href: "/attendance", label: t('attendance'), icon: "✅" },
     { href: "/grades", label: t('grades'), icon: "📊" },
     { href: "/announcements", label: t('announcements'), icon: "📢" },
