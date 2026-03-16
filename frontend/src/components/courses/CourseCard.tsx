@@ -27,7 +27,9 @@ export function CourseCard({ course }: CourseCardProps) {
 
       {/* Department & grade level */}
       <div className="mt-1 space-y-0.5 text-sm text-text-muted">
-        {course.department && <p>{course.department}</p>}
+        {course.department && (
+          <p>{typeof course.department === 'string' ? course.department : course.department.departmentName}</p>
+        )}
         {course.gradeLevel && (
           <p>
             {t('gradeLevel')}: <span className="font-medium text-text-secondary">{course.gradeLevel}</span>

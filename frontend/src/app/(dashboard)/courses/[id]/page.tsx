@@ -111,7 +111,9 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
             </span>
             <h1 className="mt-2 text-2xl font-bold text-text-primary">{course.courseName}</h1>
             {course.department && (
-              <p className="mt-1 text-sm text-text-muted">{course.department}</p>
+              <p className="mt-1 text-sm text-text-muted">
+                {typeof course.department === 'string' ? course.department : course.department.departmentName}
+              </p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
