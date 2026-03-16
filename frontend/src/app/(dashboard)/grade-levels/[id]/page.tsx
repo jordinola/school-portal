@@ -36,6 +36,9 @@ export default function GradeLevelDetailPage() {
 
   const selectedYearId = searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : null;
 
+  const selectedYear = academicYears.find((y) => y.academicYearId === selectedYearId) ?? null;
+  const isReadOnly = selectedYear !== null && selectedYear.status !== 'Active';
+
   const setYear = (yearId: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('year', String(yearId));
@@ -161,7 +164,7 @@ export default function GradeLevelDetailPage() {
               </option>
             ))}
           </select>
-          {isAdmin && selectedYearId && (
+          {isAdmin && selectedYearId && !isReadOnly && (
             <button
               type="button"
               onClick={() => { setEditSection(null); setShowSectionForm(true); }}
@@ -173,13 +176,19 @@ export default function GradeLevelDetailPage() {
         </div>
       </div>
 
+      {isReadOnly && selectedYear && (
+        <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
+          Viewing {selectedYear.yearName} — this year is read-only.
+        </div>
+      )}
+
       {/* Sections */}
       {selectedYearId ? (
         <SectionList
           gradeLevelId={gradeLevelId}
           academicYearId={selectedYearId}
           sections={sections}
-          isAdmin={isAdmin}
+          isAdmin={isAdmin && !isReadOnly}
           onEditSection={(s) => { setEditSection(s); setShowSectionForm(true); }}
           onDeleteSection={(s) => { setDeleteSection(s); setDeleteError(null); }}
           onRefresh={refreshSections}
@@ -191,7 +200,7 @@ export default function GradeLevelDetailPage() {
       )}
 
       {/* Section form modal */}
-      {showSectionForm && selectedYearId && (
+      {showSectionForm && selectedYearId && !isReadOnly && (
         <SectionForm
           gradeLevelId={gradeLevelId}
           academicYearId={selectedYearId}

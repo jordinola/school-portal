@@ -30,6 +30,9 @@ export default function GradeLevelsPage() {
 
   const selectedYearId = searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : null;
 
+  const selectedYear = academicYears.find((y) => y.academicYearId === selectedYearId) ?? null;
+  const isReadOnly = selectedYear !== null && selectedYear.status !== 'Active';
+
   const setYear = (yearId: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('year', String(yearId));
@@ -99,7 +102,7 @@ export default function GradeLevelsPage() {
               </option>
             ))}
           </select>
-          {isAdmin && (
+          {isAdmin && !isReadOnly && (
             <button
               type="button"
               onClick={() => { setEditTarget(null); setShowForm(true); }}
@@ -110,6 +113,12 @@ export default function GradeLevelsPage() {
           )}
         </div>
       </div>
+
+      {isReadOnly && selectedYear && (
+        <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
+          Viewing {selectedYear.yearName} — this year is read-only. Select the active year to make changes.
+        </div>
+      )}
 
       {error && <Alert variant="error" message={error} />}
 
@@ -126,7 +135,7 @@ export default function GradeLevelsPage() {
               key={gl.gradeLevelId}
               gradeLevel={gl}
               selectedYearId={selectedYearId}
-              isAdmin={isAdmin}
+              isAdmin={isAdmin && !isReadOnly}
               onEdit={(g) => { setEditTarget(g); setShowForm(true); }}
               onDelete={(g) => setDeleteTarget(g)}
             />
