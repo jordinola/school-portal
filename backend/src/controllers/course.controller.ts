@@ -7,6 +7,7 @@ export async function getAll(req: Request, res: Response, next: NextFunction): P
       status: req.query['status'] as string | undefined,
       schoolLevelId: req.query['schoolLevelId'] ? parseInt(req.query['schoolLevelId'] as string, 10) : undefined,
       departmentId: req.query['departmentId'] ? parseInt(req.query['departmentId'] as string, 10) : undefined,
+      gradeLevelId: req.query['gradeLevelId'] ? parseInt(req.query['gradeLevelId'] as string, 10) : undefined,
     };
     const courses = await courseService.findAll(filters);
     res.json({ data: courses });

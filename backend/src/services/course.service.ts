@@ -27,6 +27,7 @@ export interface CourseFilters {
   status?: string;
   schoolLevelId?: number;
   departmentId?: number;
+  gradeLevelId?: number;
 }
 
 const courseSelect = {
@@ -47,13 +48,19 @@ const courseSelect = {
 } as const;
 
 export async function findAll(filters?: CourseFilters) {
-  const where: { status?: CourseStatus; schoolLevelId?: number; departmentId?: number } = {};
+  const where: {
+    status?: CourseStatus;
+    schoolLevelId?: number;
+    departmentId?: number;
+    gradeLevels?: { some: { gradeLevelId: number } };
+  } = {};
 
   if (filters?.status) {
     where.status = filters.status as CourseStatus;
   }
   if (filters?.schoolLevelId) where.schoolLevelId = filters.schoolLevelId;
   if (filters?.departmentId) where.departmentId = filters.departmentId;
+  if (filters?.gradeLevelId) where.gradeLevels = { some: { gradeLevelId: filters.gradeLevelId } };
 
   return prisma.course.findMany({ where, select: courseSelect });
 }
@@ -61,7 +68,18 @@ export async function findAll(filters?: CourseFilters) {
 export async function findById(id: number) {
   return prisma.course.findUnique({
     where: { courseId: id },
-    select: courseSelect,
+    select: {
+      ...courseSelect,
+      gradeLevels: {
+        include: {
+          gradeLevel: { include: { schoolLevel: true } },
+        },
+        orderBy: [
+          { gradeLevel: { schoolLevel: { schoolLevelId: 'asc' } } },
+          { gradeLevel: { levelNumber: 'asc' } },
+        ],
+      },
+    },
   });
 }
 
