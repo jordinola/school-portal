@@ -1,0 +1,15 @@
+{
+  "title": "Niveles de Grado",
+  "subtitle": "Administra los niveles de grado y sus secciones",
+  "selectYear": "Seleccionar año",
+  "current": "(Actual)",
+  "loadError": "Error al cargar los niveles de grado. Por favor, inténtalo de nuevo.",
+  "noGradeLevels": "No se encontraron niveles de grado.",
+  "readOnlyBanner": "Visualizando {{yearName}} — los años completados son de solo lectura.",
+  "sectionSingular": "sección",
+  "sectionPlural": "secciones",
+  "thisYear": "este año",
+  "manageSections": "Gestionar secciones",
+  "edit": "Editar",
+  "delete": "Eliminar"
+}

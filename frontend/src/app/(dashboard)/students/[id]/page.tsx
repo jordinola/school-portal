@@ -27,12 +27,17 @@ const STATUS_COLORS: Record<string, BadgeVariant> = {
 };
 
 interface GradeHistoryEntry {
-  historyId: number; status: string;
+  historyId: number;
+  status: string;
   academicYear: { yearName: string };
-  schoolLevel?: { name: string } | null;
-  gradeLevel: { name: string };
-  section?: { sectionName: string } | null;
-  tutor?: { user: { firstName: string; lastName: string } } | null;
+  section: {
+    sectionName: string;
+    gradeLevel: {
+      levelName: string;
+      schoolLevel: { name: string };
+    };
+    tutor: { user: { firstName: string; lastName: string } } | null;
+  } | null;
 }
 interface PeriodGrade {
   periodGradeId: number; numericGrade: number;

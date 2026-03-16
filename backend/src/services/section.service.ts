@@ -134,15 +134,21 @@ export async function assignStudent(sectionId: number, studentId: number) {
   const existing = await prisma.studentGradeLevelHistory.findFirst({
     where: { studentId, academicYearId: section.academicYearId },
   });
-  if (existing) throw makeError('Student already assigned to a section for this academic year', 409);
 
-  return prisma.studentGradeLevelHistory.create({
-    data: {
-      studentId,
-      sectionId,
-      academicYearId: section.academicYearId,
-      status: 'InProgress',
-    },
+  if (!existing) {
+    throw makeError(
+      'Student is not enrolled for this academic year. Enroll them first via the student detail page.',
+      400,
+    );
+  }
+
+  if (existing.sectionId === sectionId) {
+    throw makeError('Student is already assigned to this section', 409);
+  }
+
+  return prisma.studentGradeLevelHistory.update({
+    where: { historyId: existing.historyId },
+    data: { sectionId },
     include: studentHistoryInclude,
   });
 }

@@ -16,10 +16,14 @@ interface GradeHistoryEntry {
   historyId: number;
   status: string;
   academicYear: { yearName: string };
-  schoolLevel?: { name: string } | null;
-  gradeLevel: { name: string };
-  section?: { sectionName: string } | null;
-  tutor?: { user: { firstName: string; lastName: string } } | null;
+  section: {
+    sectionName: string;
+    gradeLevel: {
+      levelName: string;
+      schoolLevel: { name: string };
+    };
+    tutor: { user: { firstName: string; lastName: string } } | null;
+  } | null;
 }
 
 interface Props {
@@ -82,17 +86,17 @@ export function AcademicHistoryTab({ gradeHistory, loading, error }: Props) {
                   {entry.academicYear.yearName}
                 </td>
                 <td className="px-4 py-3 text-sm text-text-secondary">
-                  {entry.schoolLevel?.name ?? '—'}
+                  {entry.section?.gradeLevel?.schoolLevel?.name ?? '—'}
                 </td>
                 <td className="px-4 py-3 text-sm text-text-primary">
-                  {entry.gradeLevel.name}
+                  {entry.section?.gradeLevel?.levelName ?? '—'}
                 </td>
                 <td className="px-4 py-3 text-sm text-text-secondary">
                   {entry.section?.sectionName ?? '—'}
                 </td>
                 <td className="px-4 py-3 text-sm text-text-secondary">
-                  {entry.tutor
-                    ? `${entry.tutor.user.firstName} ${entry.tutor.user.lastName}`
+                  {entry.section?.tutor
+                    ? `${entry.section.tutor.user.firstName} ${entry.section.tutor.user.lastName}`
                     : '—'}
                 </td>
                 <td className="px-4 py-3">

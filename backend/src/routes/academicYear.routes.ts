@@ -8,8 +8,18 @@ const router: IRouter = Router();
 // IMPORTANT: /current must come before /:id to avoid route conflicts
 router.get('/current', authenticate, academicYearController.getCurrent);
 
+// Academic year CRUD
 router.get('/', authenticate, academicYearController.getAll);
+router.get('/:id', authenticate, academicYearController.getById);
 router.post('/', authenticate, authorize('Administrator'), academicYearController.createAcademicYear);
 router.put('/:id', authenticate, authorize('Administrator'), academicYearController.updateAcademicYear);
+router.delete('/:id', authenticate, authorize('Administrator'), academicYearController.deleteAcademicYear);
+router.patch('/:id/activate', authenticate, authorize('Administrator'), academicYearController.activateAcademicYear);
+
+// Nested term routes
+router.get('/:id/terms', authenticate, academicYearController.getTermsByYear);
+router.post('/:id/terms', authenticate, authorize('Administrator'), academicYearController.createTermForYear);
+router.put('/:id/terms/:termId', authenticate, authorize('Administrator'), academicYearController.updateTermForYear);
+router.delete('/:id/terms/:termId', authenticate, authorize('Administrator'), academicYearController.deleteTermForYear);
 
 export default router;

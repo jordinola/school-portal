@@ -1,0 +1,15 @@
+{
+  "title": "Grade Levels",
+  "subtitle": "Manage grade levels and their sections",
+  "selectYear": "Select year",
+  "current": "(Current)",
+  "loadError": "Failed to load grade levels. Please try again.",
+  "noGradeLevels": "No grade levels found.",
+  "readOnlyBanner": "Viewing {{yearName}} — completed years are read-only.",
+  "sectionSingular": "section",
+  "sectionPlural": "sections",
+  "thisYear": "this year",
+  "manageSections": "Manage sections",
+  "edit": "Edit",
+  "delete": "Delete"
+}

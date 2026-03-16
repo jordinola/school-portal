@@ -51,4 +51,5 @@ export interface AcademicYear {
   academicYearId: number;
   yearName: string;
   isCurrent: boolean;
+  status: 'Active' | 'Completed' | 'Planned';
 }

@@ -106,18 +106,26 @@ describe('GradeLevel Service', () => {
   });
 
   describe('findEligibleStudents', () => {
-    it('should return active students without a history record for the given academicYearId', async () => {
+    it('should return enrolled students not yet assigned to this grade level', async () => {
+      const mockSections = [{ sectionId: 10 }, { sectionId: 11 }];
       const mockStudents = [{ studentId: 1, studentNumber: 'STU-001', status: 'Active', user: { firstName: 'Ana', lastName: 'Lopez' } }];
+      (prisma.section.findMany as jest.Mock).mockResolvedValue(mockSections);
       (prisma.student.findMany as jest.Mock).mockResolvedValue(mockStudents);
 
       const result = await gradeLevelService.findEligibleStudents(1, 3);
 
       expect(result).toEqual(mockStudents);
+      expect(prisma.section.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { gradeLevelId: 1, academicYearId: 3 } })
+      );
       expect(prisma.student.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
             status: 'Active',
-            gradeLevelHistories: { none: { academicYearId: 3 } },
+            gradeLevelHistories: {
+              some: { academicYearId: 3 },
+              none: { sectionId: { in: [10, 11] } },
+            },
           }),
         })
       );
