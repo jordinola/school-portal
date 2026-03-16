@@ -70,7 +70,7 @@ No new endpoints needed.
 ### Courses
 
 **Modified behavior:**
-- `GET /api/courses` — add filter support for `?gradeLevelId`
+- `GET /api/courses` — already supports `?departmentId`, `?schoolLevelId`, `?status` filters; add new filter support for `?gradeLevelId`
 - `GET /api/courses/:id` — response includes `gradeLevels[]` array
 
 **New endpoints:**
@@ -143,12 +143,13 @@ departments/
 - Description and head info
 - Courses table: course name, code, status, credits — with Edit/Delete per row and "+ Add Course" button
 - Adding a course from here pre-fills the department field
+- `CourseForm` and `DeleteCourseModal` are shared from `courses/` — not duplicated here
 
 **Components:**
 ```
 departments/[id]/
 ├── page.tsx
-└── DepartmentCoursesTable.tsx
+└── DepartmentCoursesTable.tsx   # Uses shared CourseForm + DeleteCourseModal from courses/
 ```
 
 ---
@@ -242,10 +243,10 @@ interface CourseSummary {
 interface CourseDetail extends CourseSummary {
   description?: string;
   schoolLevel?: { schoolLevelId: number; name: string; type: string };
-  gradeLevels: CourseGradeLevel[];
+  gradeLevels: GradeLevelSummary[];
 }
 
-interface CourseGradeLevel {
+interface GradeLevelSummary {
   gradeLevelId: number;
   levelName: string;
   levelNumber: number;
