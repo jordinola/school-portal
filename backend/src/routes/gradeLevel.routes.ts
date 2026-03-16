@@ -7,6 +7,7 @@ const router: IRouter = Router();
 
 router.get('/', authenticate, gradeLevelController.getAll);
 router.get('/:id/eligible-students', authenticate, authorize('Administrator'), gradeLevelController.getEligibleStudents);
+router.get('/:id/courses', authenticate, gradeLevelController.getCourses);
 router.get('/:id', authenticate, gradeLevelController.getById);
 router.post('/', authenticate, authorize('Administrator'), gradeLevelController.create);
 router.put('/:id', authenticate, authorize('Administrator'), gradeLevelController.update);
