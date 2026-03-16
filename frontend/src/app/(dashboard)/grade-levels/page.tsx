@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import { Spinner } from '@/components/ui/Spinner';
@@ -12,6 +13,7 @@ import DeleteGradeLevelModal from './DeleteGradeLevelModal';
 import type { GradeLevel, AcademicYear } from '@/types/gradeLevel';
 
 export default function GradeLevelsPage() {
+  const { t } = useTranslation('gradeLevels');
   const { user } = useAuthStore();
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
@@ -59,7 +61,7 @@ export default function GradeLevelsPage() {
         if (current) setYear(current.academicYearId);
       }
     } catch {
-      setError('Failed to load grade levels. Please try again.');
+      setError(t('loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -86,8 +88,8 @@ export default function GradeLevelsPage() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Grade Levels</h1>
-          <p className="text-sm text-text-muted mt-0.5">Manage grade levels and their sections</p>
+          <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
+          <p className="text-sm text-text-muted mt-0.5">{t('subtitle')}</p>
         </div>
         <div className="flex items-center gap-3">
           <select
@@ -95,28 +97,19 @@ export default function GradeLevelsPage() {
             onChange={(e) => setYear(Number(e.target.value))}
             className="rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
           >
-            <option value="">Select year</option>
+            <option value="">{t('selectYear')}</option>
             {academicYears.map((y) => (
               <option key={y.academicYearId} value={y.academicYearId}>
-                {y.yearName}{y.isCurrent ? ' (Current)' : ''}
+                {y.yearName}{y.isCurrent ? ` ${t('current')}` : ''}
               </option>
             ))}
           </select>
-          {isAdmin && !isReadOnly && (
-            <button
-              type="button"
-              onClick={() => { setEditTarget(null); setShowForm(true); }}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
-            >
-              + Add Grade Level
-            </button>
-          )}
         </div>
       </div>
 
       {isReadOnly && selectedYear && (
         <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
-          Viewing {selectedYear.yearName} — this year is read-only. Select the active year to make changes.
+          {t('readOnlyBanner', { yearName: selectedYear.yearName })}
         </div>
       )}
 
@@ -126,7 +119,7 @@ export default function GradeLevelsPage() {
         <div className="flex justify-center py-20"><Spinner size="lg" /></div>
       ) : gradeLevels.length === 0 ? (
         <div className="bg-bg-surface rounded-xl border border-border-subtle shadow-sm p-12 text-center">
-          <p className="text-text-muted">No grade levels found.</p>
+          <p className="text-text-muted">{t('noGradeLevels')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

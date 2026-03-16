@@ -1,0 +1,15 @@
+{
+  "title": "Niveaux de classe",
+  "subtitle": "Gérez les niveaux de classe et leurs sections",
+  "selectYear": "Sélectionner l'année",
+  "current": "(Actuel)",
+  "loadError": "Impossible de charger les niveaux de classe. Veuillez réessayer.",
+  "noGradeLevels": "Aucun niveau de classe trouvé.",
+  "readOnlyBanner": "Consultation de {{yearName}} — cette année est en lecture seule. Sélectionnez l'année active pour effectuer des modifications.",
+  "sectionSingular": "section",
+  "sectionPlural": "sections",
+  "thisYear": "cette année",
+  "manageSections": "Gérer les sections",
+  "edit": "Modifier",
+  "delete": "Supprimer"
+}
