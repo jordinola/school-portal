@@ -163,7 +163,10 @@ describe('AcademicYear Service', () => {
       const result = await academicYearService.findTermsByYear(1);
       expect(result).toEqual(mock);
       expect(prisma.term.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { academicYearId: 1 } })
+        expect.objectContaining({
+          where: { academicYearId: 1 },
+          orderBy: { startDate: 'asc' },
+        })
       );
     });
   });
