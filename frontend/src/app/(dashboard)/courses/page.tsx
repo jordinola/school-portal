@@ -1,77 +1,76 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
-import { CourseCard } from '@/components/courses/CourseCard';
-import { CourseFilters } from '@/components/courses/CourseFilters';
-import { CourseForm } from '@/components/courses/CourseForm';
-import { SkeletonCard } from '@/components/common/SkeletonCard';
-import { EmptyState } from '@/components/common/EmptyState';
-import { Alert } from '@/components/ui/Alert';
+import CourseForm from './CourseForm';
+import DeleteCourseModal from './DeleteCourseModal';
 import type { Course } from '@/types/course';
 
-type StatusFilter = 'All' | 'Active' | 'Inactive';
-
-const SKELETON_COUNT = 6;
+interface Department { departmentId: number; departmentName: string }
 
 export default function CoursesPage() {
   const { t } = useTranslation('courses');
   const { user } = useAuthStore();
-  const isAdministrator = user?.roles?.includes('Administrator') ?? false;
+  const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
   const [courses, setCourses] = useState<Course[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [deptFilter, setDeptFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
-  useEffect(() => {
-    const fetchCourses = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const params: Record<string, string> = {};
-        if (statusFilter !== 'All') {
-          params.status = statusFilter;
-        }
-        const response = await apiClient.get<{ data: Course[] }>('/api/courses', { params });
-        setCourses(response.data.data);
-      } catch {
-        setError(t('loadError'));
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const [showForm, setShowForm] = useState(false);
+  const [editTarget, setEditTarget] = useState<Course | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Course | null>(null);
 
-    fetchCourses();
-  }, [statusFilter, t, refreshKey]);
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const params: Record<string, string> = {};
+      if (deptFilter) params.departmentId = deptFilter;
+      if (statusFilter) params.status = statusFilter;
 
-  /** Client-side name filter applied on top of the server status filter */
-  const filteredCourses = useMemo(() => {
+      const [coursesRes, deptRes] = await Promise.all([
+        apiClient.get<{ data: Course[] }>('/api/courses', { params }),
+        apiClient.get<{ data: Department[] }>('/api/departments'),
+      ]);
+      setCourses(coursesRes.data.data);
+      setDepartments(deptRes.data.data);
+    } catch {
+      setError(t('loadError'));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [deptFilter, statusFilter, t]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return courses;
     return courses.filter(
-      (c) =>
-        c.courseName.toLowerCase().includes(term) ||
-        c.courseCode.toLowerCase().includes(term)
+      (c) => c.courseName.toLowerCase().includes(term) || c.courseCode.toLowerCase().includes(term)
     );
   }, [courses, search]);
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      {/* Page header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
-        {isAdministrator && (
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
+        </div>
+        {isAdmin && (
           <button
             type="button"
+            onClick={() => { setEditTarget(null); setShowForm(true); }}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
-            onClick={() => setShowForm(true)}
           >
             + {t('addCourse')}
           </button>
@@ -79,82 +78,127 @@ export default function CoursesPage() {
       </div>
 
       {/* Filters */}
-      <CourseFilters
-        search={search}
-        status={statusFilter}
-        onSearchChange={setSearch}
-        onStatusChange={setStatusFilter}
-      />
-
-      {/* Error */}
-      {error && <Alert variant="error" message={error} />}
-
-      {/* Loading skeletons */}
-      {isLoading && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      )}
-
-      {/* Course grid */}
-      {!isLoading && !error && filteredCourses.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredCourses.map((course) => (
-            <CourseCard key={course.courseId} course={course} />
-          ))}
-        </div>
-      )}
-
-      {/* Empty state */}
-      {!isLoading && !error && filteredCourses.length === 0 && (
-        <EmptyState
-          title={t('noCourses')}
-          description={
-            search
-              ? `No courses match "${search}". Try a different search term.`
-              : 'No courses are available for the selected status.'
-          }
+      <div className="flex flex-wrap gap-3">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search courses..."
+          className="rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary w-64"
         />
+        <select
+          value={deptFilter}
+          onChange={(e) => setDeptFilter(e.target.value)}
+          className="rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+        >
+          <option value="">All Departments</option>
+          {departments.map((d) => (
+            <option key={d.departmentId} value={d.departmentId}>{d.departmentName}</option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+        >
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      {error && <p className="text-sm text-red-500">{error}</p>}
+
+      {isLoading ? (
+        <div className="flex justify-center py-20"><p className="text-text-muted">Loading...</p></div>
+      ) : filtered.length === 0 ? (
+        <div className="bg-bg-surface rounded-xl border border-border-subtle p-12 text-center">
+          <p className="text-text-muted">{t('noCourses')}</p>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border-subtle bg-bg-surface shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-border-subtle">
+              <thead className="bg-bg-subtle">
+                <tr>
+                  {['Code', 'Course', 'Department', 'Credits', 'Status', ''].map((h) => (
+                    <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle bg-bg-surface">
+                {filtered.map((course) => {
+                  const deptName = typeof course.department === 'object' && course.department !== null
+                    ? course.department.departmentName
+                    : (course.department as string | undefined) ?? '—';
+                  return (
+                    <tr key={course.courseId} className="hover:bg-bg-subtle transition-colors">
+                      <td className="px-4 py-3 text-sm font-mono text-text-muted">{course.courseCode}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-text-primary">
+                        <Link href={`/courses/${course.courseId}`} className="hover:text-primary-text transition-colors">
+                          {course.courseName}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-text-secondary">{deptName}</td>
+                      <td className="px-4 py-3 text-sm text-text-secondary">{course.credits ?? '—'}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${course.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                          {course.status}
+                        </span>
+                      </td>
+                      {isAdmin && (
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => { setEditTarget(course); setShowForm(true); }}
+                            className="text-xs text-text-secondary hover:text-primary-text mr-3 transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(course)}
+                            className="text-xs text-red-500 hover:text-red-700 transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
-      {/* Add Course modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setShowForm(false)}
-          />
+          <div className="absolute inset-0 bg-black/50" onClick={() => { setShowForm(false); setEditTarget(null); }} />
           <div className="relative z-10 w-full max-w-lg max-h-[90vh] flex flex-col bg-bg-surface rounded-xl shadow-xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
-              <h2 className="text-lg font-semibold text-text-primary">{t('addCourse')}</h2>
-              <button
-                type="button"
-                onClick={() => setShowForm(false)}
-                className="text-text-secondary hover:text-text-primary transition-colors"
-                aria-label="Close"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    fillRule="evenodd"
-                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
+              <h2 className="text-lg font-semibold text-text-primary">{editTarget ? 'Edit Course' : t('addCourse')}</h2>
+              <button type="button" onClick={() => { setShowForm(false); setEditTarget(null); }} className="text-text-secondary hover:text-text-primary">✕</button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-5">
               <CourseForm
-                onSuccess={() => {
-                  setShowForm(false);
-                  setRefreshKey((k) => k + 1);
-                }}
-                onCancel={() => setShowForm(false)}
+                course={editTarget ?? undefined}
+                onSuccess={() => { setShowForm(false); setEditTarget(null); load(); }}
+                onCancel={() => { setShowForm(false); setEditTarget(null); }}
               />
             </div>
           </div>
         </div>
+      )}
+
+      {deleteTarget && (
+        <DeleteCourseModal
+          course={deleteTarget}
+          onSuccess={() => { setDeleteTarget(null); load(); }}
+          onClose={() => setDeleteTarget(null)}
+        />
       )}
     </div>
   );
