@@ -353,7 +353,7 @@ model AcademicYear {
   startDate      DateTime           @map("start_date") @db.Date
   endDate        DateTime           @map("end_date") @db.Date
   isCurrent      Boolean            @default(false) @map("is_current")
-  status         AcademicYearStatus @default(Active) @map("status")
+  status         AcademicYearStatus @default(Planned) @map("status")
 
   terms            Term[]
   sections         Section[]
@@ -478,7 +478,7 @@ model Class {
   sectionId         Int?    @map("section_id")
 
   course        Course           @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
-  term          Term             @relation(fields: [termId], references: [termId], onDelete: Cascade)
+  term          Term             @relation(fields: [termId], references: [termId], onDelete: Restrict)
   teacher       Teacher          @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
   enrollments   Enrollment[]
   assignments   Assignment[]
