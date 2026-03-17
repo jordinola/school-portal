@@ -38,6 +38,7 @@ export default function DepartmentForm({ department, onSuccess, onClose }: Props
   const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [dropdownError, setDropdownError] = useState<string | null>(null);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<FormValues>,
@@ -56,7 +57,7 @@ export default function DepartmentForm({ department, onSuccess, onClose }: Props
     ]).then(([lvlRes, teacherRes]) => {
       setSchoolLevels(lvlRes.data.data);
       setTeachers(teacherRes.data.data);
-    }).catch(() => {});
+    }).catch(() => { setDropdownError('Failed to load form options.'); });
   }, []);
 
   const onSubmit = async (values: FormValues) => {
@@ -130,6 +131,7 @@ export default function DepartmentForm({ department, onSuccess, onClose }: Props
             </select>
           </div>
 
+          {dropdownError && <p className="text-xs text-red-500">{dropdownError}</p>}
           {submitError && <p className="text-sm text-red-500">{submitError}</p>}
 
           <div className="flex justify-end gap-3 pt-2">

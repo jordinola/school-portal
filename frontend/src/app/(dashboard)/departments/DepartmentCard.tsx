@@ -74,7 +74,12 @@ export default function DepartmentCard({ department, isAdmin, onEdit, onDelete }
           {t('head')}: <span className="text-text-secondary">{headName}</span>
         </span>
         <span>
-          <span className="font-semibold text-text-primary">{courseCount}</span> {t('courses')}
+          <Link
+            href={`/departments/${department.departmentId}`}
+            className="font-semibold text-text-primary hover:text-primary-text transition-colors"
+          >
+            {courseCount}
+          </Link>{' '}{t('courses')}
         </span>
       </div>
     </div>

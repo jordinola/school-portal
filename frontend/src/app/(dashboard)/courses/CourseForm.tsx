@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import type { Course } from '@/types/course';
 
@@ -40,10 +41,12 @@ interface Props {
 }
 
 export default function CourseForm({ course, defaultDepartmentId, onSuccess, onCancel }: Props) {
+  const { t } = useTranslation('courses');
   const isEdit = !!course;
   const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [dropdownError, setDropdownError] = useState<string | null>(null);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<FormValues>,
@@ -66,8 +69,8 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
     ]).then(([slRes, deptRes]) => {
       setSchoolLevels(slRes.data.data);
       setDepartments(deptRes.data.data);
-    }).catch(() => {});
-  }, []);
+    }).catch(() => { setDropdownError(t('dropdownError')); });
+  }, [t]);
 
   const onSubmit = async (values: FormValues) => {
     setSubmitError(null);
@@ -79,7 +82,7 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
       }
       onSuccess();
     } catch {
-      setSubmitError('Failed to save course. Please try again.');
+      setSubmitError(t('saveError'));
     }
   };
 
@@ -87,25 +90,25 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">Course Code</label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('courseCode')}</label>
           <input {...register('courseCode')} className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
           {errors.courseCode && <p className="mt-1 text-xs text-red-500">{errors.courseCode.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">Course Name</label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('courseName')}</label>
           <input {...register('courseName')} className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
           {errors.courseName && <p className="mt-1 text-xs text-red-500">{errors.courseName.message}</p>}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-text-primary mb-1">Description</label>
+        <label className="block text-sm font-medium text-text-primary mb-1">{t('description')}</label>
         <textarea {...register('description')} rows={3} className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">Department</label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('department')}</label>
           <select
             {...register('departmentId', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
             className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
@@ -117,7 +120,7 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">School Level</label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('schoolLevel')}</label>
           <select
             {...register('schoolLevelId', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
             className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
@@ -132,7 +135,7 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">Credits</label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('credits')}</label>
           <input
             {...register('credits', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
             type="number" min="0"
@@ -140,7 +143,7 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">Status</label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('status')}</label>
           <select {...register('status')} className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -150,17 +153,18 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
 
       <div className="flex items-center gap-2">
         <input {...register('isMandatory')} type="checkbox" id="isMandatory" className="rounded" />
-        <label htmlFor="isMandatory" className="text-sm text-text-primary">Mandatory course</label>
+        <label htmlFor="isMandatory" className="text-sm text-text-primary">{t('mandatory')}</label>
       </div>
 
+      {dropdownError && <p className="text-xs text-red-500">{dropdownError}</p>}
       {submitError && <p className="text-sm text-red-500">{submitError}</p>}
 
       <div className="flex justify-end gap-3 pt-2">
         <button type="button" onClick={onCancel} className="rounded-lg border border-border-subtle px-4 py-2 text-sm text-text-secondary hover:bg-bg-subtle transition-colors">
-          Cancel
+          {t('cancel')}
         </button>
         <button type="submit" disabled={isSubmitting} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50 transition-colors">
-          {isEdit ? 'Save Changes' : 'Add Course'}
+          {isEdit ? t('saveChanges') : t('addCourse')}
         </button>
       </div>
     </form>
