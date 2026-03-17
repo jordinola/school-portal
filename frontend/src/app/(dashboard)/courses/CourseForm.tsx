@@ -63,13 +63,13 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
   });
 
   useEffect(() => {
-    Promise.all([
-      apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels'),
-      apiClient.get<{ data: Department[] }>('/api/departments'),
-    ]).then(([slRes, deptRes]) => {
-      setSchoolLevels(slRes.data.data);
-      setDepartments(deptRes.data.data);
-    }).catch(() => { setDropdownError(t('dropdownError')); });
+    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels')
+      .then((res) => setSchoolLevels(res.data.data))
+      .catch(() => setDropdownError(t('dropdownError')));
+
+    apiClient.get<{ data: Department[] }>('/api/departments')
+      .then((res) => setDepartments(res.data.data))
+      .catch(() => setDropdownError(t('dropdownError')));
   }, [t]);
 
   const onSubmit = async (values: FormValues) => {

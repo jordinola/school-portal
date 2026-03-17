@@ -51,13 +51,13 @@ export default function DepartmentForm({ department, onSuccess, onClose }: Props
   });
 
   useEffect(() => {
-    Promise.all([
-      apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels'),
-      apiClient.get<{ data: { teacherId: number; user: { firstName: string; lastName: string } }[] }>('/api/teachers?status=Active'),
-    ]).then(([lvlRes, teacherRes]) => {
-      setSchoolLevels(lvlRes.data.data);
-      setTeachers(teacherRes.data.data);
-    }).catch(() => { setDropdownError('Failed to load form options.'); });
+    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels')
+      .then((res) => setSchoolLevels(res.data.data))
+      .catch(() => setDropdownError('Failed to load school levels.'));
+
+    apiClient.get<{ data: { teacherId: number; user: { firstName: string; lastName: string } }[] }>('/api/teachers?status=Active')
+      .then((res) => setTeachers(res.data.data))
+      .catch(() => {/* teachers are optional, fail silently */});
   }, []);
 
   const onSubmit = async (values: FormValues) => {
