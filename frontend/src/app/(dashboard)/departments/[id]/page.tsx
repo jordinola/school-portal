@@ -9,6 +9,7 @@ import DepartmentCoursesTable from './DepartmentCoursesTable';
 import CourseForm from '../../courses/CourseForm';
 import DeleteCourseModal from '../../courses/DeleteCourseModal';
 import type { DepartmentDetail, DepartmentCourse } from '@/types/department';
+import type { SchoolLevel, Department as DeptOption } from '../../courses/CourseForm';
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -25,6 +26,8 @@ export default function DepartmentDetailPage({ params }: Props) {
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
   const [department, setDepartment] = useState<DepartmentDetail | null>(null);
+  const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
+  const [deptOptions, setDeptOptions] = useState<DeptOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,6 +50,11 @@ export default function DepartmentDetailPage({ params }: Props) {
   };
 
   useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels').then((r) => setSchoolLevels(r.data.data)).catch(() => {});
+    apiClient.get<{ data: DeptOption[] }>('/api/departments').then((r) => setDeptOptions(r.data.data)).catch(() => {});
+  }, []);
 
   if (isLoading) return <div className="flex justify-center py-24"><p className="text-text-muted">Loading...</p></div>;
   if (error || !department) return (
@@ -114,6 +122,8 @@ export default function DepartmentDetailPage({ params }: Props) {
                   departmentId: department.departmentId,
                 } : undefined}
                 defaultDepartmentId={department.departmentId}
+                schoolLevels={schoolLevels}
+                departments={deptOptions}
                 onSuccess={() => { setShowCourseForm(false); setEditCourse(null); load(); }}
                 onCancel={() => { setShowCourseForm(false); setEditCourse(null); }}
               />

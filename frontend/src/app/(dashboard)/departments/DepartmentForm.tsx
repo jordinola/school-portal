@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, Controller, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import type { Department } from '@/types/department';
 
-interface SchoolLevel { schoolLevelId: number; name: string; type: string }
-interface Teacher { teacherId: number; user: { firstName: string; lastName: string } }
+export interface SchoolLevel { schoolLevelId: number; name: string; type: string }
+export interface Teacher { teacherId: number; user: { firstName: string; lastName: string } }
 
 interface FormValues {
   departmentName: string;
@@ -27,20 +27,18 @@ const schema = yup.object({
 
 interface Props {
   department?: Department;
+  schoolLevels: SchoolLevel[];
+  teachers: Teacher[];
   onSuccess: () => void;
   onClose: () => void;
 }
 
-export default function DepartmentForm({ department, onSuccess, onClose }: Props) {
+export default function DepartmentForm({ department, schoolLevels, teachers, onSuccess, onClose }: Props) {
   const { t } = useTranslation('departments');
   const isEdit = !!department;
-
-  const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [dropdownError, setDropdownError] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<FormValues>,
     defaultValues: {
       departmentName: department?.departmentName ?? '',
@@ -49,16 +47,6 @@ export default function DepartmentForm({ department, onSuccess, onClose }: Props
       departmentHead: department?.head?.teacherId,
     },
   });
-
-  useEffect(() => {
-    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels')
-      .then((res) => setSchoolLevels(res.data.data))
-      .catch(() => setDropdownError('Failed to load school levels.'));
-
-    apiClient.get<{ data: { teacherId: number; user: { firstName: string; lastName: string } }[] }>('/api/teachers?status=Active')
-      .then((res) => setTeachers(res.data.data))
-      .catch(() => {/* teachers are optional, fail silently */});
-  }, []);
 
   const onSubmit = async (values: FormValues) => {
     setSubmitError(null);
@@ -105,33 +93,46 @@ export default function DepartmentForm({ department, onSuccess, onClose }: Props
 
           <div>
             <label className="block text-sm font-medium text-text-primary mb-1">{t('schoolLevel')}</label>
-            <select
-              {...register('schoolLevelId', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
-              className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="">— None —</option>
-              {schoolLevels.map((sl) => (
-                <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
-              ))}
-            </select>
+            <Controller
+              name="schoolLevelId"
+              control={control}
+              render={({ field }) => (
+                <select
+                  value={field.value ?? ''}
+                  onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                  className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">— None —</option>
+                  {schoolLevels.map((sl) => (
+                    <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
+                  ))}
+                </select>
+              )}
+            />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-text-primary mb-1">{t('head')}</label>
-            <select
-              {...register('departmentHead', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
-              className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="">— {t('noHead')} —</option>
-              {teachers.map((tc) => (
-                <option key={tc.teacherId} value={tc.teacherId}>
-                  {tc.user.firstName} {tc.user.lastName}
-                </option>
-              ))}
-            </select>
+            <Controller
+              name="departmentHead"
+              control={control}
+              render={({ field }) => (
+                <select
+                  value={field.value ?? ''}
+                  onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                  className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">— {t('noHead')} —</option>
+                  {teachers.map((tc) => (
+                    <option key={tc.teacherId} value={tc.teacherId}>
+                      {tc.user.firstName} {tc.user.lastName}
+                    </option>
+                  ))}
+                </select>
+              )}
+            />
           </div>
 
-          {dropdownError && <p className="text-xs text-red-500">{dropdownError}</p>}
           {submitError && <p className="text-sm text-red-500">{submitError}</p>}
 
           <div className="flex justify-end gap-3 pt-2">

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import DepartmentCard from './DepartmentCard';
-import DepartmentForm from './DepartmentForm';
+import DepartmentForm, { type SchoolLevel, type Teacher } from './DepartmentForm';
 import DeleteDepartmentModal from './DeleteDepartmentModal';
 import type { Department } from '@/types/department';
 
@@ -18,6 +18,8 @@ export default function DepartmentsPage() {
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('All');
@@ -40,6 +42,16 @@ export default function DepartmentsPage() {
   }, [t]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Fetch dropdown data once on page mount — passed into form as props
+  useEffect(() => {
+    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels')
+      .then((res) => setSchoolLevels(res.data.data))
+      .catch(() => {});
+    apiClient.get<{ data: Teacher[] }>('/api/teachers?status=Active')
+      .then((res) => setTeachers(res.data.data))
+      .catch(() => {});
+  }, []);
 
   const filtered = levelFilter === 'All'
     ? departments
@@ -106,6 +118,8 @@ export default function DepartmentsPage() {
       {showForm && (
         <DepartmentForm
           department={editTarget ?? undefined}
+          schoolLevels={schoolLevels}
+          teachers={teachers}
           onSuccess={() => { setShowForm(false); setEditTarget(null); load(); }}
           onClose={() => { setShowForm(false); setEditTarget(null); }}
         />

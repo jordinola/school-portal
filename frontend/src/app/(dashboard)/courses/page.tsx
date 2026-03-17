@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'next/navigation';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
-import CourseForm from './CourseForm';
+import CourseForm, { type SchoolLevel } from './CourseForm';
 import DeleteCourseModal from './DeleteCourseModal';
 import type { Course } from '@/types/course';
 
@@ -20,6 +20,7 @@ function CoursesPageContent() {
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,12 +42,14 @@ function CoursesPageContent() {
       if (statusFilter) params.status = statusFilter;
       if (gradeLevelFilter) params.gradeLevelId = gradeLevelFilter;
 
-      const [coursesRes, deptRes] = await Promise.all([
+      const [coursesRes, deptRes, slRes] = await Promise.all([
         apiClient.get<{ data: Course[] }>('/api/courses', { params }),
         apiClient.get<{ data: Department[] }>('/api/departments'),
+        apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels'),
       ]);
       setCourses(coursesRes.data.data);
       setDepartments(deptRes.data.data);
+      setSchoolLevels(slRes.data.data);
     } catch {
       setError(t('loadError'));
     } finally {
@@ -189,6 +192,8 @@ function CoursesPageContent() {
             <div className="flex-1 overflow-y-auto px-6 py-5">
               <CourseForm
                 course={editTarget ?? undefined}
+                schoolLevels={schoolLevels}
+                departments={departments}
                 onSuccess={() => { setShowForm(false); setEditTarget(null); load(); }}
                 onCancel={() => { setShowForm(false); setEditTarget(null); }}
               />

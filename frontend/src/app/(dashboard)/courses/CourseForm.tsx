@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, Controller, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import type { Course } from '@/types/course';
 
-interface SchoolLevel { schoolLevelId: number; name: string }
-interface Department { departmentId: number; departmentName: string }
+export interface SchoolLevel { schoolLevelId: number; name: string }
+export interface Department { departmentId: number; departmentName: string }
 
 interface FormValues {
   courseCode: string;
@@ -36,19 +36,18 @@ const schema = yup.object({
 interface Props {
   course?: Pick<Course, 'courseId' | 'courseCode' | 'courseName' | 'description' | 'credits' | 'isMandatory' | 'status' | 'schoolLevelId' | 'departmentId'>;
   defaultDepartmentId?: number;
+  schoolLevels: SchoolLevel[];
+  departments: Department[];
   onSuccess: () => void;
   onCancel: () => void;
 }
 
-export default function CourseForm({ course, defaultDepartmentId, onSuccess, onCancel }: Props) {
+export default function CourseForm({ course, defaultDepartmentId, schoolLevels, departments, onSuccess, onCancel }: Props) {
   const { t } = useTranslation('courses');
   const isEdit = !!course;
-  const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
-  const [departments, setDepartments] = useState<Department[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [dropdownError, setDropdownError] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<FormValues>,
     defaultValues: {
       courseCode: course?.courseCode ?? '',
@@ -61,16 +60,6 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
       departmentId: course?.departmentId ?? defaultDepartmentId,
     },
   });
-
-  useEffect(() => {
-    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels')
-      .then((res) => setSchoolLevels(res.data.data))
-      .catch(() => setDropdownError(t('dropdownError')));
-
-    apiClient.get<{ data: Department[] }>('/api/departments')
-      .then((res) => setDepartments(res.data.data))
-      .catch(() => setDropdownError(t('dropdownError')));
-  }, [t]);
 
   const onSubmit = async (values: FormValues) => {
     setSubmitError(null);
@@ -109,27 +98,41 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-text-primary mb-1">{t('department')}</label>
-          <select
-            {...register('departmentId', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
-            className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="">— None —</option>
-            {departments.map((d) => (
-              <option key={d.departmentId} value={d.departmentId}>{d.departmentName}</option>
-            ))}
-          </select>
+          <Controller
+            name="departmentId"
+            control={control}
+            render={({ field }) => (
+              <select
+                value={field.value ?? ''}
+                onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">— None —</option>
+                {departments.map((d) => (
+                  <option key={d.departmentId} value={d.departmentId}>{d.departmentName}</option>
+                ))}
+              </select>
+            )}
+          />
         </div>
         <div>
           <label className="block text-sm font-medium text-text-primary mb-1">{t('schoolLevel')}</label>
-          <select
-            {...register('schoolLevelId', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
-            className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="">— None —</option>
-            {schoolLevels.map((sl) => (
-              <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
-            ))}
-          </select>
+          <Controller
+            name="schoolLevelId"
+            control={control}
+            render={({ field }) => (
+              <select
+                value={field.value ?? ''}
+                onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+                className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">— None —</option>
+                {schoolLevels.map((sl) => (
+                  <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
+                ))}
+              </select>
+            )}
+          />
         </div>
       </div>
 
@@ -156,7 +159,6 @@ export default function CourseForm({ course, defaultDepartmentId, onSuccess, onC
         <label htmlFor="isMandatory" className="text-sm text-text-primary">{t('mandatory')}</label>
       </div>
 
-      {dropdownError && <p className="text-xs text-red-500">{dropdownError}</p>}
       {submitError && <p className="text-sm text-red-500">{submitError}</p>}
 
       <div className="flex justify-end gap-3 pt-2">
