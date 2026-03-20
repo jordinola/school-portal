@@ -8,11 +8,12 @@ import type { GradeLevelSummary } from '@/types/course';
 interface Props {
   courseId: number;
   gradeLevels: GradeLevelSummary[];
+  courseSchoolLevelIds: number[];
   isAdmin: boolean;
   onRefresh: () => void;
 }
 
-export default function CourseGradeLevelsTab({ courseId, gradeLevels, isAdmin, onRefresh }: Props) {
+export default function CourseGradeLevelsTab({ courseId, gradeLevels, courseSchoolLevelIds, isAdmin, onRefresh }: Props) {
   const [showAssign, setShowAssign] = useState(false);
   const [removingId, setRemovingId] = useState<number | null>(null);
 
@@ -78,6 +79,7 @@ export default function CourseGradeLevelsTab({ courseId, gradeLevels, isAdmin, o
         <AssignGradeLevelModal
           courseId={courseId}
           assignedIds={assignedIds}
+          courseSchoolLevelIds={courseSchoolLevelIds}
           onSuccess={() => { setShowAssign(false); onRefresh(); }}
           onClose={() => setShowAssign(false)}
         />

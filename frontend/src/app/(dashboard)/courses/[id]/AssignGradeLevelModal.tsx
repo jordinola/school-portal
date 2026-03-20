@@ -13,11 +13,12 @@ interface GradeLevelOption {
 interface Props {
   courseId: number;
   assignedIds: number[];
+  courseSchoolLevelIds: number[];
   onSuccess: () => void;
   onClose: () => void;
 }
 
-export default function AssignGradeLevelModal({ courseId, assignedIds, onSuccess, onClose }: Props) {
+export default function AssignGradeLevelModal({ courseId, assignedIds, courseSchoolLevelIds, onSuccess, onClose }: Props) {
   const [gradeLevels, setGradeLevels] = useState<GradeLevelOption[]>([]);
   const [selectedId, setSelectedId] = useState<number | ''>('');
   const [isLoading, setIsLoading] = useState(true);
@@ -25,14 +26,22 @@ export default function AssignGradeLevelModal({ courseId, assignedIds, onSuccess
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (courseSchoolLevelIds.length === 0) {
+      setIsLoading(false);
+      return;
+    }
     apiClient.get<{ data: GradeLevelOption[] }>('/api/grade-levels')
       .then((res) => {
-        const available = res.data.data.filter((gl) => !assignedIds.includes(gl.gradeLevelId));
+        const available = res.data.data.filter(
+          (gl) =>
+            !assignedIds.includes(gl.gradeLevelId) &&
+            courseSchoolLevelIds.includes(gl.schoolLevel.schoolLevelId)
+        );
         setGradeLevels(available);
       })
       .catch(() => setError('Failed to load grade levels.'))
       .finally(() => setIsLoading(false));
-  }, [assignedIds]);
+  }, [assignedIds, courseSchoolLevelIds]);
 
   // Group by school level
   const grouped = gradeLevels.reduce((acc, gl) => {
@@ -51,10 +60,14 @@ export default function AssignGradeLevelModal({ courseId, assignedIds, onSuccess
       onSuccess();
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
-      setError(status === 409 ? 'Already assigned.' : 'Failed to assign grade level.');
+      if (status === 409) setError('Already assigned.');
+      else if (status === 422) setError("Grade level's school level is not in this course's school levels.");
+      else setError('Failed to assign grade level.');
       setIsSubmitting(false);
     }
   };
+
+  const noSchoolLevels = courseSchoolLevelIds.length === 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -64,8 +77,10 @@ export default function AssignGradeLevelModal({ courseId, assignedIds, onSuccess
 
         {isLoading ? (
           <p className="text-sm text-text-muted">Loading...</p>
+        ) : noSchoolLevels ? (
+          <p className="text-sm text-text-muted">Assign school levels to this course before assigning grade levels.</p>
         ) : gradeLevels.length === 0 ? (
-          <p className="text-sm text-text-muted">All grade levels are already assigned.</p>
+          <p className="text-sm text-text-muted">All eligible grade levels are already assigned.</p>
         ) : (
           <div>
             <label className="block text-sm font-medium text-text-primary mb-1">Grade Level</label>
@@ -97,7 +112,7 @@ export default function AssignGradeLevelModal({ courseId, assignedIds, onSuccess
           <button
             type="button"
             onClick={handleAssign}
-            disabled={!selectedId || isSubmitting}
+            disabled={!selectedId || isSubmitting || noSchoolLevels}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50 transition-colors"
           >
             {isSubmitting ? '...' : 'Assign'}

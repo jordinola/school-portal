@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
 import { useForm, Controller, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import type { Course } from '@/types/course';
 
-export interface SchoolLevel { schoolLevelId: number; name: string }
-export interface Department { departmentId: number; departmentName: string }
+export interface Department {
+  departmentId: number;
+  departmentName: string;
+  schoolLevels: { schoolLevelId: number; name: string; type: string }[];
+}
 
 interface FormValues {
   courseCode: string;
@@ -18,7 +21,7 @@ interface FormValues {
   credits?: number;
   isMandatory: boolean;
   status: 'Active' | 'Inactive';
-  schoolLevelId?: number;
+  schoolLevelIds: number[];
   departmentId?: number;
 }
 
@@ -29,25 +32,24 @@ const schema = yup.object({
   credits: yup.number().min(0).optional(),
   isMandatory: yup.boolean().required(),
   status: yup.string().oneOf(['Active', 'Inactive']).required(),
-  schoolLevelId: yup.number().optional(),
+  schoolLevelIds: yup.array().of(yup.number().required()).default([]),
   departmentId: yup.number().optional(),
 });
 
 interface Props {
-  course?: Pick<Course, 'courseId' | 'courseCode' | 'courseName' | 'description' | 'credits' | 'isMandatory' | 'status' | 'schoolLevelId' | 'departmentId'>;
+  course?: Pick<Course, 'courseId' | 'courseCode' | 'courseName' | 'description' | 'credits' | 'isMandatory' | 'status' | 'schoolLevels' | 'departmentId'>;
   defaultDepartmentId?: number;
-  schoolLevels: SchoolLevel[];
   departments: Department[];
   onSuccess: () => void;
   onCancel: () => void;
 }
 
-export default function CourseForm({ course, defaultDepartmentId, schoolLevels, departments, onSuccess, onCancel }: Props) {
+export default function CourseForm({ course, defaultDepartmentId, departments, onSuccess, onCancel }: Props) {
   const { t } = useTranslation('courses');
   const isEdit = !!course;
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, handleSubmit, control, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<FormValues>,
     defaultValues: {
       courseCode: course?.courseCode ?? '',
@@ -56,10 +58,24 @@ export default function CourseForm({ course, defaultDepartmentId, schoolLevels, 
       credits: course?.credits,
       isMandatory: course?.isMandatory ?? false,
       status: course?.status ?? 'Active',
-      schoolLevelId: course?.schoolLevelId,
+      schoolLevelIds: course?.schoolLevels.map((sl) => sl.schoolLevelId) ?? [],
       departmentId: course?.departmentId ?? defaultDepartmentId,
     },
   });
+
+  const selectedDeptId = watch('departmentId');
+  const selectedSchoolLevelIds = watch('schoolLevelIds');
+
+  const selectedDept = departments.find((d) => d.departmentId === selectedDeptId);
+  const availableSchoolLevels = selectedDept?.schoolLevels ?? [];
+
+  const toggleSchoolLevel = (id: number) => {
+    if (selectedSchoolLevelIds.includes(id)) {
+      setValue('schoolLevelIds', selectedSchoolLevelIds.filter((v) => v !== id));
+    } else {
+      setValue('schoolLevelIds', [...selectedSchoolLevelIds, id]);
+    }
+  };
 
   const onSubmit = async (values: FormValues) => {
     setSubmitError(null);
@@ -95,45 +111,64 @@ export default function CourseForm({ course, defaultDepartmentId, schoolLevels, 
         <textarea {...register('description')} rows={3} className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">{t('department')}</label>
-          <Controller
-            name="departmentId"
-            control={control}
-            render={({ field }) => (
-              <select
-                value={field.value ?? ''}
-                onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-                className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="">— None —</option>
-                {departments.map((d) => (
-                  <option key={d.departmentId} value={d.departmentId}>{d.departmentName}</option>
-                ))}
-              </select>
-            )}
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-text-primary mb-1">{t('schoolLevel')}</label>
-          <Controller
-            name="schoolLevelId"
-            control={control}
-            render={({ field }) => (
-              <select
-                value={field.value ?? ''}
-                onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-                className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="">— None —</option>
-                {schoolLevels.map((sl) => (
-                  <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
-                ))}
-              </select>
-            )}
-          />
-        </div>
+      <div>
+        <label className="block text-sm font-medium text-text-primary mb-1">{t('department')}</label>
+        <Controller
+          name="departmentId"
+          control={control}
+          render={({ field }) => (
+            <select
+              value={field.value ?? ''}
+              onChange={(e) => {
+                field.onChange(e.target.value === '' ? undefined : Number(e.target.value));
+                setValue('schoolLevelIds', []); // clear school levels on dept change
+              }}
+              className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              <option value="">— None —</option>
+              {departments.map((d) => (
+                <option key={d.departmentId} value={d.departmentId}>{d.departmentName}</option>
+              ))}
+            </select>
+          )}
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-text-primary mb-2">{t('schoolLevel')}</label>
+        {!selectedDeptId ? (
+          <div className="rounded-lg border border-border-subtle bg-bg-subtle px-3 py-3 text-sm text-text-muted text-center opacity-60">
+            Select a department first
+          </div>
+        ) : availableSchoolLevels.length === 0 ? (
+          <div className="rounded-lg border border-border-subtle bg-bg-subtle px-3 py-3 text-sm text-text-muted text-center">
+            No school levels assigned to this department
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {availableSchoolLevels.map((sl) => {
+              const checked = selectedSchoolLevelIds.includes(sl.schoolLevelId);
+              return (
+                <label
+                  key={sl.schoolLevelId}
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
+                    checked
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border-subtle bg-bg-subtle'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleSchoolLevel(sl.schoolLevelId)}
+                    className="accent-primary"
+                  />
+                  <span className="text-sm text-text-primary">{sl.name}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">

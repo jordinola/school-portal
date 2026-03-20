@@ -80,6 +80,14 @@ export default function CourseDetailPage({ params }: Props) {
                   {course.credits} credits
                 </span>
               )}
+              {course.schoolLevels.map((sl) => (
+                <span
+                  key={sl.schoolLevelId}
+                  className="inline-block rounded px-2.5 py-0.5 text-xs font-medium bg-purple-100 text-purple-700"
+                >
+                  {sl.name}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -110,6 +118,7 @@ export default function CourseDetailPage({ params }: Props) {
         <CourseGradeLevelsTab
           courseId={course.courseId}
           gradeLevels={course.gradeLevels ?? []}
+          courseSchoolLevelIds={course.schoolLevels.map((sl) => sl.schoolLevelId)}
           isAdmin={isAdmin}
           onRefresh={load}
         />

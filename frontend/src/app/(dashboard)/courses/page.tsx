@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'next/navigation';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
-import CourseForm, { type SchoolLevel } from './CourseForm';
+import CourseForm, { type Department } from './CourseForm';
 import DeleteCourseModal from './DeleteCourseModal';
 import type { Course } from '@/types/course';
 
-interface Department { departmentId: number; departmentName: string }
+interface SchoolLevel { schoolLevelId: number; name: string; type: string }
 
 function CoursesPageContent() {
   const { t } = useTranslation('courses');
@@ -27,6 +27,7 @@ function CoursesPageContent() {
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [schoolLevelFilter, setSchoolLevelFilter] = useState('');
   const [gradeLevelFilter, setGradeLevelFilter] = useState(searchParams.get('gradeLevelId') ?? '');
 
   const [showForm, setShowForm] = useState(false);
@@ -40,6 +41,7 @@ function CoursesPageContent() {
       const params: Record<string, string> = {};
       if (deptFilter) params.departmentId = deptFilter;
       if (statusFilter) params.status = statusFilter;
+      if (schoolLevelFilter) params.schoolLevelId = schoolLevelFilter;
       if (gradeLevelFilter) params.gradeLevelId = gradeLevelFilter;
 
       const [coursesRes, deptRes, slRes] = await Promise.all([
@@ -55,7 +57,7 @@ function CoursesPageContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [deptFilter, statusFilter, gradeLevelFilter, t]);
+  }, [deptFilter, statusFilter, schoolLevelFilter, gradeLevelFilter, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -100,6 +102,16 @@ function CoursesPageContent() {
           <option value="">All Departments</option>
           {departments.map((d) => (
             <option key={d.departmentId} value={d.departmentId}>{d.departmentName}</option>
+          ))}
+        </select>
+        <select
+          value={schoolLevelFilter}
+          onChange={(e) => setSchoolLevelFilter(e.target.value)}
+          className="rounded-lg border border-border-subtle bg-bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+        >
+          <option value="">All School Levels</option>
+          {schoolLevels.map((sl) => (
+            <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
           ))}
         </select>
         <select
@@ -192,7 +204,6 @@ function CoursesPageContent() {
             <div className="flex-1 overflow-y-auto px-6 py-5">
               <CourseForm
                 course={editTarget ?? undefined}
-                schoolLevels={schoolLevels}
                 departments={departments}
                 onSuccess={() => { setShowForm(false); setEditTarget(null); load(); }}
                 onCancel={() => { setShowForm(false); setEditTarget(null); }}
