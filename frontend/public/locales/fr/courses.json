@@ -35,5 +35,11 @@
   "gradeLevel": "Niveau scolaire",
   "mandatory": "Obligatoire",
   "viewRoster": "Voir la liste",
-  "hideRoster": "Masquer"
+  "hideRoster": "Masquer",
+  "schoolLevel": "Niveau scolaire",
+  "status": "Statut",
+  "saveChanges": "Enregistrer les modifications",
+  "cancel": "Annuler",
+  "saveError": "Impossible d'enregistrer le cours. Veuillez réessayer.",
+  "dropdownError": "Impossible de charger les options du formulaire."
 }

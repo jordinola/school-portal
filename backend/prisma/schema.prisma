@@ -316,15 +316,26 @@ model Department {
   departmentHead Int?     @map("department_head")
   description    String?  @map("description") @db.Text
   budget         Decimal? @map("budget") @db.Decimal(12, 2)
-  schoolLevelId  Int?     @map("school_level_id")
 
-  head        Teacher?     @relation("DepartmentHead", fields: [departmentHead], references: [teacherId], onDelete: SetNull)
-  schoolLevel SchoolLevel? @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: SetNull)
-  teachers    Teacher[]    @relation("TeacherDepartment")
-  courses     Course[]     @relation("CourseDepartment")
+  head         Teacher?               @relation("DepartmentHead", fields: [departmentHead], references: [teacherId], onDelete: SetNull)
+  schoolLevels DepartmentSchoolLevel[]
+  teachers     Teacher[]              @relation("TeacherDepartment")
+  courses      Course[]               @relation("CourseDepartment")
 
-  @@unique([departmentName, schoolLevelId])
+  @@unique([departmentName])
   @@map("departments")
+}
+
+model DepartmentSchoolLevel {
+  id            Int @id @default(autoincrement())
+  departmentId  Int @map("department_id")
+  schoolLevelId Int @map("school_level_id")
+
+  department  Department  @relation(fields: [departmentId], references: [departmentId], onDelete: Cascade)
+  schoolLevel SchoolLevel @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: Cascade)
+
+  @@unique([departmentId, schoolLevelId])
+  @@map("department_school_levels")
 }
 
 model Course {
@@ -337,14 +348,26 @@ model Course {
   status      CourseStatus @default(Active) @map("status")
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
-  schoolLevelId Int?       @map("school_level_id")
-  departmentId  Int?       @map("department_id")
+  departmentId Int?        @map("department_id")
 
-  classes     Class[]
-  schoolLevel SchoolLevel? @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: SetNull)
-  department  Department?  @relation("CourseDepartment", fields: [departmentId], references: [departmentId], onDelete: SetNull)
+  classes      Class[]
+  schoolLevels CourseSchoolLevel[]
+  department   Department?         @relation("CourseDepartment", fields: [departmentId], references: [departmentId], onDelete: SetNull)
+  gradeLevels  CourseGradeLevel[]
 
   @@map("courses")
+}
+
+model CourseSchoolLevel {
+  id            Int @id @default(autoincrement())
+  courseId      Int @map("course_id")
+  schoolLevelId Int @map("school_level_id")
+
+  course      Course      @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+  schoolLevel SchoolLevel @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: Cascade)
+
+  @@unique([courseId, schoolLevelId])
+  @@map("course_school_levels")
 }
 
 model AcademicYear {
@@ -383,10 +406,10 @@ model SchoolLevel {
   name          String          @map("name") @db.VarChar(100)
   description   String?         @map("description") @db.Text
 
-  departments Department[]
-  gradeLevels GradeLevel[]
-  teachers    Teacher[]
-  courses     Course[]
+  departmentLevels DepartmentSchoolLevel[]
+  courseLevels     CourseSchoolLevel[]
+  gradeLevels      GradeLevel[]
+  teachers         Teacher[]
 
   @@map("school_levels")
 }
@@ -397,8 +420,9 @@ model GradeLevel {
   levelNumber   Int    @map("level_number")
   levelName     String @map("level_name") @db.VarChar(50)
 
-  schoolLevel SchoolLevel @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: Cascade)
+  schoolLevel SchoolLevel      @relation(fields: [schoolLevelId], references: [schoolLevelId], onDelete: Cascade)
   sections    Section[]
+  courses     CourseGradeLevel[]
 
   @@unique([schoolLevelId, levelNumber])
   @@map("grade_levels")
@@ -783,4 +807,16 @@ model StudentHealth {
   student Student @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
 
   @@map("student_health")
+}
+
+model CourseGradeLevel {
+  id           Int @id @default(autoincrement()) @map("id")
+  courseId     Int @map("course_id")
+  gradeLevelId Int @map("grade_level_id")
+
+  course     Course     @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+  gradeLevel GradeLevel @relation(fields: [gradeLevelId], references: [gradeLevelId], onDelete: Cascade)
+
+  @@unique([courseId, gradeLevelId])
+  @@map("course_grade_levels")
 }

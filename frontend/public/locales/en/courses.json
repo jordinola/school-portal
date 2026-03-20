@@ -35,5 +35,11 @@
   "gradeLevel": "Grade Level",
   "mandatory": "Mandatory",
   "viewRoster": "View Roster",
-  "hideRoster": "Hide"
+  "hideRoster": "Hide",
+  "schoolLevel": "School Level",
+  "status": "Status",
+  "saveChanges": "Save Changes",
+  "cancel": "Cancel",
+  "saveError": "Failed to save course. Please try again.",
+  "dropdownError": "Failed to load form options."
 }

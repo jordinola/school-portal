@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
 import SectionList from './SectionList';
 import SectionForm from './SectionForm';
+import GradeLevelCoursesSection from './GradeLevelCoursesSection';
 import type { GradeLevelDetail, GradeLevelSection, AcademicYear } from '@/types/gradeLevel';
 
 export default function GradeLevelDetailPage() {
@@ -198,6 +199,9 @@ export default function GradeLevelDetailPage() {
           <p className="text-text-muted text-sm">Select an academic year to manage sections.</p>
         </div>
       )}
+
+      {/* Courses */}
+      <GradeLevelCoursesSection gradeLevelId={gradeLevelId} />
 
       {/* Section form modal */}
       {showSectionForm && selectedYearId && !isReadOnly && (

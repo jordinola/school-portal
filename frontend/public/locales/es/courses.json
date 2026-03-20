@@ -35,5 +35,11 @@
   "gradeLevel": "Nivel de Grado",
   "mandatory": "Obligatorio",
   "viewRoster": "Ver Lista",
-  "hideRoster": "Ocultar"
+  "hideRoster": "Ocultar",
+  "schoolLevel": "Nivel Escolar",
+  "status": "Estado",
+  "saveChanges": "Guardar Cambios",
+  "cancel": "Cancelar",
+  "saveError": "Error al guardar el curso. Por favor, inténtalo de nuevo.",
+  "dropdownError": "Error al cargar las opciones del formulario."
 }
