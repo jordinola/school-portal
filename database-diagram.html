@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Portal – Database Diagram</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 1.75rem 2rem 1.5rem;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    header .icon { font-size: 2rem; }
+    header h1 { font-size: 1.5rem; font-weight: 700; color: #f1f5f9; }
+    header p  { color: #64748b; font-size: 0.85rem; margin-top: 2px; }
+
+    nav {
+      display: flex;
+      gap: 0.375rem;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+    nav button {
+      padding: 0.45rem 1rem;
+      border: 1px solid #334155;
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: all 0.15s;
+    }
+    nav button:hover  { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+    nav button.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+
+    .badge {
+      display: inline-block;
+      background: #1e293b;
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      padding: 1px 7px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    nav button.active .badge { background: #1e40af; color: #bfdbfe; }
+
+    .section { display: none; padding: 2rem; }
+    .section.active { display: block; }
+
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header h2 { font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+    .section-header p  { color: #64748b; font-size: 0.82rem; margin-top: 3px; }
+
+    .diagram-card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      overflow-x: auto;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+      min-height: 120px;
+    }
+
+    .mermaid { min-width: 500px; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #334155;
+      font-size: 0.75rem;
+      border-top: 1px solid #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🏫</div>
+  <div>
+    <h1>School Portal — Database Diagram</h1>
+    <p>35 tables · PostgreSQL · Generated from <code>backend/prisma/schema.prisma</code></p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="show('user-auth', this)">User &amp; Auth<span class="badge">3</span></button>
+  <button onclick="show('people', this)">People<span class="badge">7</span></button>
+  <button onclick="show('academic', this)">Academic Structure<span class="badge">10</span></button>
+  <button onclick="show('learning', this)">Classes &amp; Learning<span class="badge">7</span></button>
+  <button onclick="show('materials', this)">Materials<span class="badge">6</span></button>
+  <button onclick="show('communication', this)">Communication<span class="badge">4</span></button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 · USER & AUTH
+══════════════════════════════════════════════ -->
+<div id="user-auth" class="section active">
+  <div class="section-header">
+    <h2>User &amp; Authentication</h2>
+    <p>Core user accounts, roles, and role assignments</p>
+  </div>
+  <div class="diagram-card">
+    <pre class="mermaid" id="diag-user-auth">
+erDiagram
+    users {
+        int      user_id             PK
+        string   username            UK
+        string   email               UK
+        string   password_hash
+        string   first_name
+        string   last_name
+        string   phone_number
+        date     date_of_birth
+        enum     gender
+        string   city
+        string   country
+        string   nationality
+        string   profile_picture_url
+        enum     status
+        datetime created_at
+        datetime updated_at
+    }
+    roles {
+        int      role_id     PK
+        string   role_name   UK
+        string   description
+        datetime created_at
+    }
+    user_roles {
+        int      user_role_id PK
+        int      user_id      FK
+        int      role_id      FK
+        datetime assigned_at
+    }
+
+    users ||--o{ user_roles : "assigned to"
+    roles ||--o{ user_roles : "assigned via"
+    </pre>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2 · PEOPLE
+══════════════════════════════════════════════ -->
+<div id="people" class="section">
+  <div class="section-header">
+    <h2>People</h2>
+    <p>Student, teacher, and parent profiles — family links, health records, and emergency contacts</p>
+  </div>
+  <div class="diagram-card">
+    <pre class="mermaid" id="diag-people">
+erDiagram
+    users {
+        int    user_id    PK
+        string first_name
+        string last_name
+        enum   status
+    }
+    students {
+        int    student_id     PK
+        int    user_id        FK
+        string student_number UK
+        date   enrollment_date
+        date   graduation_date
+        string blood_group
+        string emergency_contact_name
+        string emergency_contact_phone
+        string medical_conditions
+        string allergies
+        enum   status
+        int    created_by     FK
+    }
+    teachers {
+        int     teacher_id       PK
+        int     user_id          FK
+        string  employee_number  UK
+        date    hire_date
+        string  specialization
+        string  qualification
+        int     years_of_experience
+        decimal salary
+        enum    employment_type
+        enum    status
+        int     school_level_id  FK
+        int     department_id    FK
+    }
+    parents {
+        int    parent_id  PK
+        int    user_id    FK
+        string occupation
+        string employer
+        string work_phone
+    }
+    student_parents {
+        int     student_parent_id PK
+        int     student_id        FK
+        int     parent_id         FK
+        enum    relationship
+        boolean is_primary_contact
+    }
+    emergency_contacts {
+        int     contact_id   PK
+        int     student_id   FK
+        string  full_name
+        string  relationship
+        string  phone
+        string  email
+        boolean is_primary
+        datetime created_at
+    }
+    student_health {
+        int    health_id               PK
+        int    student_id              FK
+        string blood_type
+        string allergies
+        string medical_conditions
+        string medications
+        string doctor_name
+        string doctor_phone
+        string insurance_provider
+        string insurance_policy_number
+        string activity_restrictions
+        datetime updated_at
+    }
+
+    users    ||--o| students           : "profile"
+    users    ||--o| teachers           : "profile"
+    users    ||--o| parents            : "profile"
+    students ||--o{ student_parents    : "linked via"
+    parents  ||--o{ student_parents    : "linked via"
+    students ||--o{ emergency_contacts : "has"
+    students ||--o| student_health     : "has"
+    </pre>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 3 · ACADEMIC STRUCTURE
+══════════════════════════════════════════════ -->
+<div id="academic" class="section">
+  <div class="section-header">
+    <h2>Academic Structure</h2>
+    <p>School levels, grade levels, sections, academic years, terms, departments, courses, and student progression history</p>
+  </div>
+  <div class="diagram-card">
+    <pre class="mermaid" id="diag-academic">
+erDiagram
+    school_levels {
+        int    school_level_id PK
+        enum   type            UK
+        string name
+        string description
+    }
+    grade_levels {
+        int    grade_level_id  PK
+        int    school_level_id FK
+        int    level_number
+        string level_name
+    }
+    academic_years {
+        int      academic_year_id PK
+        string   year_name        UK
+        date     start_date
+        date     end_date
+        boolean  is_current
+        enum     status
+    }
+    terms {
+        int     term_id          PK
+        int     academic_year_id FK
+        string  term_name
+        date    start_date
+        date    end_date
+        boolean is_current
+    }
+    departments {
+        int     department_id   PK
+        string  department_name
+        int     department_head FK
+        string  description
+        decimal budget
+        int     school_level_id FK
+    }
+    courses {
+        int     course_id      PK
+        string  course_code    UK
+        string  course_name
+        int     credits
+        boolean is_mandatory
+        enum    status
+        int     school_level_id FK
+        int     department_id   FK
+        datetime created_at
+        datetime updated_at
+    }
+    course_grade_levels {
+        int course_grade_level_id PK
+        int course_id             FK
+        int grade_level_id        FK
+    }
+    sections {
+        int      section_id       PK
+        int      grade_level_id   FK
+        int      academic_year_id FK
+        string   section_name
+        int      tutor_id         FK
+        datetime created_at
+    }
+    teachers {
+        int    teacher_id      PK
+        int    department_id   FK
+        string employee_number UK
+    }
+    student_grade_level_history {
+        int      history_id       PK
+        int      student_id       FK
+        int      section_id       FK
+        int      academic_year_id FK
+        enum     status
+        date     promotion_date
+        string   payment_proof_url
+        datetime created_at
+        datetime updated_at
+    }
+
+    school_levels  ||--o{ grade_levels               : "has"
+    school_levels  ||--o{ departments                : "has"
+    school_levels  ||--o{ courses                    : "offers"
+    school_levels  ||--o{ teachers                   : "belongs to"
+    grade_levels   ||--o{ sections                   : "has"
+    grade_levels   ||--o{ course_grade_levels         : "used in"
+    courses        ||--o{ course_grade_levels         : "assigned to"
+    academic_years ||--o{ terms                      : "has"
+    academic_years ||--o{ sections                   : "has"
+    academic_years ||--o{ student_grade_level_history : "tracks"
+    departments    ||--o{ courses                    : "owns"
+    departments    ||--o{ teachers                   : "has"
+    teachers       ||--o{ sections                   : "tutors"
+    sections       ||--o{ student_grade_level_history : "recorded in"
+    </pre>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 4 · CLASSES & LEARNING
+══════════════════════════════════════════════ -->
+<div id="learning" class="section">
+  <div class="section-header">
+    <h2>Classes &amp; Learning</h2>
+    <p>Classes, enrollments, assignments, grades, period grades, attendance, and student submissions</p>
+  </div>
+  <div class="diagram-card">
+    <pre class="mermaid" id="diag-learning">
+erDiagram
+    classes {
+        int    class_id           PK
+        int    course_id          FK
+        int    term_id            FK
+        int    teacher_id         FK
+        string class_name
+        string room_number
+        string schedule_days
+        string start_time
+        string end_time
+        int    max_capacity
+        int    current_enrollment
+        int    section_id         FK
+    }
+    enrollments {
+        int     enrollment_id    PK
+        int     student_id       FK
+        int     class_id         FK
+        date    enrollment_date
+        enum    status
+        string  final_grade
+        decimal final_percentage
+    }
+    assignments {
+        int     assignment_id     PK
+        int     class_id          FK
+        string  title
+        enum    assignment_type
+        decimal total_points
+        decimal weight_percentage
+        datetime due_date
+        datetime assigned_date
+    }
+    grades {
+        int      grade_id        PK
+        int      enrollment_id   FK
+        int      assignment_id   FK
+        decimal  points_earned
+        datetime submission_date
+        datetime graded_date
+        string   feedback
+        int      graded_by       FK
+    }
+    period_grades {
+        int     period_grade_id PK
+        int     enrollment_id   FK
+        int     term_id         FK
+        decimal numeric_grade
+        string  letter_grade
+        string  notes
+        int     graded_by       FK
+        datetime created_at
+        datetime updated_at
+    }
+    attendance {
+        int      attendance_id   PK
+        int      enrollment_id   FK
+        date     attendance_date
+        enum     status
+        string   check_in_time
+        string   notes
+        int      marked_by       FK
+        datetime marked_at
+    }
+    student_submissions {
+        int     submission_id    PK
+        int     enrollment_id    FK
+        int     assignment_id    FK
+        string  submission_url
+        string  file_type
+        decimal file_size_mb
+        enum    storage_provider
+        datetime submitted_date
+        boolean is_late
+        int     version
+        enum    submission_status
+    }
+
+    classes     ||--o{ enrollments         : "has"
+    classes     ||--o{ assignments         : "has"
+    enrollments ||--o{ grades              : "has"
+    enrollments ||--o{ period_grades       : "has"
+    enrollments ||--o{ attendance          : "tracks"
+    enrollments ||--o{ student_submissions : "has"
+    assignments ||--o{ grades              : "assessed by"
+    assignments ||--o{ student_submissions : "receives"
+    </pre>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 5 · MATERIALS
+══════════════════════════════════════════════ -->
+<div id="materials" class="section">
+  <div class="section-header">
+    <h2>Materials</h2>
+    <p>Course materials, assignment attachments, resource categories, permissions, and access logs</p>
+  </div>
+  <div class="diagram-card">
+    <pre class="mermaid" id="diag-materials">
+erDiagram
+    course_materials {
+        int     material_id      PK
+        int     class_id         FK
+        string  title
+        string  description
+        enum    material_type
+        string  file_url
+        decimal file_size_mb
+        enum    storage_provider
+        string  thumbnail_url
+        datetime upload_date
+        int     uploaded_by      FK
+        enum    status
+    }
+    assignment_materials {
+        int      assignment_material_id PK
+        int      assignment_id          FK
+        int      material_id            FK
+        boolean  is_required
+        datetime linked_at
+    }
+    resource_categories {
+        int      category_id        PK
+        string   category_name
+        int      parent_category_id FK
+        string   description
+        datetime created_at
+    }
+    material_categories {
+        int material_category_id PK
+        int material_id          FK
+        int category_id          FK
+    }
+    material_permissions {
+        int      permission_id PK
+        int      material_id   FK
+        int      user_id       FK
+        int      role_id       FK
+        boolean  can_view
+        boolean  can_download
+        boolean  can_edit
+        int      granted_by    FK
+        datetime granted_at
+        datetime expiry_date
+    }
+    material_access_log {
+        int      access_log_id PK
+        int      material_id   FK
+        int      user_id       FK
+        string   access_type
+        datetime access_date
+        string   ip_address
+        string   user_agent
+    }
+
+    course_materials    ||--o{ assignment_materials : "linked via"
+    course_materials    ||--o{ material_categories  : "tagged with"
+    course_materials    ||--o{ material_permissions : "governed by"
+    course_materials    ||--o{ material_access_log  : "logged in"
+    resource_categories ||--o{ material_categories  : "categorises"
+    </pre>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 6 · COMMUNICATION
+══════════════════════════════════════════════ -->
+<div id="communication" class="section">
+  <div class="section-header">
+    <h2>Communication</h2>
+    <p>Announcements, direct messages (threaded via parent_message_id), notifications, and calendar events</p>
+  </div>
+  <div class="diagram-card">
+    <pre class="mermaid" id="diag-communication">
+erDiagram
+    users {
+        int    user_id    PK
+        string first_name
+        string last_name
+    }
+    announcements {
+        int      announcement_id PK
+        string   title
+        string   content
+        int      author_id       FK
+        enum     target_audience
+        int      target_class_id FK
+        enum     priority
+        boolean  is_published
+        datetime publish_date
+        datetime expiry_date
+        datetime created_at
+        datetime updated_at
+    }
+    messages {
+        int      message_id        PK
+        int      sender_id         FK
+        int      recipient_id      FK
+        string   subject
+        string   content
+        boolean  is_read
+        int      parent_message_id FK
+        datetime sent_at
+    }
+    notifications {
+        int      notification_id   PK
+        int      user_id           FK
+        enum     notification_type
+        string   title
+        string   message
+        string   link
+        boolean  is_read
+        datetime created_at
+    }
+    events {
+        int      event_id    PK
+        string   title
+        string   description
+        string   event_type
+        datetime start_date
+        datetime end_date
+        string   location
+        int      created_by  FK
+        boolean  is_all_day
+        datetime created_at
+    }
+
+    users ||--o{ announcements : "authors"
+    users ||--o{ messages      : "sends"
+    users ||--o{ notifications : "receives"
+    users ||--o{ events        : "creates"
+    </pre>
+  </div>
+</div>
+
+<footer>School Portal · Database Diagram · Generated from <code>backend/prisma/schema.prisma</code></footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'default',
+    er: {
+      diagramPadding: 30,
+      layoutDirection: 'TB',
+      minEntityWidth: 100,
+      minEntityHeight: 75,
+      entityPadding: 15
+    },
+    themeVariables: {
+      primaryColor: '#eff6ff',
+      primaryTextColor: '#1e3a8a',
+      primaryBorderColor: '#3b82f6',
+      lineColor: '#6b7280',
+      tertiaryColor: '#f0fdf4'
+    }
+  });
+
+  // Track which diagrams have already been rendered
+  const rendered = new Set();
+
+  async function renderDiagram(id) {
+    if (rendered.has(id)) return;
+    rendered.add(id);
+    const el = document.getElementById('diag-' + id);
+    if (el) {
+      await mermaid.run({ nodes: [el] });
+    }
+  }
+
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    renderDiagram(id);
+  }
+
+  // Render the default visible tab on load
+  document.addEventListener('DOMContentLoaded', () => renderDiagram('user-auth'));
+</script>
+
+</body>
+</html>
