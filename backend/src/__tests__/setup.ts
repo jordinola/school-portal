@@ -68,6 +68,20 @@ jest.mock('../lib/prisma', () => ({
       delete: jest.fn(),
       count: jest.fn(),
     },
+    departmentSchoolLevel: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      createMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    courseSchoolLevel: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      createMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
     courseGradeLevel: {
       findFirst: jest.fn(),
       findUnique: jest.fn(),
