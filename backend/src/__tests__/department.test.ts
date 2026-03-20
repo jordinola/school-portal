@@ -5,13 +5,13 @@ describe('Department Service', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('findAll', () => {
-    it('should return departments with courseCount', async () => {
+    it('should return departments with courseCount and schoolLevels array', async () => {
       const mock = [{
         departmentId: 1,
         departmentName: 'Mathematics',
         _count: { courses: 4 },
         head: null,
-        schoolLevel: null,
+        schoolLevels: [],
       }];
       (prisma.department.findMany as jest.Mock).mockResolvedValue(mock);
 
@@ -22,6 +22,7 @@ describe('Department Service', () => {
         expect.objectContaining({
           include: expect.objectContaining({
             _count: { select: { courses: true } },
+            schoolLevels: expect.objectContaining({}),
           }),
         })
       );
@@ -29,13 +30,13 @@ describe('Department Service', () => {
   });
 
   describe('findById', () => {
-    it('should return department with courses array', async () => {
+    it('should return department with courses array and schoolLevels', async () => {
       const mock = {
         departmentId: 1,
         departmentName: 'Mathematics',
         courses: [{ courseId: 1, courseName: 'Math 1', courseCode: 'MTH-001', status: 'Active' }],
         head: null,
-        schoolLevel: null,
+        schoolLevels: [{ schoolLevel: { schoolLevelId: 1, name: 'Primary', type: 'Primary' } }],
       };
       (prisma.department.findUnique as jest.Mock).mockResolvedValue(mock);
 
@@ -58,14 +59,37 @@ describe('Department Service', () => {
   });
 
   describe('create', () => {
-    it('should create a department', async () => {
-      const mock = { departmentId: 1, departmentName: 'Science', description: null, schoolLevelId: null, departmentHead: null };
+    it('should create a department without school levels', async () => {
+      const mock = { departmentId: 1, departmentName: 'Science', description: null, departmentHead: null, schoolLevels: [] };
       (prisma.department.create as jest.Mock).mockResolvedValue(mock);
 
       const result = await departmentService.create({ departmentName: 'Science' });
 
       expect(result.departmentName).toBe('Science');
-      expect(prisma.department.create).toHaveBeenCalled();
+      expect(prisma.department.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.not.objectContaining({ schoolLevelId: expect.anything() }),
+        })
+      );
+    });
+
+    it('should create a department with schoolLevelIds', async () => {
+      const mock = {
+        departmentId: 1,
+        departmentName: 'Mathematics',
+        schoolLevels: [{ schoolLevel: { schoolLevelId: 1, name: 'Primary', type: 'Primary' } }],
+      };
+      (prisma.department.create as jest.Mock).mockResolvedValue(mock);
+
+      await departmentService.create({ departmentName: 'Mathematics', schoolLevelIds: [1] });
+
+      expect(prisma.department.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            schoolLevels: { create: [{ schoolLevelId: 1 }] },
+          }),
+        })
+      );
     });
   });
 

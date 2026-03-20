@@ -5,7 +5,7 @@ export interface CreateDepartmentInput {
   departmentHead?: number;
   description?: string;
   budget?: number;
-  schoolLevelId?: number;
+  schoolLevelIds?: number[];
 }
 
 export interface UpdateDepartmentInput {
@@ -13,7 +13,7 @@ export interface UpdateDepartmentInput {
   departmentHead?: number;
   description?: string;
   budget?: number;
-  schoolLevelId?: number;
+  schoolLevelIds?: number[];
 }
 
 const departmentInclude = {
@@ -29,7 +29,7 @@ const departmentInclude = {
       },
     },
   },
-  schoolLevel: true,
+  schoolLevels: { include: { schoolLevel: true } },
 } as const;
 
 export async function findAll() {
@@ -68,23 +68,34 @@ export async function create(data: CreateDepartmentInput) {
       departmentHead: data.departmentHead,
       description: data.description,
       budget: data.budget,
-      schoolLevelId: data.schoolLevelId ?? null,
+      schoolLevels: data.schoolLevelIds?.length
+        ? { create: data.schoolLevelIds.map((schoolLevelId) => ({ schoolLevelId })) }
+        : undefined,
     },
     include: departmentInclude,
   });
 }
 
 export async function update(id: number, data: UpdateDepartmentInput) {
-  return prisma.department.update({
-    where: { departmentId: id },
-    data: {
-      departmentName: data.departmentName,
-      departmentHead: data.departmentHead,
-      description: data.description,
-      budget: data.budget,
-      schoolLevelId: data.schoolLevelId ?? null,
-    },
-    include: departmentInclude,
+  return prisma.$transaction(async (tx) => {
+    if (data.schoolLevelIds !== undefined) {
+      await tx.departmentSchoolLevel.deleteMany({ where: { departmentId: id } });
+      if (data.schoolLevelIds.length > 0) {
+        await tx.departmentSchoolLevel.createMany({
+          data: data.schoolLevelIds.map((schoolLevelId) => ({ departmentId: id, schoolLevelId })),
+        });
+      }
+    }
+    return tx.department.update({
+      where: { departmentId: id },
+      data: {
+        departmentName: data.departmentName,
+        departmentHead: data.departmentHead,
+        description: data.description,
+        budget: data.budget,
+      },
+      include: departmentInclude,
+    });
   });
 }
 
