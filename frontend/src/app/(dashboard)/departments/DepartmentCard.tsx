@@ -25,7 +25,6 @@ export default function DepartmentCard({ department, isAdmin, onEdit, onDelete }
     : t('noHead');
 
   const courseCount = department._count?.courses ?? 0;
-  const levelType = department.schoolLevel?.type ?? '';
 
   return (
     <div className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm flex flex-col gap-3">
@@ -37,10 +36,17 @@ export default function DepartmentCard({ department, isAdmin, onEdit, onDelete }
           >
             {department.departmentName}
           </Link>
-          {department.schoolLevel && (
-            <span className={`ml-2 inline-block rounded px-2 py-0.5 text-xs font-medium ${schoolLevelVariant[levelType] ?? 'bg-gray-100 text-gray-600'}`}>
-              {department.schoolLevel.name}
-            </span>
+          {department.schoolLevels.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1">
+              {department.schoolLevels.map((sl) => (
+                <span
+                  key={sl.schoolLevelId}
+                  className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${schoolLevelVariant[sl.type] ?? 'bg-gray-100 text-gray-600'}`}
+                >
+                  {sl.name}
+                </span>
+              ))}
+            </div>
           )}
         </div>
         {isAdmin && (

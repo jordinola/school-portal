@@ -6,10 +6,9 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import DepartmentCoursesTable from './DepartmentCoursesTable';
-import CourseForm from '../../courses/CourseForm';
+import CourseForm, { type Department as DeptOption } from '../../courses/CourseForm';
 import DeleteCourseModal from '../../courses/DeleteCourseModal';
 import type { DepartmentDetail, DepartmentCourse } from '@/types/department';
-import type { SchoolLevel, Department as DeptOption } from '../../courses/CourseForm';
 
 interface Props { params: Promise<{ id: string }> }
 
@@ -26,12 +25,10 @@ export default function DepartmentDetailPage({ params }: Props) {
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
   const [department, setDepartment] = useState<DepartmentDetail | null>(null);
-  const [schoolLevels, setSchoolLevels] = useState<SchoolLevel[]>([]);
   const [deptOptions, setDeptOptions] = useState<DeptOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Course modal state
   const [showCourseForm, setShowCourseForm] = useState(false);
   const [editCourse, setEditCourse] = useState<DepartmentCourse | null>(null);
   const [deleteCourse, setDeleteCourse] = useState<DepartmentCourse | null>(null);
@@ -52,7 +49,6 @@ export default function DepartmentDetailPage({ params }: Props) {
   useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels').then((r) => setSchoolLevels(r.data.data)).catch(() => {});
     apiClient.get<{ data: DeptOption[] }>('/api/departments').then((r) => setDeptOptions(r.data.data)).catch(() => {});
   }, []);
 
@@ -64,8 +60,6 @@ export default function DepartmentDetailPage({ params }: Props) {
     </div>
   );
 
-  const levelType = department.schoolLevel?.type ?? '';
-
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <Link href="/departments" className="text-sm text-primary-text hover:underline">&larr; {t('back')}</Link>
@@ -75,11 +69,14 @@ export default function DepartmentDetailPage({ params }: Props) {
           <div>
             <h1 className="text-2xl font-bold text-text-primary">{department.departmentName}</h1>
             <div className="flex flex-wrap gap-2 mt-2">
-              {department.schoolLevel && (
-                <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${schoolLevelColors[levelType] ?? 'bg-gray-100 text-gray-600'}`}>
-                  {department.schoolLevel.name}
+              {department.schoolLevels.map((sl) => (
+                <span
+                  key={sl.schoolLevelId}
+                  className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${schoolLevelColors[sl.type] ?? 'bg-gray-100 text-gray-600'}`}
+                >
+                  {sl.name}
                 </span>
-              )}
+              ))}
               {department.head && (
                 <span className="text-sm text-text-muted">
                   Head: <span className="text-text-secondary">{department.head.user.firstName} {department.head.user.lastName}</span>
@@ -118,11 +115,10 @@ export default function DepartmentDetailPage({ params }: Props) {
                   status: editCourse.status,
                   credits: editCourse.credits,
                   isMandatory: editCourse.isMandatory,
-                  schoolLevelId: undefined,
+                  schoolLevels: [],
                   departmentId: department.departmentId,
                 } : undefined}
                 defaultDepartmentId={department.departmentId}
-                schoolLevels={schoolLevels}
                 departments={deptOptions}
                 onSuccess={() => { setShowCourseForm(false); setEditCourse(null); load(); }}
                 onCancel={() => { setShowCourseForm(false); setEditCourse(null); }}

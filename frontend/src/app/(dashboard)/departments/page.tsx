@@ -9,9 +9,6 @@ import DepartmentForm, { type SchoolLevel, type Teacher } from './DepartmentForm
 import DeleteDepartmentModal from './DeleteDepartmentModal';
 import type { Department } from '@/types/department';
 
-type LevelFilter = 'All' | 'Initial' | 'Primary' | 'Secondary';
-const LEVEL_TABS: LevelFilter[] = ['All', 'Initial', 'Primary', 'Secondary'];
-
 export default function DepartmentsPage() {
   const { t } = useTranslation('departments');
   const { user } = useAuthStore();
@@ -22,7 +19,7 @@ export default function DepartmentsPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [levelFilter, setLevelFilter] = useState<LevelFilter>('All');
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
 
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<Department | null>(null);
@@ -43,7 +40,6 @@ export default function DepartmentsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Fetch dropdown data once on page mount — passed into form as props
   useEffect(() => {
     apiClient.get<{ data: SchoolLevel[] }>('/api/school-levels')
       .then((res) => setSchoolLevels(res.data.data))
@@ -53,9 +49,15 @@ export default function DepartmentsPage() {
       .catch(() => {});
   }, []);
 
-  const filtered = levelFilter === 'All'
+  const toggleFilter = (type: string) => {
+    setActiveFilters((prev) =>
+      prev.includes(type) ? prev.filter((f) => f !== type) : [...prev, type]
+    );
+  };
+
+  const filtered = activeFilters.length === 0
     ? departments
-    : departments.filter((d) => d.schoolLevel?.type === levelFilter);
+    : departments.filter((d) => d.schoolLevels.some((sl) => activeFilters.includes(sl.type)));
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
@@ -75,23 +77,28 @@ export default function DepartmentsPage() {
         )}
       </div>
 
-      {/* School level filter tabs */}
-      <div className="flex gap-1 bg-bg-subtle rounded-lg p-1 w-fit">
-        {LEVEL_TABS.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setLevelFilter(tab)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
-              levelFilter === tab
-                ? 'bg-primary text-white'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {tab === 'All' ? t('all') : tab}
-          </button>
-        ))}
-      </div>
+      {/* School level toggle-pill filters */}
+      {schoolLevels.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {schoolLevels.map((sl) => {
+            const active = activeFilters.includes(sl.type);
+            return (
+              <button
+                key={sl.schoolLevelId}
+                type="button"
+                onClick={() => toggleFilter(sl.type)}
+                className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-primary text-white'
+                    : 'bg-bg-subtle border border-border-subtle text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                {sl.name}{active ? ' ✓' : ''}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {error && <p className="text-sm text-red-500">{error}</p>}
 

@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm, Controller, type Resolver } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import type { Department } from '@/types/department';
@@ -14,14 +14,14 @@ export interface Teacher { teacherId: number; user: { firstName: string; lastNam
 interface FormValues {
   departmentName: string;
   description?: string;
-  schoolLevelId?: number;
+  schoolLevelIds: number[];
   departmentHead?: number;
 }
 
 const schema = yup.object({
   departmentName: yup.string().required('Department name is required'),
   description: yup.string().optional(),
-  schoolLevelId: yup.number().optional(),
+  schoolLevelIds: yup.array().of(yup.number().required()).default([]),
   departmentHead: yup.number().optional(),
 });
 
@@ -38,15 +38,25 @@ export default function DepartmentForm({ department, schoolLevels, teachers, onS
   const isEdit = !!department;
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<FormValues>,
     defaultValues: {
       departmentName: department?.departmentName ?? '',
       description: department?.description ?? '',
-      schoolLevelId: department?.schoolLevel?.schoolLevelId,
+      schoolLevelIds: department?.schoolLevels.map((sl) => sl.schoolLevelId) ?? [],
       departmentHead: department?.head?.teacherId,
     },
   });
+
+  const selectedIds = watch('schoolLevelIds');
+
+  const toggleSchoolLevel = (id: number) => {
+    if (selectedIds.includes(id)) {
+      setValue('schoolLevelIds', selectedIds.filter((v) => v !== id));
+    } else {
+      setValue('schoolLevelIds', [...selectedIds, id]);
+    }
+  };
 
   const onSubmit = async (values: FormValues) => {
     setSubmitError(null);
@@ -92,45 +102,46 @@ export default function DepartmentForm({ department, schoolLevels, teachers, onS
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1">{t('schoolLevel')}</label>
-            <Controller
-              name="schoolLevelId"
-              control={control}
-              render={({ field }) => (
-                <select
-                  value={field.value ?? ''}
-                  onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-                  className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">— None —</option>
-                  {schoolLevels.map((sl) => (
-                    <option key={sl.schoolLevelId} value={sl.schoolLevelId}>{sl.name}</option>
-                  ))}
-                </select>
-              )}
-            />
+            <label className="block text-sm font-medium text-text-primary mb-2">{t('schoolLevel')}</label>
+            <div className="flex flex-wrap gap-2">
+              {schoolLevels.map((sl) => {
+                const checked = selectedIds.includes(sl.schoolLevelId);
+                return (
+                  <label
+                    key={sl.schoolLevelId}
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
+                      checked
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border-subtle bg-bg-subtle'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleSchoolLevel(sl.schoolLevelId)}
+                      className="accent-primary"
+                    />
+                    <span className="text-sm text-text-primary">{sl.name}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-text-primary mb-1">{t('head')}</label>
-            <Controller
-              name="departmentHead"
-              control={control}
-              render={({ field }) => (
-                <select
-                  value={field.value ?? ''}
-                  onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-                  className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">— {t('noHead')} —</option>
-                  {teachers.map((tc) => (
-                    <option key={tc.teacherId} value={tc.teacherId}>
-                      {tc.user.firstName} {tc.user.lastName}
-                    </option>
-                  ))}
-                </select>
-              )}
-            />
+            <select
+              {...register('departmentHead', { setValueAs: (v) => v === '' ? undefined : Number(v) })}
+              defaultValue={department?.head?.teacherId ?? ''}
+              className="w-full rounded-lg border border-border-subtle bg-bg-subtle px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              <option value="">— {t('noHead')} —</option>
+              {teachers.map((tc) => (
+                <option key={tc.teacherId} value={tc.teacherId}>
+                  {tc.user.firstName} {tc.user.lastName}
+                </option>
+              ))}
+            </select>
           </div>
 
           {submitError && <p className="text-sm text-red-500">{submitError}</p>}

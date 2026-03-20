@@ -11,15 +11,11 @@ export interface Course {
   courseName: string;
   description?: string;
   credits?: number;
-  /** @deprecated replaced by schoolLevelId */
-  gradeLevel?: string;
-  /** @deprecated replaced by departmentId */
-  department?: string | { departmentId: number; departmentName: string };
-  schoolLevelId?: number;
-  schoolLevel?: { schoolLevelId: number; name: string; type: string };
-  departmentId?: number;
   isMandatory: boolean;
   status: 'Active' | 'Inactive';
+  schoolLevels: { schoolLevelId: number; name: string; type: string }[];
+  departmentId?: number;
+  department?: string | { departmentId: number; departmentName: string };
   gradeLevels?: GradeLevelSummary[];
 }
 
