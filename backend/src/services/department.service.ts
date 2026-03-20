@@ -16,6 +16,12 @@ export interface UpdateDepartmentInput {
   schoolLevelIds?: number[];
 }
 
+type FlatSchoolLevel = { schoolLevelId: number; name: string; type: string };
+
+function flattenLevels(schoolLevels: { schoolLevel: FlatSchoolLevel }[]): FlatSchoolLevel[] {
+  return schoolLevels.map(({ schoolLevel }) => schoolLevel);
+}
+
 const departmentInclude = {
   head: {
     include: {
@@ -33,16 +39,17 @@ const departmentInclude = {
 } as const;
 
 export async function findAll() {
-  return prisma.department.findMany({
+  const rows = await prisma.department.findMany({
     include: {
       ...departmentInclude,
       _count: { select: { courses: true } },
     },
   });
+  return rows.map((d) => ({ ...d, schoolLevels: flattenLevels(d.schoolLevels) }));
 }
 
 export async function findById(id: number) {
-  return prisma.department.findUnique({
+  const department = await prisma.department.findUnique({
     where: { departmentId: id },
     include: {
       ...departmentInclude,
@@ -59,10 +66,12 @@ export async function findById(id: number) {
       },
     },
   });
+  if (!department) return null;
+  return { ...department, schoolLevels: flattenLevels(department.schoolLevels) };
 }
 
 export async function create(data: CreateDepartmentInput) {
-  return prisma.department.create({
+  const department = await prisma.department.create({
     data: {
       departmentName: data.departmentName,
       departmentHead: data.departmentHead,
@@ -74,10 +83,11 @@ export async function create(data: CreateDepartmentInput) {
     },
     include: departmentInclude,
   });
+  return { ...department, schoolLevels: flattenLevels(department.schoolLevels) };
 }
 
 export async function update(id: number, data: UpdateDepartmentInput) {
-  return prisma.$transaction(async (tx) => {
+  const department = await prisma.$transaction(async (tx) => {
     if (data.schoolLevelIds !== undefined) {
       await tx.departmentSchoolLevel.deleteMany({ where: { departmentId: id } });
       if (data.schoolLevelIds.length > 0) {
@@ -97,6 +107,7 @@ export async function update(id: number, data: UpdateDepartmentInput) {
       include: departmentInclude,
     });
   });
+  return { ...department, schoolLevels: flattenLevels(department.schoolLevels) };
 }
 
 export async function remove(id: number) {

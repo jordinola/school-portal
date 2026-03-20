@@ -6,7 +6,7 @@ export interface UpdateSchoolLevelInput {
 }
 
 const schoolLevelInclude = {
-  _count: { select: { gradeLevels: true, teachers: true, courses: true } },
+  _count: { select: { gradeLevels: true, teachers: true, courseLevels: true } },
 } as const;
 
 export async function findAll() {

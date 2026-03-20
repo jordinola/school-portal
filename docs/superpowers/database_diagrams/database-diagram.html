@@ -94,14 +94,14 @@
   <div class="icon">🏫</div>
   <div>
     <h1>School Portal — Database Diagram</h1>
-    <p>35 tables · PostgreSQL · Generated from <code>backend/prisma/schema.prisma</code></p>
+    <p>37 tables · PostgreSQL · Generated from <code>backend/prisma/schema.prisma</code></p>
   </div>
 </header>
 
 <nav>
   <button class="active" onclick="show('user-auth', this)">User &amp; Auth<span class="badge">3</span></button>
   <button onclick="show('people', this)">People<span class="badge">7</span></button>
-  <button onclick="show('academic', this)">Academic Structure<span class="badge">10</span></button>
+  <button onclick="show('academic', this)">Academic Structure<span class="badge">12</span></button>
   <button onclick="show('learning', this)">Classes &amp; Learning<span class="badge">7</span></button>
   <button onclick="show('materials', this)">Materials<span class="badge">6</span></button>
   <button onclick="show('communication', this)">Communication<span class="badge">4</span></button>
@@ -256,7 +256,7 @@ erDiagram
 <div id="academic" class="section">
   <div class="section-header">
     <h2>Academic Structure</h2>
-    <p>School levels, grade levels, sections, academic years, terms, departments, courses, and student progression history</p>
+    <p>School levels, grade levels, sections, academic years, terms, departments, courses, junction tables, and student progression history</p>
   </div>
   <div class="diagram-card">
     <pre class="mermaid" id="diag-academic">
@@ -291,28 +291,37 @@ erDiagram
     }
     departments {
         int     department_id   PK
-        string  department_name
+        string  department_name UK
         int     department_head FK
         string  description
         decimal budget
-        int     school_level_id FK
+    }
+    department_school_levels {
+        int id             PK
+        int department_id  FK
+        int school_level_id FK
     }
     courses {
-        int     course_id      PK
-        string  course_code    UK
+        int     course_id    PK
+        string  course_code  UK
         string  course_name
+        string  description
         int     credits
         boolean is_mandatory
         enum    status
-        int     school_level_id FK
-        int     department_id   FK
+        int     department_id FK
         datetime created_at
         datetime updated_at
     }
+    course_school_levels {
+        int id             PK
+        int course_id      FK
+        int school_level_id FK
+    }
     course_grade_levels {
-        int course_grade_level_id PK
-        int course_id             FK
-        int grade_level_id        FK
+        int id               PK
+        int course_id        FK
+        int grade_level_id   FK
     }
     sections {
         int      section_id       PK
@@ -339,20 +348,22 @@ erDiagram
         datetime updated_at
     }
 
-    school_levels  ||--o{ grade_levels               : "has"
-    school_levels  ||--o{ departments                : "has"
-    school_levels  ||--o{ courses                    : "offers"
-    school_levels  ||--o{ teachers                   : "belongs to"
-    grade_levels   ||--o{ sections                   : "has"
-    grade_levels   ||--o{ course_grade_levels         : "used in"
-    courses        ||--o{ course_grade_levels         : "assigned to"
-    academic_years ||--o{ terms                      : "has"
-    academic_years ||--o{ sections                   : "has"
-    academic_years ||--o{ student_grade_level_history : "tracks"
-    departments    ||--o{ courses                    : "owns"
-    departments    ||--o{ teachers                   : "has"
-    teachers       ||--o{ sections                   : "tutors"
-    sections       ||--o{ student_grade_level_history : "recorded in"
+    school_levels  ||--o{ grade_levels                : "has"
+    school_levels  ||--o{ department_school_levels     : "in"
+    school_levels  ||--o{ course_school_levels         : "in"
+    school_levels  ||--o{ teachers                    : "belongs to"
+    departments    ||--o{ department_school_levels     : "has"
+    departments    ||--o{ courses                     : "owns"
+    departments    ||--o{ teachers                    : "has"
+    courses        ||--o{ course_school_levels         : "has"
+    courses        ||--o{ course_grade_levels          : "assigned to"
+    grade_levels   ||--o{ sections                    : "has"
+    grade_levels   ||--o{ course_grade_levels          : "used in"
+    academic_years ||--o{ terms                       : "has"
+    academic_years ||--o{ sections                    : "has"
+    academic_years ||--o{ student_grade_level_history  : "tracks"
+    teachers       ||--o{ sections                    : "tutors"
+    sections       ||--o{ student_grade_level_history  : "recorded in"
     </pre>
   </div>
 </div>

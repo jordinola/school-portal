@@ -1,6 +1,16 @@
 import { prisma } from '../lib/prisma';
 import { CourseStatus } from '@prisma/client';
 
+type FlatSchoolLevel = { schoolLevelId: number; name: string; type: string };
+
+function flattenLevels(schoolLevels: { schoolLevel: FlatSchoolLevel }[]): FlatSchoolLevel[] {
+  return schoolLevels.map(({ schoolLevel }) => schoolLevel);
+}
+
+function flattenCourse<T extends { schoolLevels: { schoolLevel: FlatSchoolLevel }[] }>(course: T) {
+  return { ...course, schoolLevels: flattenLevels(course.schoolLevels) };
+}
+
 export interface CreateCourseInput {
   courseCode: string;
   courseName: string;
@@ -74,11 +84,12 @@ export async function findAll(filters?: CourseFilters) {
   if (filters?.departmentId) where.departmentId = filters.departmentId;
   if (filters?.gradeLevelId) where.gradeLevels = { some: { gradeLevelId: filters.gradeLevelId } };
 
-  return prisma.course.findMany({ where, select: courseSelect });
+  const rows = await prisma.course.findMany({ where, select: courseSelect });
+  return rows.map(flattenCourse);
 }
 
 export async function findById(id: number) {
-  return prisma.course.findUnique({
+  const course = await prisma.course.findUnique({
     where: { courseId: id },
     select: {
       ...courseSelect,
@@ -93,13 +104,15 @@ export async function findById(id: number) {
       },
     },
   });
+  if (!course) return null;
+  return flattenCourse(course);
 }
 
 export async function create(data: CreateCourseInput) {
   if (data.departmentId && data.schoolLevelIds?.length) {
     await validateSchoolLevelSubset(data.departmentId, data.schoolLevelIds);
   }
-  return prisma.course.create({
+  const course = await prisma.course.create({
     data: {
       courseCode: data.courseCode,
       courseName: data.courseName,
@@ -114,13 +127,14 @@ export async function create(data: CreateCourseInput) {
     },
     select: courseSelect,
   });
+  return flattenCourse(course);
 }
 
 export async function update(id: number, data: UpdateCourseInput) {
   if (data.departmentId && data.schoolLevelIds?.length) {
     await validateSchoolLevelSubset(data.departmentId, data.schoolLevelIds);
   }
-  return prisma.$transaction(async (tx) => {
+  const course = await prisma.$transaction(async (tx) => {
     if (data.schoolLevelIds !== undefined) {
       await tx.courseSchoolLevel.deleteMany({ where: { courseId: id } });
       if (data.schoolLevelIds.length > 0) {
@@ -143,6 +157,7 @@ export async function update(id: number, data: UpdateCourseInput) {
       select: courseSelect,
     });
   });
+  return flattenCourse(course);
 }
 
 export async function remove(id: number) {

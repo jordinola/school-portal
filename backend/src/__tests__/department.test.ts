@@ -42,7 +42,10 @@ describe('Department Service', () => {
 
       const result = await departmentService.findById(1);
 
-      expect(result).toEqual(mock);
+      expect(result).toEqual({
+        ...mock,
+        schoolLevels: [{ schoolLevelId: 1, name: 'Primary', type: 'Primary' }],
+      });
       expect(prisma.department.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { departmentId: 1 },
