@@ -26,6 +26,8 @@ describe('CourseGradeLevel Service', () => {
   describe('assign', () => {
     it('should create a CourseGradeLevel record', async () => {
       const mock = { id: 1, courseId: 1, gradeLevelId: 2 };
+      (prisma.gradeLevel.findUnique as jest.Mock).mockResolvedValue({ schoolLevelId: 1 });
+      (prisma.courseSchoolLevel.findFirst as jest.Mock).mockResolvedValue({ id: 1 }); // membership exists
       (prisma.courseGradeLevel.create as jest.Mock).mockResolvedValue(mock);
 
       const result = await cglService.assign(1, 2);
@@ -37,10 +39,19 @@ describe('CourseGradeLevel Service', () => {
     });
 
     it('should throw 409 when already assigned', async () => {
+      (prisma.gradeLevel.findUnique as jest.Mock).mockResolvedValue({ schoolLevelId: 1 });
+      (prisma.courseSchoolLevel.findFirst as jest.Mock).mockResolvedValue({ id: 1 });
       const prismaError = Object.assign(new Error('Unique constraint'), { code: 'P2002' });
       (prisma.courseGradeLevel.create as jest.Mock).mockRejectedValue(prismaError);
 
       await expect(cglService.assign(1, 2)).rejects.toMatchObject({ status: 409 });
+    });
+
+    it('should throw 422 when grade level school level not in course school levels', async () => {
+      (prisma.gradeLevel.findUnique as jest.Mock).mockResolvedValue({ schoolLevelId: 2 });
+      (prisma.courseSchoolLevel.findFirst as jest.Mock).mockResolvedValue(null);
+
+      await expect(cglService.assign(1, 2)).rejects.toMatchObject({ status: 422 });
     });
   });
 

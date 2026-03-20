@@ -22,6 +22,22 @@ export async function listByCourse(courseId: number) {
 }
 
 export async function assign(courseId: number, gradeLevelId: number) {
+  const gradeLevel = await prisma.gradeLevel.findUnique({
+    where: { gradeLevelId },
+    select: { schoolLevelId: true },
+  });
+
+  if (gradeLevel) {
+    const membership = await prisma.courseSchoolLevel.findFirst({
+      where: { courseId, schoolLevelId: gradeLevel.schoolLevelId },
+    });
+    if (!membership) {
+      const err = new Error("Grade level's school level is not in this course's school levels") as Error & { status: number };
+      err.status = 422;
+      throw err;
+    }
+  }
+
   try {
     return await prisma.courseGradeLevel.create({
       data: { courseId, gradeLevelId },
