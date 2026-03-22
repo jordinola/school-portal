@@ -10,7 +10,7 @@ import { useAuthStore } from '@/store/authStore';
 export default function SettingsPage() {
   const { t } = useTranslation('settings');
   const user = useAuthStore((s) => s.user);
-  const isAdmin = user?.roles.includes('ADMIN') ?? false;
+  const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
   const tabs = [
     { key: 'profile', label: t('profile') },
