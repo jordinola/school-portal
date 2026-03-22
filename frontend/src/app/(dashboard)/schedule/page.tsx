@@ -38,10 +38,10 @@ export default function SchedulePage() {
 
   // Load grade levels and terms on mount
   useEffect(() => {
-    apiClient.get<{ data: GradeLevelSummary[] }>('/grade-levels').then((res) =>
+    apiClient.get<{ data: GradeLevelSummary[] }>('/api/grade-levels').then((res) =>
       setGradeLevels(res.data.data)
     ).catch(() => {});
-    apiClient.get<{ data: AcademicYearCurrent }>('/academic-years/current').then((res) =>
+    apiClient.get<{ data: AcademicYearCurrent }>('/api/academic-years/current').then((res) =>
       setTerms(res.data.data?.terms ?? [])
     ).catch(() => {});
   }, []);
@@ -49,7 +49,7 @@ export default function SchedulePage() {
   // Load sections when grade level changes
   useEffect(() => {
     if (!selectedGl) return;
-    apiClient.get<{ data: GradeLevelDetail }>(`/grade-levels/${selectedGl}`).then((res) => {
+    apiClient.get<{ data: GradeLevelDetail }>(`/api/grade-levels/${selectedGl}`).then((res) => {
       setSections(res.data.data.sections ?? []);
     });
   }, [selectedGl]);
@@ -58,11 +58,11 @@ export default function SchedulePage() {
   const loadSchedule = useCallback(() => {
     if (!selectedSection || !selectedTerm) return;
     apiClient
-      .get<{ data: ScheduleSlot[] }>(`/sections/${selectedSection}/schedule?termId=${selectedTerm}`)
+      .get<{ data: ScheduleSlot[] }>(`/api/sections/${selectedSection}/schedule?termId=${selectedTerm}`)
       .then((res) => setSlots(res.data.data))
       .catch(() => setSlots([]));
     // Also load classes for this section+term (needed to open the slot modal on empty cells)
-    apiClient.get<{ data: { classId: number }[] }>(`/classes?termId=${selectedTerm}`)
+    apiClient.get<{ data: { classId: number }[] }>(`/api/classes?termId=${selectedTerm}`)
       .then((res) => setSectionClasses(res.data.data))
       .catch(() => setSectionClasses([]));
   }, [selectedSection, selectedTerm]);

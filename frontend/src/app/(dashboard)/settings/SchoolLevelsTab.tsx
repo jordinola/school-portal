@@ -32,7 +32,7 @@ function LevelCard({ level }: LevelCardProps) {
     setSaving(true);
     setMessage(null);
     try {
-      await apiClient.patch(`/school-levels/${level.schoolLevelId}`, {
+      await apiClient.put(`/api/school-levels/${level.schoolLevelId}`, {
         name: form.name,
         description: form.description || null,
         recessStartTime: form.recessStartTime || null,
@@ -113,7 +113,7 @@ export default function SchoolLevelsTab() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiClient.get('/school-levels').then((res) => {
+    apiClient.get('/api/school-levels').then((res) => {
       setLevels(res.data.data);
       setLoading(false);
     });

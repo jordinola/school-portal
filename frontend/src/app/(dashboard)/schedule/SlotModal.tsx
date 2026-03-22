@@ -32,7 +32,7 @@ export default function SlotModal({ classId, prefillDay, prefillStart, onSuccess
     setSaving(true);
     setError(null);
     try {
-      await apiClient.post(`/classes/${classId}/slots`, form);
+      await apiClient.post(`/api/classes/${classId}/slots`, form);
       onSuccess();
       onClose();
     } catch (err: unknown) {
