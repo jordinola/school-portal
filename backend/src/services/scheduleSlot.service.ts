@@ -189,10 +189,13 @@ export async function deleteSlot(classId: number, slotId: number) {
   const slot = await prisma.scheduleSlot.findUnique({ where: { scheduleSlotId: slotId } });
   if (!slot || slot.classId !== classId) throw makeError('Slot not found', 404);
 
-  // Guard: reject if ClassSessions exist (classSession model added in Class Sessions plan)
-  // When classSession is available in Prisma client, uncomment:
-  // const sessionCount = await prisma.classSession.count({ where: { scheduleSlotId: slotId } });
-  // if (sessionCount > 0) throw makeError(`Cannot delete slot: ${sessionCount} logged session(s) exist`, 422);
+  const sessionCount = await prisma.classSession.count({ where: { scheduleSlotId: slotId } });
+  if (sessionCount > 0) {
+    throw makeError(
+      `Cannot delete slot: ${sessionCount} logged session(s) exist`,
+      422
+    );
+  }
 
   return prisma.scheduleSlot.delete({ where: { scheduleSlotId: slotId } });
 }

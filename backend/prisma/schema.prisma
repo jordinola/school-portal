@@ -210,6 +210,7 @@ model User {
   materialPermissions  MaterialPermission[] @relation("UserPermission")
   materialAccessLogs   MaterialAccessLog[]
   createdStudents      Student[]            @relation("StudentCreator")
+  createdSessions      ClassSession[]       @relation("SessionCreator")
 
   @@map("users")
 }
@@ -533,10 +534,30 @@ model ScheduleSlot {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  class Class @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  class    Class          @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  sessions ClassSession[]
 
   @@unique([classId, dayOfWeek])
   @@map("schedule_slots")
+}
+
+model ClassSession {
+  classSessionId Int      @id @default(autoincrement()) @map("class_session_id")
+  scheduleSlotId Int      @map("schedule_slot_id")
+  date           DateTime @map("date") @db.Date
+  topic          String?  @map("topic") @db.VarChar(300)
+  notes          String?  @map("notes") @db.Text
+  createdBy      Int      @map("created_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  scheduleSlot ScheduleSlot   @relation(fields: [scheduleSlotId], references: [scheduleSlotId], onDelete: Cascade)
+  creator      User           @relation("SessionCreator", fields: [createdBy], references: [userId], onDelete: Restrict)
+  assignments  Assignment[]
+  materials    CourseMaterial[]
+
+  @@unique([scheduleSlotId, date])
+  @@map("class_sessions")
 }
 
 model Enrollment {
@@ -570,10 +591,13 @@ model Assignment {
   dueDate          DateTime?       @map("due_date")
   assignedDate     DateTime        @default(now()) @map("assigned_date")
 
-  class       Class                @relation(fields: [classId], references: [classId], onDelete: Cascade)
-  grades      Grade[]
-  materials   AssignmentMaterial[]
-  submissions StudentSubmission[]
+  classSessionId Int?            @map("class_session_id")
+
+  class        Class                @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  classSession ClassSession?        @relation(fields: [classSessionId], references: [classSessionId], onDelete: SetNull)
+  grades       Grade[]
+  materials    AssignmentMaterial[]
+  submissions  StudentSubmission[]
 
   @@map("assignments")
 }
@@ -696,12 +720,15 @@ model CourseMaterial {
   uploadedBy      Int             @map("uploaded_by")
   status          MaterialStatus  @default(Active) @map("status")
 
-  class       Class?               @relation(fields: [classId], references: [classId], onDelete: Cascade)
-  uploader    User                 @relation(fields: [uploadedBy], references: [userId])
-  assignments AssignmentMaterial[]
-  categories  MaterialCategory[]
-  permissions MaterialPermission[]
-  accessLogs  MaterialAccessLog[]
+  classSessionId Int?            @map("class_session_id")
+
+  class        Class?               @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  classSession ClassSession?        @relation(fields: [classSessionId], references: [classSessionId], onDelete: SetNull)
+  uploader     User                 @relation(fields: [uploadedBy], references: [userId])
+  assignments  AssignmentMaterial[]
+  categories   MaterialCategory[]
+  permissions  MaterialPermission[]
+  accessLogs   MaterialAccessLog[]
 
   @@map("course_materials")
 }
