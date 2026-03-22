@@ -3,9 +3,9 @@
 import { useTranslation } from 'react-i18next';
 import type { ScheduleSlot, DayOfWeek } from '@/types/scheduleSlot';
 
-const GRID_START = 7;   // 07:00
-const GRID_END = 15;    // 15:00
-const PX_PER_HOUR = 60; // 60px per hour
+const GRID_START_MIN = 450; // 07:30 in minutes
+const GRID_END_MIN = 1020;  // 17:00 in minutes
+const PX_PER_HOUR = 60;     // 60px per hour
 
 function timeToMinutes(t: string): number {
   const [h, m] = t.split(':').map(Number);
@@ -13,7 +13,7 @@ function timeToMinutes(t: string): number {
 }
 
 function minutesToTop(minutes: number): number {
-  return ((minutes - GRID_START * 60) / 60) * PX_PER_HOUR;
+  return ((minutes - GRID_START_MIN) / 60) * PX_PER_HOUR;
 }
 
 function minutesToHeight(start: string, end: string): number {
@@ -21,7 +21,8 @@ function minutesToHeight(start: string, end: string): number {
 }
 
 const DAYS: DayOfWeek[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const HOURS = Array.from({ length: GRID_END - GRID_START }, (_, i) => GRID_START + i);
+// Full-hour labels from 8:00 to 17:00 (7:30 start gets its own static label)
+const HOURS = Array.from({ length: 10 }, (_, i) => 8 + i);
 
 interface Props {
   slots: ScheduleSlot[];
@@ -32,11 +33,13 @@ interface Props {
   readOnly?: boolean;
   onCellClick?: (day: DayOfWeek, time: string) => void;
   onSlotClick?: (slot: ScheduleSlot) => void;
+  /** Override the second line inside each slot card. Defaults to teacher name. */
+  getSlotSubtitle?: (slot: ScheduleSlot) => string;
 }
 
-export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStart2, recessEnd2, readOnly, onCellClick, onSlotClick }: Props) {
+export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStart2, recessEnd2, readOnly, onCellClick, onSlotClick, getSlotSubtitle }: Props) {
   const { t } = useTranslation('schedule');
-  const gridHeight = (GRID_END - GRID_START) * PX_PER_HOUR;
+  const gridHeight = (GRID_END_MIN - GRID_START_MIN) / 60 * PX_PER_HOUR;
 
   const slotsByDay = new Map<DayOfWeek, ScheduleSlot[]>();
   for (const day of DAYS) slotsByDay.set(day, []);
@@ -51,15 +54,21 @@ export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStar
   const recess2Height = recessStart2 && recessEnd2 ? minutesToHeight(recessStart2, recessEnd2) : null;
 
   return (
-    <div className="flex overflow-x-auto">
+    <div className="flex overflow-x-auto items-start">
       {/* Time axis */}
-      <div className="flex-shrink-0 w-12 relative" style={{ height: gridHeight }}>
-        {HOURS.map((h) => (
-          <div key={h} className="absolute left-0 text-xs text-gray-400"
-            style={{ top: (h - GRID_START) * PX_PER_HOUR - 6 }}>
-            {String(h).padStart(2, '0')}:00
-          </div>
-        ))}
+      <div className="flex-shrink-0 w-14 flex flex-col">
+        {/* spacer matches the day-header height */}
+        <div className="py-2 border-b border-transparent text-xs invisible">00:00</div>
+        <div className="relative" style={{ height: gridHeight }}>
+          {/* 7:30 start label */}
+          <div className="absolute right-2 text-xs text-gray-400" style={{ top: -6 }}>07:30</div>
+          {HOURS.map((h) => (
+            <div key={h} className="absolute right-2 text-xs text-gray-400"
+              style={{ top: ((h * 60 - GRID_START_MIN) / 60) * PX_PER_HOUR - 6 }}>
+              {String(h).padStart(2, '0')}:00
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Day columns */}
@@ -74,7 +83,7 @@ export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStar
             onClick={!readOnly && onCellClick ? (e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const y = e.clientY - rect.top;
-              const minutes = Math.floor(y / PX_PER_HOUR * 60) + GRID_START * 60;
+              const minutes = Math.floor(y / PX_PER_HOUR * 60) + GRID_START_MIN;
               const h = Math.floor(minutes / 60);
               const m = minutes % 60 < 30 ? '00' : '30';
               onCellClick(day, `${String(h).padStart(2, '0')}:${m}`);
@@ -83,7 +92,7 @@ export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStar
             {/* Hour grid lines */}
             {HOURS.map((h) => (
               <div key={h} className="absolute left-0 right-0 border-t border-gray-100"
-                style={{ top: (h - GRID_START) * PX_PER_HOUR }} />
+                style={{ top: ((h * 60 - GRID_START_MIN) / 60) * PX_PER_HOUR }} />
             ))}
 
             {/* Recess band */}
@@ -115,7 +124,9 @@ export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStar
               >
                 <div className="font-semibold truncate">{slot.class.course.courseName}</div>
                 <div className="truncate opacity-80">
-                  {slot.class.teacher.user.firstName} {slot.class.teacher.user.lastName}
+                  {getSlotSubtitle
+                    ? getSlotSubtitle(slot)
+                    : `${slot.class.teacher.user.firstName} ${slot.class.teacher.user.lastName}`}
                 </div>
                 <div className="opacity-70">{slot.startTime}–{slot.endTime}</div>
               </div>

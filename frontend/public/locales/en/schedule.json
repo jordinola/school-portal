@@ -19,6 +19,8 @@
   "slotModal": {
     "titleCreate": "Add Schedule Slot",
     "titleEdit": "Edit Schedule Slot",
+    "class": "Class",
+    "selectClass": "Select a class",
     "course": "Course",
     "teacher": "Teacher",
     "day": "Day",

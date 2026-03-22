@@ -307,13 +307,31 @@ export async function getClasses(teacherId: number) {
   });
 }
 
-// Get teacher's schedule for the current term
+// Get teacher's schedule for the current academic year — one record per slot
 export async function getSchedule(teacherId: number) {
-  return prisma.class.findMany({
-    where: { teacherId, academicYear: { isCurrent: true } },
-    include: {
-      course: { select: { courseName: true, courseCode: true } },
+  return prisma.scheduleSlot.findMany({
+    where: {
+      class: {
+        teacherId,
+        academicYear: { isCurrent: true },
+      },
     },
-    orderBy: [{ className: 'asc' }],
+    include: {
+      class: {
+        select: {
+          classId: true,
+          className: true,
+          course: { select: { courseId: true, courseName: true, courseCode: true } },
+          teacher: { select: { teacherId: true, user: { select: { firstName: true, lastName: true } } } },
+          section: {
+            select: {
+              sectionName: true,
+              gradeLevel: { select: { levelName: true } },
+            },
+          },
+        },
+      },
+    },
+    orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
   });
 }

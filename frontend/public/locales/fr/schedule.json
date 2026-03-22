@@ -19,6 +19,8 @@
   "slotModal": {
     "titleCreate": "Ajouter un créneau",
     "titleEdit": "Modifier le créneau",
+    "class": "Classe",
+    "selectClass": "Sélectionner une classe",
     "course": "Matière",
     "teacher": "Enseignant",
     "day": "Jour",

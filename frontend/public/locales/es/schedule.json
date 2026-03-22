@@ -19,6 +19,8 @@
   "slotModal": {
     "titleCreate": "Agregar Bloque",
     "titleEdit": "Editar Bloque",
+    "class": "Clase",
+    "selectClass": "Selecciona una clase",
     "course": "Materia",
     "teacher": "Docente",
     "day": "Día",

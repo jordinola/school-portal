@@ -4,9 +4,7 @@ import * as slotService from '../services/scheduleSlot.service';
 export async function getSectionSchedule(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const sectionId = parseInt(req.params['id'] as string, 10);
-    const termId = parseInt(req.query['termId'] as string, 10);
-    if (!termId) { res.status(400).json({ message: 'termId query param required' }); return; }
-    const data = await slotService.findBySection(sectionId, termId);
+    const data = await slotService.findBySection(sectionId);
     res.json({ data });
   } catch (err) { next(err); }
 }
