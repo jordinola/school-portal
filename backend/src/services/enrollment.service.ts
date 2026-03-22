@@ -50,7 +50,7 @@ export async function getStudentEnrollments(studentId: number) {
       class: {
         include: {
           course: { select: { courseCode: true, courseName: true, credits: true } },
-          term: { select: { termName: true, startDate: true, endDate: true } },
+          academicYear: { select: { academicYearId: true, yearName: true } },
           teacher: {
             include: { user: { select: { firstName: true, lastName: true } } },
           },
@@ -114,7 +114,7 @@ export async function getTranscript(studentId: number) {
       class: {
         include: {
           course: { select: { courseCode: true, courseName: true, credits: true } },
-          term: { select: { termName: true } },
+          academicYear: { select: { yearName: true } },
         },
       },
       grades: {

@@ -160,7 +160,7 @@ export async function findById(teacherId: number) {
       schoolLevel: true,
       department: true,
       classes: {
-        include: { course: true, term: true },
+        include: { course: true, academicYear: true },
         orderBy: { classId: 'desc' },
         take: 10,
       },
@@ -295,7 +295,7 @@ export async function getClasses(teacherId: number) {
     where: { teacherId },
     include: {
       course: true,
-      term: true,
+      academicYear: true,
       section: {
         select: {
           sectionName: true,
@@ -310,7 +310,7 @@ export async function getClasses(teacherId: number) {
 // Get teacher's schedule for the current term
 export async function getSchedule(teacherId: number) {
   return prisma.class.findMany({
-    where: { teacherId, term: { isCurrent: true } },
+    where: { teacherId, academicYear: { isCurrent: true } },
     include: {
       course: { select: { courseName: true, courseCode: true } },
     },
