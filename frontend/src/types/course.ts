@@ -26,14 +26,6 @@ export interface Teacher {
   email?: string;
 }
 
-export interface Term {
-  termId: number;
-  termName: string;
-  startDate: string;
-  endDate: string;
-  isCurrent: boolean;
-}
-
 export interface ClassSection {
   classId: number;
   className: string;
@@ -44,7 +36,8 @@ export interface ClassSection {
   endTime?: string;
   maxCapacity?: number;
   currentEnrollment?: number;
+  academicYearId: number;
+  academicYear: { academicYearId: number; yearName: string };
   course: Course;
-  term: Term;
   teacher: Teacher;
 }
