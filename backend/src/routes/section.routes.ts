@@ -18,5 +18,6 @@ router.get('/:id/students', authenticate, sectionController.getStudents);
 router.post('/:id/students', authenticate, authorize('Administrator'), sectionController.assignStudent);
 router.put('/:id/students/:studentId', authenticate, authorize('Administrator'), sectionController.reassignStudent);
 router.delete('/:id/students/:studentId', authenticate, authorize('Administrator'), sectionController.unassignStudent);
+router.post('/:id/sync-enrollments', authenticate, authorize('Administrator'), sectionController.syncEnrollments);
 
 export default router;

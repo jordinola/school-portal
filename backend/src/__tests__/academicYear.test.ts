@@ -128,6 +128,7 @@ describe('AcademicYear Service', () => {
       );
       (prisma.academicYear.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
       (prisma.academicYear.update as jest.Mock).mockResolvedValue(activated);
+      (prisma.section.findMany as jest.Mock).mockResolvedValue([]);
 
       const result = await academicYearService.activate(2);
       expect(result).toEqual(activated);
@@ -253,6 +254,38 @@ describe('AcademicYear Service', () => {
       const prismaError = Object.assign(new Error('Foreign key constraint'), { code: 'P2003' });
       (prisma.term.delete as jest.Mock).mockRejectedValue(prismaError);
       await expect(academicYearService.removeTerm(1)).rejects.toMatchObject({ statusCode: 409 });
+    });
+  });
+
+  describe('activatePreflight', () => {
+    it('should return sections with no schedule and enrollment counts', async () => {
+      (prisma.academicYear.findUnique as jest.Mock).mockResolvedValue({ academicYearId: 1 });
+      (prisma.section.findMany as jest.Mock).mockResolvedValue([
+        { sectionId: 1, sectionName: 'A', gradeLevel: { levelName: '3rd Grade' }, classes: [] },
+        { sectionId: 2, sectionName: 'B', gradeLevel: { levelName: '4th Grade' }, classes: [{ scheduleSlots: [{}] }] },
+      ]);
+      (prisma.studentGradeLevelHistory.count as jest.Mock).mockResolvedValue(25);
+
+      const result = await academicYearService.activatePreflight(1);
+
+      expect(result.sectionsWithNoSchedule).toHaveLength(1);
+      expect(result.sectionsWithNoSchedule[0].sectionName).toBe('A');
+      expect(result.totalSectionsToEnroll).toBe(2);
+    });
+  });
+
+  describe('activate (with enrollment batch)', () => {
+    it('should run enrollment batch in same transaction', async () => {
+      (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) => fn(prisma));
+      (prisma.academicYear.findUnique as jest.Mock).mockResolvedValue({ academicYearId: 1, status: 'Planned' });
+      (prisma.academicYear.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.academicYear.updateMany as jest.Mock).mockResolvedValue({});
+      (prisma.academicYear.update as jest.Mock).mockResolvedValue({ academicYearId: 1, status: 'Active' });
+      (prisma.section.findMany as jest.Mock).mockResolvedValue([]);
+
+      await academicYearService.activate(1);
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     });
   });
 });

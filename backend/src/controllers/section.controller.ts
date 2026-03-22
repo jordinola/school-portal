@@ -109,3 +109,11 @@ export async function unassignStudent(req: Request, res: Response, next: NextFun
     next(err);
   }
 }
+
+export async function syncEnrollments(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const id = parseInt(req.params['id'] as string, 10);
+    const data = await sectionService.syncEnrollments(id);
+    res.json({ data });
+  } catch (error: unknown) { next(error); }
+}
