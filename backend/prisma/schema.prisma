@@ -415,6 +415,8 @@ model SchoolLevel {
   description     String?         @map("description") @db.Text
   recessStartTime String?         @map("recess_start_time") @db.VarChar(5)
   recessEndTime   String?         @map("recess_end_time") @db.VarChar(5)
+  recess2StartTime String?        @map("recess2_start_time") @db.VarChar(5)
+  recess2EndTime   String?        @map("recess2_end_time") @db.VarChar(5)
 
   departmentLevels DepartmentSchoolLevel[]
   courseLevels     CourseSchoolLevel[]
