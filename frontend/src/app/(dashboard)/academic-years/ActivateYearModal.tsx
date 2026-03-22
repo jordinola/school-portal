@@ -1,60 +1,108 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import type { AcademicYear, AcademicYearDetail } from '@/types/academicYear';
-import { Alert } from '@/components/ui/Alert';
+import type { ActivatePreflightResult } from '@/types/scheduleSlot';
 
 interface Props {
   year: AcademicYear | AcademicYearDetail;
-  onSuccess: () => void;
   onClose: () => void;
+  onSuccess: () => void;
 }
 
-export default function ActivateYearModal({ year, onSuccess, onClose }: Props) {
+export default function ActivateYearModal({ year, onClose, onSuccess }: Props) {
+  const { t } = useTranslation('academicYears');
+  const [preflight, setPreflight] = useState<ActivatePreflightResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [activating, setActivating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isActivating, setIsActivating] = useState(false);
 
-  const handleActivate = async () => {
+  useEffect(() => {
+    setLoading(true);
     setError(null);
-    setIsActivating(true);
+    setPreflight(null);
+    apiClient
+      .get<{ data: ActivatePreflightResult }>(`/api/academic-years/${year.academicYearId}/activate/preflight`)
+      .then((res) => setPreflight(res.data.data))
+      .catch(() => setError('Failed to load activation details'))
+      .finally(() => setLoading(false));
+  }, [year.academicYearId]);
+
+  const handleActivate = useCallback(async () => {
+    setActivating(true);
+    setError(null);
     try {
-      await apiClient.patch(`/api/academic-years/${year.academicYearId}/activate`);
+      await apiClient.post(`/api/academic-years/${year.academicYearId}/activate`);
       onSuccess();
-    } catch (err) {
-      const axiosError = err as { response?: { data?: { error?: string } } };
-      setError(axiosError.response?.data?.error ?? 'Failed to activate academic year.');
+      onClose();
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg ?? 'Activation failed');
     } finally {
-      setIsActivating(false);
+      setActivating(false);
     }
-  };
+  }, [year.academicYearId, onSuccess, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-sm bg-bg-surface rounded-xl shadow-xl p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-text-primary">Activate Academic Year</h2>
-        {error && <Alert variant="error" message={error} />}
-        <p className="text-sm text-text-secondary">
-          Are you sure you want to activate{' '}
-          <span className="font-semibold text-text-primary">{year.yearName}</span>? This will mark the year
-          as active. Only one active academic year is allowed at a time.
-        </p>
-        <div className="flex gap-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          {t('activateModal.title')} — {year.yearName}
+        </h2>
+
+        {loading && (
+          <p className="text-sm text-gray-500">{t('activateModal.loading')}</p>
+        )}
+
+        {!loading && preflight && (
+          <div className="space-y-4">
+            {preflight.sectionsWithNoSchedule.length > 0 && (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-semibold text-amber-800 mb-2">
+                  ⚠ {t('activateModal.scheduleWarningHeading')}
+                </p>
+                <p className="text-sm text-amber-700 mb-2">
+                  {t('activateModal.scheduleWarningBody')}
+                </p>
+                <ul className="list-disc list-inside text-sm text-amber-800 space-y-1">
+                  {preflight.sectionsWithNoSchedule.map((s) => (
+                    <li key={s.sectionId}>
+                      {s.gradeLevelName} — {s.sectionName}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="rounded-md border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+              <p>{t('activateModal.enrollmentNotice')}</p>
+              <p className="mt-2 font-medium">
+                {t('activateModal.totalSections', { count: preflight.totalSectionsToEnroll })} ·{' '}
+                {t('activateModal.totalStudents', { count: preflight.totalStudentsToEnroll })}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <p className="mt-3 text-sm text-red-600">{error}</p>
+        )}
+
+        <div className="mt-6 flex justify-end gap-3">
           <button
-            type="button"
             onClick={onClose}
-            className="flex-1 rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-text-secondary hover:bg-bg-subtle transition-colors"
+            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
-            Cancel
+            {t('activateModal.cancel')}
           </button>
           <button
-            type="button"
             onClick={handleActivate}
-            disabled={isActivating}
-            className="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition-colors disabled:opacity-50"
+            disabled={loading || activating || !!error}
+            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {isActivating ? 'Activating…' : 'Activate'}
+            {activating ? '...' : t('activateModal.proceed')}
           </button>
         </div>
       </div>
