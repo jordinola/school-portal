@@ -12,6 +12,12 @@ describe('Class Service', () => {
       await expect(classService.remove(1)).rejects.toMatchObject({ statusCode: 422 });
     });
 
+    it('should reject deletion when class does not exist', async () => {
+      (prisma.class.findUnique as jest.Mock).mockResolvedValue(null);
+
+      await expect(classService.remove(1)).rejects.toMatchObject({ statusCode: 404 });
+    });
+
     it('should delete when no enrollments exist', async () => {
       (prisma.class.findUnique as jest.Mock).mockResolvedValue({ classId: 1 });
       (prisma.enrollment.count as jest.Mock).mockResolvedValue(0);

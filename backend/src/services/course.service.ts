@@ -65,8 +65,8 @@ async function validateSchoolLevelSubset(departmentId: number, schoolLevelIds: n
   const allowedIds = dept.schoolLevels.map((sl) => sl.schoolLevelId);
   const invalid = schoolLevelIds.filter((id) => !allowedIds.includes(id));
   if (invalid.length > 0) {
-    const err = new Error('One or more school levels are not served by this department') as Error & { status: number };
-    err.status = 422;
+    const err = new Error('One or more school levels are not served by this department') as Error & { statusCode: number };
+    err.statusCode = 422;
     throw err;
   }
 }
