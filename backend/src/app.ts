@@ -81,8 +81,13 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);
-  const status = (err as Error & { statusCode?: number }).statusCode ?? 500;
-  res.status(status).json({ error: err.message || 'Internal server error' });
+  const e = err as Error & { statusCode?: number; conflictError?: string; detail?: Record<string, unknown> };
+  const status = e.statusCode ?? 500;
+  if (e.conflictError) {
+    res.status(status).json({ error: e.conflictError, message: e.message, detail: e.detail ?? {} });
+  } else {
+    res.status(status).json({ error: err.message || 'Internal server error' });
+  }
 });
 
 export { app, httpServer, io };

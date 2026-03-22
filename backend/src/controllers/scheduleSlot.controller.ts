@@ -16,14 +16,7 @@ export async function createSlot(req: Request, res: Response, next: NextFunction
     const classId = parseInt(req.params['classId'] as string, 10);
     const data = await slotService.createSlot(classId, req.body as slotService.CreateSlotInput);
     res.status(201).json({ data });
-  } catch (err: unknown) {
-    const e = err as { statusCode?: number; conflictError?: string; detail?: Record<string, unknown>; message?: string };
-    if (e.statusCode === 422 && e.conflictError) {
-      res.status(422).json({ error: e.conflictError, message: e.message, detail: e.detail ?? {} });
-      return;
-    }
-    next(err);
-  }
+  } catch (err) { next(err); }
 }
 
 export async function updateSlot(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -32,14 +25,7 @@ export async function updateSlot(req: Request, res: Response, next: NextFunction
     const slotId = parseInt(req.params['slotId'] as string, 10);
     const data = await slotService.updateSlot(classId, slotId, req.body as slotService.UpdateSlotInput);
     res.json({ data });
-  } catch (err: unknown) {
-    const e = err as { statusCode?: number; conflictError?: string; detail?: Record<string, unknown>; message?: string };
-    if (e.statusCode === 422 && e.conflictError) {
-      res.status(422).json({ error: e.conflictError, message: e.message, detail: e.detail ?? {} });
-      return;
-    }
-    next(err);
-  }
+  } catch (err) { next(err); }
 }
 
 export async function deleteSlot(req: Request, res: Response, next: NextFunction): Promise<void> {

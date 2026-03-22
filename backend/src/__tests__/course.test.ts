@@ -73,7 +73,7 @@ describe('Course Service', () => {
 
       await expect(
         courseService.create({ courseCode: 'MTH-001', courseName: 'Math 1', departmentId: 1, schoolLevelIds: [2] }) // Secondary not allowed
-      ).rejects.toMatchObject({ status: 422 });
+      ).rejects.toMatchObject({ statusCode: 422 });
     });
   });
 });

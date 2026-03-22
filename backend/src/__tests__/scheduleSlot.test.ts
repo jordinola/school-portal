@@ -62,6 +62,30 @@ describe('ScheduleSlot Service', () => {
       ).rejects.toMatchObject({ statusCode: 422, conflictError: 'TEACHER_CONFLICT' });
     });
 
+    it('should reject with 422 on section conflict', async () => {
+      (prisma.class.findUnique as jest.Mock).mockResolvedValue(mockClass);
+      (prisma.scheduleSlot.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.scheduleSlot.findMany as jest.Mock).mockResolvedValue([
+        {
+          scheduleSlotId: 98,
+          startTime: '08:00',
+          endTime: '09:00',
+          class: {
+            teacherId: 99, // different teacher — no TEACHER_CONFLICT
+            sectionId: 3,  // same section — triggers SECTION_CONFLICT
+            termId: 10,
+            course: { courseName: 'Science' },
+            section: { sectionName: 'A', gradeLevel: { levelName: '3rd Grade' } },
+            teacher: { user: { firstName: 'Ms', lastName: 'Torres' } },
+          },
+        },
+      ]);
+
+      await expect(
+        slotService.createSlot(1, { dayOfWeek: 'Monday', startTime: '08:00', endTime: '09:00' })
+      ).rejects.toMatchObject({ statusCode: 422, conflictError: 'SECTION_CONFLICT' });
+    });
+
     it('should reject with 422 on duplicate slot (same classId + dayOfWeek)', async () => {
       (prisma.class.findUnique as jest.Mock).mockResolvedValue(mockClass);
       (prisma.scheduleSlot.findFirst as jest.Mock).mockResolvedValue({ scheduleSlotId: 50 });
