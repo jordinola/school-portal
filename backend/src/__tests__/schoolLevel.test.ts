@@ -75,5 +75,23 @@ describe('SchoolLevel Service', () => {
         })
       );
     });
+
+    it('should pass recess2StartTime and recess2EndTime to Prisma update', async () => {
+      (prisma.schoolLevel.update as jest.Mock).mockResolvedValue({});
+
+      await schoolLevelService.update(1, {
+        recess2StartTime: '14:00',
+        recess2EndTime: '14:20',
+      });
+
+      expect(prisma.schoolLevel.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            recess2StartTime: '14:00',
+            recess2EndTime: '14:20',
+          }),
+        })
+      );
+    });
   });
 });

@@ -5,6 +5,8 @@ export interface UpdateSchoolLevelInput {
   description?: string;
   recessStartTime?: string | null;
   recessEndTime?: string | null;
+  recess2StartTime?: string | null;
+  recess2EndTime?: string | null;
 }
 
 const schoolLevelInclude = {
@@ -36,6 +38,8 @@ export async function update(id: number, data: UpdateSchoolLevelInput) {
       description: data.description,
       recessStartTime: data.recessStartTime,
       recessEndTime: data.recessEndTime,
+      recess2StartTime: data.recess2StartTime,
+      recess2EndTime: data.recess2EndTime,
     },
     include: schoolLevelInclude,
   });
