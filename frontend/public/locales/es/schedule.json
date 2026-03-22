@@ -1,0 +1,41 @@
+{
+  "title": "Constructor de Horario",
+  "sectionSelector": "Sección",
+  "termSelector": "Período",
+  "selectSection": "Selecciona una sección",
+  "selectTerm": "Selecciona un período",
+  "compareToggle": "Comparar",
+  "comparePanel": "Comparación",
+  "compareGradeLevel": "Nivel",
+  "compareSection": "Sección",
+  "days": {
+    "Monday": "Lunes",
+    "Tuesday": "Martes",
+    "Wednesday": "Miércoles",
+    "Thursday": "Jueves",
+    "Friday": "Viernes"
+  },
+  "recess": "Recreo",
+  "slotModal": {
+    "titleCreate": "Agregar Bloque",
+    "titleEdit": "Editar Bloque",
+    "course": "Materia",
+    "teacher": "Docente",
+    "day": "Día",
+    "startTime": "Hora de inicio",
+    "endTime": "Hora de fin",
+    "room": "Aula",
+    "roomPlaceholder": "Ej. 201 (opcional)",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "delete": "Eliminar bloque",
+    "confirmDelete": "¿Eliminar este bloque? No se puede deshacer si ya hay sesiones registradas.",
+    "cancel": "Cancelar"
+  },
+  "errors": {
+    "TEACHER_CONFLICT": "{{teacherName}} ya enseña {{courseName}} a {{gradeLevelName}} — {{sectionName}} el {{dayOfWeek}} {{startTime}}–{{endTime}}",
+    "SECTION_CONFLICT": "Esta sección ya tiene {{courseName}} programado el {{dayOfWeek}} {{startTime}}–{{endTime}}",
+    "RECESS_OVERLAP": "Este horario se superpone con el recreo ({{recessStartTime}}–{{recessEndTime}})",
+    "DUPLICATE_SLOT": "Esta clase ya tiene un bloque el {{dayOfWeek}}"
+  }
+}

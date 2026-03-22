@@ -1,0 +1,41 @@
+{
+  "title": "Constructeur d'Emploi du Temps",
+  "sectionSelector": "Section",
+  "termSelector": "Période",
+  "selectSection": "Sélectionner une section",
+  "selectTerm": "Sélectionner une période",
+  "compareToggle": "Comparer",
+  "comparePanel": "Comparaison",
+  "compareGradeLevel": "Niveau",
+  "compareSection": "Section",
+  "days": {
+    "Monday": "Lundi",
+    "Tuesday": "Mardi",
+    "Wednesday": "Mercredi",
+    "Thursday": "Jeudi",
+    "Friday": "Vendredi"
+  },
+  "recess": "Récréation",
+  "slotModal": {
+    "titleCreate": "Ajouter un créneau",
+    "titleEdit": "Modifier le créneau",
+    "course": "Matière",
+    "teacher": "Enseignant",
+    "day": "Jour",
+    "startTime": "Heure de début",
+    "endTime": "Heure de fin",
+    "room": "Salle",
+    "roomPlaceholder": "Ex. 201 (optionnel)",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "delete": "Supprimer le créneau",
+    "confirmDelete": "Supprimer ce créneau ? Irréversible si des séances ont été enregistrées.",
+    "cancel": "Annuler"
+  },
+  "errors": {
+    "TEACHER_CONFLICT": "{{teacherName}} enseigne déjà {{courseName}} en {{gradeLevelName}} — {{sectionName}} le {{dayOfWeek}} {{startTime}}–{{endTime}}",
+    "SECTION_CONFLICT": "Cette section a déjà {{courseName}} le {{dayOfWeek}} {{startTime}}–{{endTime}}",
+    "RECESS_OVERLAP": "Ce créneau chevauche la récréation ({{recessStartTime}}–{{recessEndTime}})",
+    "DUPLICATE_SLOT": "Cette classe a déjà un créneau le {{dayOfWeek}}"
+  }
+}

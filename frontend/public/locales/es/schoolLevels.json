@@ -1,0 +1,12 @@
+{
+  "tabLabel": "Niveles Escolares",
+  "name": "Nombre",
+  "description": "Descripción",
+  "recessStartTime": "Inicio del Recreo",
+  "recessEndTime": "Fin del Recreo",
+  "recessNone": "Sin recreo configurado",
+  "save": "Guardar",
+  "saving": "Guardando...",
+  "saveSuccess": "Nivel guardado",
+  "saveError": "Error al guardar el nivel"
+}

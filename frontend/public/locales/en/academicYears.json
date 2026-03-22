@@ -1,0 +1,13 @@
+{
+  "activateModal": {
+    "title": "Activate Academic Year",
+    "scheduleWarningHeading": "Schedule warnings",
+    "scheduleWarningBody": "The following sections have no schedule configured. Students will be enrolled but will have no timetable. You can configure schedules from the Schedule Builder.",
+    "enrollmentNotice": "Activating this year will automatically enroll all students currently assigned to a section into their classes across all terms.",
+    "totalSections": "{{count}} section(s) to enroll",
+    "totalStudents": "{{count}} student(s) to enroll",
+    "proceed": "Proceed",
+    "cancel": "Cancel",
+    "loading": "Checking..."
+  }
+}
