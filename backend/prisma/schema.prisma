@@ -161,6 +161,14 @@ enum GradeLevelHistoryStatus {
   Graduated
 }
 
+enum DayOfWeek {
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+}
+
 // ============================================================================
 // MODELS
 // ============================================================================
@@ -401,10 +409,12 @@ model Term {
 }
 
 model SchoolLevel {
-  schoolLevelId Int             @id @default(autoincrement()) @map("school_level_id")
-  type          SchoolLevelType @unique @map("type")
-  name          String          @map("name") @db.VarChar(100)
-  description   String?         @map("description") @db.Text
+  schoolLevelId   Int             @id @default(autoincrement()) @map("school_level_id")
+  type            SchoolLevelType @unique @map("type")
+  name            String          @map("name") @db.VarChar(100)
+  description     String?         @map("description") @db.Text
+  recessStartTime String?         @map("recess_start_time") @db.VarChar(5)
+  recessEndTime   String?         @map("recess_end_time")   @db.VarChar(5)
 
   departmentLevels DepartmentSchoolLevel[]
   courseLevels     CourseSchoolLevel[]
@@ -488,29 +498,42 @@ model PeriodGrade {
 }
 
 model Class {
-  classId           Int     @id @default(autoincrement()) @map("class_id")
-  courseId          Int     @map("course_id")
-  termId            Int     @map("term_id")
-  teacherId         Int     @map("teacher_id")
-  className         String  @map("class_name") @db.VarChar(100)
-  roomNumber        String? @map("room_number") @db.VarChar(20)
-  scheduleDays      String? @map("schedule_days") @db.VarChar(50)
-  startTime         String? @map("start_time")
-  endTime           String? @map("end_time")
-  maxCapacity       Int?    @map("max_capacity")
-  currentEnrollment Int     @default(0) @map("current_enrollment")
-  sectionId         Int?    @map("section_id")
+  classId           Int    @id @default(autoincrement()) @map("class_id")
+  courseId          Int    @map("course_id")
+  termId            Int    @map("term_id")
+  teacherId         Int    @map("teacher_id")
+  className         String @map("class_name") @db.VarChar(100)
+  maxCapacity       Int?   @map("max_capacity")
+  currentEnrollment Int    @default(0) @map("current_enrollment")
+  sectionId         Int    @map("section_id")
 
-  course        Course           @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
-  term          Term             @relation(fields: [termId], references: [termId], onDelete: Restrict)
-  teacher       Teacher          @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
+  course        Course         @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+  term          Term           @relation(fields: [termId], references: [termId], onDelete: Restrict)
+  teacher       Teacher        @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
   enrollments   Enrollment[]
   assignments   Assignment[]
   materials     CourseMaterial[]
   announcements Announcement[]
-  section       Section?         @relation(fields: [sectionId], references: [sectionId], onDelete: SetNull)
+  section       Section        @relation(fields: [sectionId], references: [sectionId], onDelete: Restrict)
+  scheduleSlots ScheduleSlot[]
 
   @@map("classes")
+}
+
+model ScheduleSlot {
+  scheduleSlotId Int       @id @default(autoincrement()) @map("schedule_slot_id")
+  classId        Int       @map("class_id")
+  dayOfWeek      DayOfWeek @map("day_of_week")
+  startTime      String    @map("start_time") @db.VarChar(5)
+  endTime        String    @map("end_time")   @db.VarChar(5)
+  roomNumber     String?   @map("room_number") @db.VarChar(20)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  class Class @relation(fields: [classId], references: [classId], onDelete: Cascade)
+
+  @@unique([classId, dayOfWeek])
+  @@map("schedule_slots")
 }
 
 model Enrollment {
