@@ -31,6 +31,7 @@ export default function SchedulePage() {
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
   const [selectedTerm, setSelectedTerm] = useState<number | null>(null);
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
+  const [sectionClasses, setSectionClasses] = useState<{ classId: number }[]>([]);
   const [compareMode, setCompareMode] = useState(false);
   const [modalState, setModalState] = useState<{ day: DayOfWeek; time: string } | null>(null);
   const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
@@ -39,10 +40,10 @@ export default function SchedulePage() {
   useEffect(() => {
     apiClient.get<{ data: GradeLevelSummary[] }>('/grade-levels').then((res) =>
       setGradeLevels(res.data.data)
-    );
+    ).catch(() => {});
     apiClient.get<{ data: AcademicYearCurrent }>('/academic-years/current').then((res) =>
       setTerms(res.data.data?.terms ?? [])
-    );
+    ).catch(() => {});
   }, []);
 
   // Load sections when grade level changes
@@ -58,7 +59,12 @@ export default function SchedulePage() {
     if (!selectedSection || !selectedTerm) return;
     apiClient
       .get<{ data: ScheduleSlot[] }>(`/sections/${selectedSection}/schedule?termId=${selectedTerm}`)
-      .then((res) => setSlots(res.data.data));
+      .then((res) => setSlots(res.data.data))
+      .catch(() => setSlots([]));
+    // Also load classes for this section+term (needed to open the slot modal on empty cells)
+    apiClient.get<{ data: { classId: number }[] }>(`/classes?termId=${selectedTerm}`)
+      .then((res) => setSectionClasses(res.data.data))
+      .catch(() => setSectionClasses([]));
   }, [selectedSection, selectedTerm]);
 
   useEffect(() => { loadSchedule(); }, [loadSchedule]);
@@ -68,10 +74,10 @@ export default function SchedulePage() {
 
   const handleCellClick = useCallback((day: DayOfWeek, time: string) => {
     if (!isAdmin || !selectedSection || !selectedTerm) return;
-    const existingClassId = slots[0]?.classId ?? null;
-    setSelectedClassId(existingClassId);
+    const classId = slots[0]?.classId ?? sectionClasses[0]?.classId ?? null;
+    setSelectedClassId(classId);
     setModalState({ day, time });
-  }, [isAdmin, selectedSection, selectedTerm, slots]);
+  }, [isAdmin, selectedSection, selectedTerm, slots, sectionClasses]);
 
   return (
     <div className="flex flex-col h-full p-6 gap-4">
@@ -87,6 +93,7 @@ export default function SchedulePage() {
               setSelectedGl(Number(e.target.value));
               setSelectedSection(null);
               setSlots([]);
+              setSectionClasses([]);
             }}
             className="rounded border border-gray-300 px-3 py-1.5 text-sm"
           >
@@ -148,6 +155,7 @@ export default function SchedulePage() {
               readOnly={!isAdmin}
               onCellClick={handleCellClick}
               onSlotClick={(slot) => {
+                if (!isAdmin) return;
                 setSelectedClassId(slot.classId);
                 setModalState({ day: slot.dayOfWeek, time: slot.startTime });
               }}

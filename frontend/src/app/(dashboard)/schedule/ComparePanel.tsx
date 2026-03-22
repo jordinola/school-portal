@@ -26,21 +26,21 @@ export default function ComparePanel({ termId, recessStart, recessEnd }: Props) 
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
 
   useEffect(() => {
-    apiClient.get('/grade-levels').then((res) => setGradeLevels(res.data.data as GradeLevelOption[]));
+    apiClient.get<{ data: GradeLevelOption[] }>('/grade-levels').then((res) => setGradeLevels(res.data.data)).catch(() => {});
   }, []);
 
   useEffect(() => {
     if (!selectedGl) return;
     apiClient.get(`/grade-levels/${selectedGl}`).then((res) => {
       setSections(res.data.data.sections ?? []);
-    });
+    }).catch(() => {});
   }, [selectedGl]);
 
   useEffect(() => {
     if (!selectedSection) { setSlots([]); return; }
     apiClient.get(`/sections/${selectedSection}/schedule?termId=${termId}`).then((res) => {
       setSlots(res.data.data);
-    });
+    }).catch(() => {});
   }, [selectedSection, termId]);
 
   return (
