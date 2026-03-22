@@ -1,16 +1,18 @@
 import { prisma } from '../lib/prisma';
 
+function makeError(message: string, statusCode: number): Error {
+  const err = new Error(message) as Error & { statusCode: number };
+  err.statusCode = statusCode;
+  return err;
+}
+
 export interface CreateClassInput {
   courseId: number;
   termId: number;
   teacherId: number;
   className: string;
-  sectionId?: number;
+  sectionId: number;
   section?: string;
-  roomNumber?: string;
-  scheduleDays?: string;
-  startTime?: string;
-  endTime?: string;
   maxCapacity?: number;
 }
 
@@ -21,10 +23,6 @@ export interface UpdateClassInput {
   className?: string;
   sectionId?: number;
   section?: string;
-  roomNumber?: string;
-  scheduleDays?: string;
-  startTime?: string;
-  endTime?: string;
   maxCapacity?: number;
 }
 
@@ -111,11 +109,7 @@ export async function create(data: CreateClassInput) {
       termId: data.termId,
       teacherId: data.teacherId,
       className: data.className,
-      sectionId: data.sectionId ?? null,
-      roomNumber: data.roomNumber,
-      scheduleDays: data.scheduleDays,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      sectionId: data.sectionId,
       maxCapacity: data.maxCapacity,
       currentEnrollment: 0,
     },
@@ -131,11 +125,7 @@ export async function update(id: number, data: UpdateClassInput) {
       termId: data.termId,
       teacherId: data.teacherId,
       className: data.className,
-      sectionId: data.sectionId ?? null,
-      roomNumber: data.roomNumber,
-      scheduleDays: data.scheduleDays,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      sectionId: data.sectionId,
       maxCapacity: data.maxCapacity,
     },
     include: classInclude,
@@ -143,5 +133,16 @@ export async function update(id: number, data: UpdateClassInput) {
 }
 
 export async function remove(id: number) {
+  const cls = await prisma.class.findUnique({ where: { classId: id } });
+  if (!cls) throw makeError('Class not found', 404);
+
+  const enrollmentCount = await prisma.enrollment.count({ where: { classId: id } });
+  if (enrollmentCount > 0) {
+    throw makeError(
+      `Cannot delete class: ${enrollmentCount} enrollment record(s) exist. Contact support to archive this class.`,
+      422
+    );
+  }
+
   return prisma.class.delete({ where: { classId: id } });
 }

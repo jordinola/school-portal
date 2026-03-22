@@ -314,6 +314,6 @@ export async function getSchedule(teacherId: number) {
     include: {
       course: { select: { courseName: true, courseCode: true } },
     },
-    orderBy: [{ scheduleDays: 'asc' }, { startTime: 'asc' }],
+    orderBy: [{ className: 'asc' }],
   });
 }
