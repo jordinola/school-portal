@@ -34,10 +34,9 @@ export default function SchedulePage() {
   const [selectedGl, setSelectedGl] = useState<number | null>(null);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
-  const [sectionClasses, setSectionClasses] = useState<{ classId: number }[]>([]);
   const [compareMode, setCompareMode] = useState(false);
-  const [modalState, setModalState] = useState<{ day: DayOfWeek; time: string } | null>(null);
-  const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
+  const [modalState, setModalState] = useState<{ day: DayOfWeek; time: string; endTime?: string; roomNumber?: string } | null>(null);
+  const [prefillClassId, setPrefillClassId] = useState<number | null>(null);
 
   // Load grade levels and current academic year on mount
   useEffect(() => {
@@ -65,10 +64,6 @@ export default function SchedulePage() {
       .get<{ data: ScheduleSlot[] }>(`/api/sections/${selectedSection}/schedule`)
       .then((res) => setSlots(res.data.data))
       .catch(() => setSlots([]));
-    // Also load classes for this section (needed to open the slot modal on empty cells)
-    apiClient.get<{ data: { classId: number }[] }>(`/api/classes?sectionId=${selectedSection}`)
-      .then((res) => setSectionClasses(res.data.data))
-      .catch(() => setSectionClasses([]));
   }, [selectedSection]);
 
   useEffect(() => { loadSchedule(); }, [loadSchedule]);
@@ -80,10 +75,9 @@ export default function SchedulePage() {
 
   const handleCellClick = useCallback((day: DayOfWeek, time: string) => {
     if (!isAdmin || !selectedSection) return;
-    const classId = slots[0]?.classId ?? sectionClasses[0]?.classId ?? null;
-    setSelectedClassId(classId);
+    setPrefillClassId(null);
     setModalState({ day, time });
-  }, [isAdmin, selectedSection, slots, sectionClasses]);
+  }, [isAdmin, selectedSection]);
 
   return (
     <div className="flex flex-col h-full p-6 gap-4">
@@ -99,7 +93,6 @@ export default function SchedulePage() {
               setSelectedGl(Number(e.target.value));
               setSelectedSection(null);
               setSlots([]);
-              setSectionClasses([]);
             }}
             className="rounded border border-gray-300 px-3 py-1.5 text-sm"
           >
@@ -151,8 +144,8 @@ export default function SchedulePage() {
               onCellClick={handleCellClick}
               onSlotClick={(slot) => {
                 if (!isAdmin) return;
-                setSelectedClassId(slot.classId);
-                setModalState({ day: slot.dayOfWeek, time: slot.startTime });
+                setPrefillClassId(slot.classId);
+                setModalState({ day: slot.dayOfWeek, time: slot.startTime, endTime: slot.endTime, roomNumber: slot.roomNumber ?? undefined });
               }}
             />
           </div>
@@ -171,11 +164,14 @@ export default function SchedulePage() {
       )}
 
       {/* Slot modal */}
-      {modalState && selectedClassId && isAdmin && (
+      {modalState && isAdmin && selectedSection && (
         <SlotModal
-          classId={selectedClassId}
+          sectionId={selectedSection}
+          prefillClassId={prefillClassId}
           prefillDay={modalState.day}
           prefillStart={modalState.time}
+          prefillEnd={modalState.endTime}
+          prefillRoom={modalState.roomNumber}
           onSuccess={() => { loadSchedule(); setModalState(null); }}
           onClose={() => setModalState(null)}
         />
