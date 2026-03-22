@@ -389,6 +389,7 @@ model AcademicYear {
   terms            Term[]
   sections         Section[]
   studentHistories StudentGradeLevelHistory[]
+  classes          Class[]
 
   @@map("academic_years")
 }
@@ -402,7 +403,6 @@ model Term {
   isCurrent      Boolean  @default(false) @map("is_current")
 
   academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYearId], onDelete: Cascade)
-  classes      Class[]
   periodGrades PeriodGrade[]
 
   @@map("terms")
@@ -501,16 +501,16 @@ model PeriodGrade {
 
 model Class {
   classId           Int    @id @default(autoincrement()) @map("class_id")
+  academicYearId    Int    @map("academic_year_id")
   courseId          Int    @map("course_id")
-  termId            Int    @map("term_id")
   teacherId         Int    @map("teacher_id")
   className         String @map("class_name") @db.VarChar(100)
   maxCapacity       Int?   @map("max_capacity")
   currentEnrollment Int    @default(0) @map("current_enrollment")
   sectionId         Int    @map("section_id")
 
+  academicYear  AcademicYear   @relation(fields: [academicYearId], references: [academicYearId], onDelete: Restrict)
   course        Course         @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
-  term          Term           @relation(fields: [termId], references: [termId], onDelete: Restrict)
   teacher       Teacher        @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
   enrollments   Enrollment[]
   assignments   Assignment[]
@@ -519,6 +519,7 @@ model Class {
   section       Section        @relation(fields: [sectionId], references: [sectionId], onDelete: Restrict)
   scheduleSlots ScheduleSlot[]
 
+  @@unique([courseId, sectionId, academicYearId])
   @@map("classes")
 }
 
