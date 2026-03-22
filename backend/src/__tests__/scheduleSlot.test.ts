@@ -3,7 +3,7 @@ import * as slotService from '../services/scheduleSlot.service';
 
 const mockClass = {
   classId: 1,
-  termId: 10,
+  academicYearId: 2,
   teacherId: 5,
   sectionId: 3,
   section: {
@@ -81,7 +81,7 @@ describe('ScheduleSlot Service', () => {
           class: {
             teacherId: 5,
             sectionId: 99,
-            termId: 10,
+            academicYearId: 2,
             course: { courseName: 'Math' },
             section: { sectionName: 'A', gradeLevel: { levelName: '3rd Grade' } },
             teacher: { user: { firstName: 'Mr', lastName: 'García' } },
@@ -105,7 +105,7 @@ describe('ScheduleSlot Service', () => {
           class: {
             teacherId: 99, // different teacher — no TEACHER_CONFLICT
             sectionId: 3,  // same section — triggers SECTION_CONFLICT
-            termId: 10,
+            academicYearId: 2,
             course: { courseName: 'Science' },
             section: { sectionName: 'A', gradeLevel: { levelName: '3rd Grade' } },
             teacher: { user: { firstName: 'Ms', lastName: 'Torres' } },
