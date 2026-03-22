@@ -4,6 +4,8 @@
   "description": "Description",
   "recessStartTime": "Début de la récréation",
   "recessEndTime": "Fin de la récréation",
+  "recess2StartTime": "Début de la 2e récréation",
+  "recess2EndTime": "Fin de la 2e récréation",
   "recessNone": "Aucune récréation configurée",
   "save": "Enregistrer",
   "saving": "Enregistrement...",
