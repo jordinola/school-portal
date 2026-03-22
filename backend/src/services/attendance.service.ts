@@ -159,9 +159,17 @@ export async function getClassAttendanceReport(classId: number) {
 
 // Attendance report for a student in a term
 export async function getStudentAttendanceReport(studentId: number, termId: number) {
+  const term = await prisma.term.findUnique({ where: { termId } });
+  if (!term) {
+    const err = new Error('Term not found') as Error & { statusCode: number };
+    err.statusCode = 404;
+    throw err;
+  }
+
   const records = await prisma.attendance.findMany({
     where: {
-      enrollment: { studentId, class: { termId } },
+      enrollment: { studentId },
+      attendanceDate: { gte: term.startDate, lte: term.endDate },
     },
     include: {
       enrollment: {

@@ -119,12 +119,16 @@ export async function getEnrollmentTrend(): Promise<EnrollmentTrendPoint[]> {
 }
 
 export async function getAttendanceSummary(): Promise<AttendanceSummary> {
-  // Find the current term to scope the summary
   const currentTerm = await prisma.term.findFirst({ where: { isCurrent: true } });
 
-  const baseWhere = currentTerm
-    ? { enrollment: { class: { termId: currentTerm.termId } } }
-    : {};
+  // No active term → return zeroes rather than querying all-time records
+  if (!currentTerm) {
+    return { totalRecords: 0, presentCount: 0, absentCount: 0, lateCount: 0, excusedCount: 0, attendanceRate: 0 };
+  }
+
+  const baseWhere = {
+    attendanceDate: { gte: currentTerm.startDate, lte: currentTerm.endDate },
+  };
 
   const [totalRecords, presentCount, absentCount, lateCount, excusedCount] = await Promise.all([
     prisma.attendance.count({ where: baseWhere }),
