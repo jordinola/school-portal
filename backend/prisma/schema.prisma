@@ -414,7 +414,7 @@ model SchoolLevel {
   name            String          @map("name") @db.VarChar(100)
   description     String?         @map("description") @db.Text
   recessStartTime String?         @map("recess_start_time") @db.VarChar(5)
-  recessEndTime   String?         @map("recess_end_time")   @db.VarChar(5)
+  recessEndTime   String?         @map("recess_end_time") @db.VarChar(5)
 
   departmentLevels DepartmentSchoolLevel[]
   courseLevels     CourseSchoolLevel[]
@@ -525,7 +525,7 @@ model ScheduleSlot {
   classId        Int       @map("class_id")
   dayOfWeek      DayOfWeek @map("day_of_week")
   startTime      String    @map("start_time") @db.VarChar(5)
-  endTime        String    @map("end_time")   @db.VarChar(5)
+  endTime        String    @map("end_time") @db.VarChar(5)
   roomNumber     String?   @map("room_number") @db.VarChar(20)
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
