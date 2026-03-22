@@ -97,7 +97,7 @@ function LevelCard({ level }: LevelCardProps) {
         </div>
       </div>
 
-      <p className="text-xs font-medium text-gray-500 mt-2 mb-1">Second recess (optional)</p>
+      <p className="text-xs font-medium text-gray-500 mt-2 mb-1">{t('recess2Label')}</p>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">{t('recess2StartTime')}</label>

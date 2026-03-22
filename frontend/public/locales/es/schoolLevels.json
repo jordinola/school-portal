@@ -4,6 +4,7 @@
   "description": "Descripción",
   "recessStartTime": "Inicio del Recreo",
   "recessEndTime": "Fin del Recreo",
+  "recess2Label": "Segundo recreo (opcional)",
   "recess2StartTime": "Inicio del segundo recreo",
   "recess2EndTime": "Fin del segundo recreo",
   "recessNone": "Sin recreo configurado",
