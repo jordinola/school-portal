@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { Prisma } from '@prisma/client';
 import * as classService from '../services/class.service';
 
 export async function getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -35,8 +36,7 @@ export async function createClass(req: Request, res: Response, next: NextFunctio
     const cls = await classService.create(req.body as classService.CreateClassInput);
     res.status(201).json({ data: cls });
   } catch (error: unknown) {
-    const e = error as { code?: string; statusCode?: number; message?: string };
-    if (e.code === 'P2002') {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       res.status(409).json({ error: 'A class for this course and section already exists in this academic year' });
       return;
     }
@@ -47,9 +47,13 @@ export async function createClass(req: Request, res: Response, next: NextFunctio
 export async function updateClass(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);
-    const cls = await classService.update(id, req.body as classService.UpdateClassInput);
-    res.json({ data: cls });
+    const updated = await classService.update(id, req.body as classService.UpdateClassInput);
+    res.json({ data: updated });
   } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      res.status(404).json({ error: 'Class not found' });
+      return;
+    }
     next(error);
   }
 }
@@ -58,7 +62,7 @@ export async function deleteClass(req: Request, res: Response, next: NextFunctio
   try {
     const id = parseInt(req.params['id'] as string, 10);
     await classService.remove(id);
-    res.json({ message: 'Deleted successfully' });
+    res.status(204).send();
   } catch (error: unknown) {
     next(error);
   }
