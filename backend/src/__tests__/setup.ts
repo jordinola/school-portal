@@ -118,9 +118,24 @@ jest.mock('../lib/prisma', () => ({
       delete: jest.fn(),
       count: jest.fn(),
     },
-    attendance: {
-      count: jest.fn(),
+    classSession: {
       findMany: jest.fn(),
+      findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      upsert: jest.fn(),
+      count: jest.fn(),
+    },
+    attendance: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      upsert: jest.fn(),
+      createMany: jest.fn(),
+      count: jest.fn(),
     },
     academicYear: {
       findMany: jest.fn(),
