@@ -4,6 +4,8 @@ export interface GradeLevelSchoolLevel {
   schoolLevelId: number;
   name: string;
   type: string;
+  recessStartTime: string | null;
+  recessEndTime: string | null;
 }
 
 export interface GradeLevel {
