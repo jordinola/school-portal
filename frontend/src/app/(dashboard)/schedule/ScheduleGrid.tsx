@@ -27,12 +27,14 @@ interface Props {
   slots: ScheduleSlot[];
   recessStart: string | null;
   recessEnd: string | null;
+  recessStart2?: string | null;
+  recessEnd2?: string | null;
   readOnly?: boolean;
   onCellClick?: (day: DayOfWeek, time: string) => void;
   onSlotClick?: (slot: ScheduleSlot) => void;
 }
 
-export default function ScheduleGrid({ slots, recessStart, recessEnd, readOnly, onCellClick, onSlotClick }: Props) {
+export default function ScheduleGrid({ slots, recessStart, recessEnd, recessStart2, recessEnd2, readOnly, onCellClick, onSlotClick }: Props) {
   const { t } = useTranslation('schedule');
   const gridHeight = (GRID_END - GRID_START) * PX_PER_HOUR;
 
@@ -44,6 +46,9 @@ export default function ScheduleGrid({ slots, recessStart, recessEnd, readOnly, 
   const recessHeight = recessStart && recessEnd
     ? minutesToHeight(recessStart, recessEnd)
     : null;
+
+  const recess2Top    = recessStart2 ? minutesToTop(timeToMinutes(recessStart2)) : null;
+  const recess2Height = recessStart2 && recessEnd2 ? minutesToHeight(recessStart2, recessEnd2) : null;
 
   return (
     <div className="flex overflow-x-auto">
@@ -85,6 +90,14 @@ export default function ScheduleGrid({ slots, recessStart, recessEnd, readOnly, 
             {recessTop !== null && recessHeight !== null && (
               <div className="absolute left-0 right-0 bg-amber-100 border-y border-amber-300 flex items-center justify-center z-10"
                 style={{ top: recessTop, height: recessHeight }}>
+                <span className="text-xs font-medium text-amber-700">{t('recess')}</span>
+              </div>
+            )}
+
+            {/* Second recess band */}
+            {recess2Top !== null && recess2Height !== null && (
+              <div className="absolute left-0 right-0 bg-amber-100 border-y border-amber-300 flex items-center justify-center z-10"
+                style={{ top: recess2Top, height: recess2Height }}>
                 <span className="text-xs font-medium text-amber-700">{t('recess')}</span>
               </div>
             )}
