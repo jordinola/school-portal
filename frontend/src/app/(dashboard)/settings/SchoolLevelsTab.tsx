@@ -11,6 +11,8 @@ interface SchoolLevel {
   description: string | null;
   recessStartTime: string | null;
   recessEndTime: string | null;
+  recess2StartTime: string | null;
+  recess2EndTime: string | null;
 }
 
 interface LevelCardProps {
@@ -24,6 +26,8 @@ function LevelCard({ level }: LevelCardProps) {
     description: level.description ?? '',
     recessStartTime: level.recessStartTime ?? '',
     recessEndTime: level.recessEndTime ?? '',
+    recess2StartTime: level.recess2StartTime ?? '',
+    recess2EndTime: level.recess2EndTime ?? '',
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -37,6 +41,8 @@ function LevelCard({ level }: LevelCardProps) {
         description: form.description || null,
         recessStartTime: form.recessStartTime || null,
         recessEndTime: form.recessEndTime || null,
+        recess2StartTime: form.recess2StartTime || null,
+        recess2EndTime: form.recess2EndTime || null,
       });
       setMessage({ type: 'success', text: t('saveSuccess') });
     } catch {
@@ -86,6 +92,28 @@ function LevelCard({ level }: LevelCardProps) {
             type="time"
             value={form.recessEndTime}
             onChange={(e) => setForm((f) => ({ ...f, recessEndTime: e.target.value }))}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+
+      <p className="text-xs font-medium text-gray-500 mt-2 mb-1">Second recess (optional)</p>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('recess2StartTime')}</label>
+          <input
+            type="time"
+            value={form.recess2StartTime}
+            onChange={(e) => setForm((f) => ({ ...f, recess2StartTime: e.target.value }))}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('recess2EndTime')}</label>
+          <input
+            type="time"
+            value={form.recess2EndTime}
+            onChange={(e) => setForm((f) => ({ ...f, recess2EndTime: e.target.value }))}
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
