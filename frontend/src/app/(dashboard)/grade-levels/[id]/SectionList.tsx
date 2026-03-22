@@ -1,12 +1,69 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import { Spinner } from '@/components/ui/Spinner';
 import { Alert } from '@/components/ui/Alert';
 import AssignedStudentRow from './AssignedStudentRow';
 import StudentAssignmentModal from './StudentAssignmentModal';
 import type { GradeLevelSection, SectionStudent } from '@/types/gradeLevel';
+
+function SyncEnrollmentsButton({ sectionId, sectionName }: { sectionId: number; sectionName: string }) {
+  const { t } = useTranslation('sections');
+  const [showModal, setShowModal] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+
+  const handleSync = useCallback(async () => {
+    setSyncing(true);
+    setResult(null);
+    try {
+      await apiClient.post(`/api/sections/${sectionId}/sync-enrollments`);
+      setResult(t('syncSuccess'));
+      setShowModal(false);
+    } catch {
+      setResult(t('syncError'));
+    } finally {
+      setSyncing(false);
+    }
+  }, [sectionId, t]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setShowModal(true); }}
+        className="rounded border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+      >
+        {t('syncEnrollments')}
+      </button>
+
+      {result && <span className="ml-2 text-xs text-green-600">{result}</span>}
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+            <h3 className="font-semibold mb-2">{t('syncModal.title')} — {sectionName}</h3>
+            <p className="text-sm text-gray-600 mb-4">{t('syncModal.body')}</p>
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setShowModal(false)} className="text-sm text-gray-600 hover:underline">
+                {t('syncModal.cancel')}
+              </button>
+              <button
+                onClick={handleSync}
+                disabled={syncing}
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {syncing ? '...' : t('syncModal.confirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 
 interface Props {
   gradeLevelId: number;
@@ -108,6 +165,7 @@ export default function SectionList({
               <div className="flex items-center gap-2">
                 {isAdmin && (
                   <>
+                    <SyncEnrollmentsButton sectionId={section.sectionId} sectionName={section.sectionName} />
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); onEditSection(section); }}
