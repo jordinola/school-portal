@@ -6,7 +6,16 @@ const mockClass = {
   termId: 10,
   teacherId: 5,
   sectionId: 3,
-  section: { gradeLevel: { schoolLevel: { recessStartTime: '10:00', recessEndTime: '10:30' } } },
+  section: {
+    gradeLevel: {
+      schoolLevel: {
+        recessStartTime: '10:00',
+        recessEndTime: '10:30',
+        recess2StartTime: null,
+        recess2EndTime: null,
+      },
+    },
+  },
 };
 
 describe('ScheduleSlot Service', () => {
@@ -35,6 +44,29 @@ describe('ScheduleSlot Service', () => {
 
       await expect(
         slotService.createSlot(1, { dayOfWeek: 'Monday', startTime: '09:45', endTime: '10:15' })
+      ).rejects.toMatchObject({ statusCode: 422, conflictError: 'RECESS_OVERLAP' });
+    });
+
+    it('should reject with 422 when slot overlaps second recess', async () => {
+      const mockClassWith2Recesses = {
+        ...mockClass,
+        section: {
+          gradeLevel: {
+            schoolLevel: {
+              recessStartTime: '10:00',
+              recessEndTime: '10:30',
+              recess2StartTime: '14:00',
+              recess2EndTime: '14:20',
+            },
+          },
+        },
+      };
+      (prisma.class.findUnique as jest.Mock).mockResolvedValue(mockClassWith2Recesses);
+      (prisma.scheduleSlot.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.scheduleSlot.findMany as jest.Mock).mockResolvedValue([]);
+
+      await expect(
+        slotService.createSlot(1, { dayOfWeek: 'Monday', startTime: '13:50', endTime: '14:10' })
       ).rejects.toMatchObject({ statusCode: 422, conflictError: 'RECESS_OVERLAP' });
     });
 

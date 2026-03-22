@@ -42,42 +42,50 @@ const classWithSectionInclude = {
   section: {
     include: {
       gradeLevel: {
-        include: { schoolLevel: { select: { recessStartTime: true, recessEndTime: true } } },
+        include: {
+          schoolLevel: {
+            select: {
+              recessStartTime: true,
+              recessEndTime: true,
+              recess2StartTime: true,
+              recess2EndTime: true,
+            },
+          },
+        },
       },
     },
   },
 } satisfies Prisma.ClassInclude;
 
 async function checkConflicts(
-  termId: number,
   teacherId: number,
   sectionId: number,
   dayOfWeek: DayOfWeek,
   startTime: string,
   endTime: string,
-  recessStart: string | null,
-  recessEnd: string | null,
+  recessPeriods: Array<{ start: string; end: string }>,
   excludeSlotId?: number
 ) {
-  // Recess overlap
-  if (recessStart && recessEnd && timesOverlap(startTime, endTime, recessStart, recessEnd)) {
-    throw makeError('Slot overlaps with recess', 422, 'RECESS_OVERLAP', {
-      recessStartTime: recessStart,
-      recessEndTime: recessEnd,
-    });
+  // Recess overlaps — check each period
+  for (const period of recessPeriods) {
+    if (timesOverlap(startTime, endTime, period.start, period.end)) {
+      throw makeError('Slot overlaps with recess', 422, 'RECESS_OVERLAP', {
+        recessStartTime: period.start,
+        recessEndTime: period.end,
+      });
+    }
   }
 
-  // Fetch all slots in the same term + same day (across all classes) excluding this slot
-  const sameTermDaySlots = await prisma.scheduleSlot.findMany({
+  // Fetch all slots on the same day (across all classes) excluding this slot
+  const sameDaySlots = await prisma.scheduleSlot.findMany({
     where: {
       dayOfWeek,
       ...(excludeSlotId ? { NOT: { scheduleSlotId: excludeSlotId } } : {}),
-      class: { termId },
     },
     include: slotWithClassInclude,
   });
 
-  for (const slot of sameTermDaySlots) {
+  for (const slot of sameDaySlots) {
     if (!timesOverlap(startTime, endTime, slot.startTime, slot.endTime)) continue;
 
     // Teacher conflict
@@ -125,10 +133,19 @@ export async function createSlot(classId: number, data: CreateSlotInput) {
   }
 
   const schoolLevel = cls.section.gradeLevel.schoolLevel;
+  const recessPeriods = [
+    schoolLevel.recessStartTime && schoolLevel.recessEndTime
+      ? { start: schoolLevel.recessStartTime, end: schoolLevel.recessEndTime }
+      : null,
+    schoolLevel.recess2StartTime && schoolLevel.recess2EndTime
+      ? { start: schoolLevel.recess2StartTime, end: schoolLevel.recess2EndTime }
+      : null,
+  ].filter((p): p is { start: string; end: string } => p !== null);
+
   await checkConflicts(
-    cls.termId, cls.teacherId, cls.sectionId,
+    cls.teacherId, cls.sectionId,
     data.dayOfWeek, data.startTime, data.endTime,
-    schoolLevel.recessStartTime, schoolLevel.recessEndTime
+    recessPeriods
   );
 
   return prisma.scheduleSlot.create({
@@ -146,11 +163,19 @@ export async function updateSlot(classId: number, slotId: number, data: UpdateSl
   const startTime = data.startTime ?? slot.startTime;
   const endTime = data.endTime ?? slot.endTime;
   const schoolLevel = slot.class.section.gradeLevel.schoolLevel;
+  const recessPeriods = [
+    schoolLevel.recessStartTime && schoolLevel.recessEndTime
+      ? { start: schoolLevel.recessStartTime, end: schoolLevel.recessEndTime }
+      : null,
+    schoolLevel.recess2StartTime && schoolLevel.recess2EndTime
+      ? { start: schoolLevel.recess2StartTime, end: schoolLevel.recess2EndTime }
+      : null,
+  ].filter((p): p is { start: string; end: string } => p !== null);
 
   await checkConflicts(
-    slot.class.termId, slot.class.teacherId, slot.class.sectionId,
+    slot.class.teacherId, slot.class.sectionId,
     slot.dayOfWeek, startTime, endTime,
-    schoolLevel.recessStartTime, schoolLevel.recessEndTime,
+    recessPeriods,
     slotId
   );
 
@@ -172,9 +197,9 @@ export async function deleteSlot(classId: number, slotId: number) {
   return prisma.scheduleSlot.delete({ where: { scheduleSlotId: slotId } });
 }
 
-export async function findBySection(sectionId: number, termId: number) {
+export async function findBySection(sectionId: number) {
   return prisma.scheduleSlot.findMany({
-    where: { class: { sectionId, termId } },
+    where: { class: { sectionId } },
     include: {
       class: {
         include: {
