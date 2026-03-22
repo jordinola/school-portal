@@ -4,9 +4,10 @@ import * as classService from '../services/class.service';
 export async function getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const filters: classService.ClassFilters = {
-      termId: req.query['termId'] ? parseInt(req.query['termId'] as string, 10) : undefined,
+      academicYearId: req.query['academicYearId'] ? parseInt(req.query['academicYearId'] as string, 10) : undefined,
       teacherId: req.query['teacherId'] ? parseInt(req.query['teacherId'] as string, 10) : undefined,
       courseId: req.query['courseId'] ? parseInt(req.query['courseId'] as string, 10) : undefined,
+      sectionId: req.query['sectionId'] ? parseInt(req.query['sectionId'] as string, 10) : undefined,
     };
     const classes = await classService.findAll(filters);
     res.json({ data: classes });
@@ -34,6 +35,11 @@ export async function createClass(req: Request, res: Response, next: NextFunctio
     const cls = await classService.create(req.body as classService.CreateClassInput);
     res.status(201).json({ data: cls });
   } catch (error: unknown) {
+    const e = error as { code?: string; statusCode?: number; message?: string };
+    if (e.code === 'P2002') {
+      res.status(409).json({ error: 'A class for this course and section already exists in this academic year' });
+      return;
+    }
     next(error);
   }
 }

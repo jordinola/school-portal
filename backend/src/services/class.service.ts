@@ -8,33 +8,32 @@ function makeError(message: string, statusCode: number): Error {
 
 export interface CreateClassInput {
   courseId: number;
-  termId: number;
+  academicYearId: number;
   teacherId: number;
   className: string;
   sectionId: number;
-  section?: string;
   maxCapacity?: number;
 }
 
 export interface UpdateClassInput {
   courseId?: number;
-  termId?: number;
+  academicYearId?: number;
   teacherId?: number;
   className?: string;
   sectionId?: number;
-  section?: string;
   maxCapacity?: number;
 }
 
 export interface ClassFilters {
-  termId?: number;
+  academicYearId?: number;
   teacherId?: number;
   courseId?: number;
+  sectionId?: number;
 }
 
 const classInclude = {
   course: true,
-  term: { include: { academicYear: true } },
+  academicYear: true,
   teacher: {
     include: {
       user: {
@@ -54,11 +53,17 @@ const classInclude = {
 } as const;
 
 export async function findAll(filters?: ClassFilters) {
-  const where: { termId?: number; teacherId?: number; courseId?: number } = {};
+  const where: {
+    academicYearId?: number;
+    teacherId?: number;
+    courseId?: number;
+    sectionId?: number;
+  } = {};
 
-  if (filters?.termId) where.termId = filters.termId;
+  if (filters?.academicYearId) where.academicYearId = filters.academicYearId;
   if (filters?.teacherId) where.teacherId = filters.teacherId;
   if (filters?.courseId) where.courseId = filters.courseId;
+  if (filters?.sectionId) where.sectionId = filters.sectionId;
 
   return prisma.class.findMany({ where, include: classInclude });
 }
@@ -75,7 +80,7 @@ export async function findByTeacher(teacherId: number) {
     where: { teacherId },
     include: {
       course: true,
-      term: true,
+      academicYear: true,
     },
   });
 }
@@ -106,7 +111,7 @@ export async function create(data: CreateClassInput) {
   return prisma.class.create({
     data: {
       courseId: data.courseId,
-      termId: data.termId,
+      academicYearId: data.academicYearId,
       teacherId: data.teacherId,
       className: data.className,
       sectionId: data.sectionId,
@@ -122,7 +127,7 @@ export async function update(id: number, data: UpdateClassInput) {
     where: { classId: id },
     data: {
       courseId: data.courseId,
-      termId: data.termId,
+      academicYearId: data.academicYearId,
       teacherId: data.teacherId,
       className: data.className,
       sectionId: data.sectionId,
@@ -139,7 +144,7 @@ export async function remove(id: number) {
   const enrollmentCount = await prisma.enrollment.count({ where: { classId: id } });
   if (enrollmentCount > 0) {
     throw makeError(
-      `Cannot delete class: ${enrollmentCount} enrollment record(s) exist. Contact support to archive this class.`,
+      `Cannot delete class: ${enrollmentCount} enrollment record(s) exist.`,
       422
     );
   }
