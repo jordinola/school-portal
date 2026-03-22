@@ -8,22 +8,31 @@ import type { ScheduleSlot } from '@/types/scheduleSlot';
 
 interface Section { sectionId: number; sectionName: string }
 
-interface Props {
-  termId: number;
-  recessStart: string | null;
-  recessEnd: string | null;
+// Local minimal type — ComparePanel derives recess from its own selected grade level
+interface GradeLevelOption {
+  gradeLevelId: number;
+  levelName: string;
+  schoolLevel: {
+    recessStartTime: string | null;
+    recessEndTime: string | null;
+    recess2StartTime: string | null;
+    recess2EndTime: string | null;
+  };
 }
 
-// Local minimal type — ComparePanel only needs id + name from grade level
-interface GradeLevelOption { gradeLevelId: number; levelName: string }
-
-export default function ComparePanel({ termId, recessStart, recessEnd }: Props) {
+export default function ComparePanel() {
   const { t } = useTranslation('schedule');
   const [gradeLevels, setGradeLevels] = useState<GradeLevelOption[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
   const [selectedGl, setSelectedGl] = useState<number | null>(null);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
+
+  const sl = gradeLevels.find((gl) => gl.gradeLevelId === selectedGl)?.schoolLevel ?? null;
+  const recessStart  = sl?.recessStartTime ?? null;
+  const recessEnd    = sl?.recessEndTime ?? null;
+  const recessStart2 = sl?.recess2StartTime ?? null;
+  const recessEnd2   = sl?.recess2EndTime ?? null;
 
   useEffect(() => {
     apiClient.get<{ data: GradeLevelOption[] }>('/api/grade-levels').then((res) => setGradeLevels(res.data.data)).catch(() => {});
@@ -38,10 +47,10 @@ export default function ComparePanel({ termId, recessStart, recessEnd }: Props) 
 
   useEffect(() => {
     if (!selectedSection) { setSlots([]); return; }
-    apiClient.get(`/api/sections/${selectedSection}/schedule?termId=${termId}`).then((res) => {
+    apiClient.get(`/api/sections/${selectedSection}/schedule`).then((res) => {
       setSlots(res.data.data);
     }).catch(() => {});
-  }, [selectedSection, termId]);
+  }, [selectedSection]);
 
   return (
     <div className="flex flex-col h-full border-l border-gray-200 pl-4">
@@ -80,6 +89,8 @@ export default function ComparePanel({ termId, recessStart, recessEnd }: Props) 
           slots={slots}
           recessStart={recessStart}
           recessEnd={recessEnd}
+          recessStart2={recessStart2}
+          recessEnd2={recessEnd2}
           readOnly
         />
       </div>

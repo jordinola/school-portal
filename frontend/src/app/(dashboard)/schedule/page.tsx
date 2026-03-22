@@ -8,15 +8,19 @@ import ScheduleGrid from './ScheduleGrid';
 import SlotModal from './SlotModal';
 import ComparePanel from './ComparePanel';
 import type { ScheduleSlot, DayOfWeek } from '@/types/scheduleSlot';
-import type { GradeLevelDetail } from '@/types/gradeLevel';
-import type { Term, AcademicYearCurrent } from '@/types/academicYear';
+import type { AcademicYearCurrent } from '@/types/academicYear';
 
 interface Section { sectionId: number; sectionName: string }
 // Named GradeLevelSummary to avoid shadowing the exported GradeLevel from @/types/gradeLevel
 interface GradeLevelSummary {
   gradeLevelId: number;
   levelName: string;
-  schoolLevel: { recessStartTime: string | null; recessEndTime: string | null };
+  schoolLevel: {
+    recessStartTime: string | null;
+    recessEndTime: string | null;
+    recess2StartTime: string | null;
+    recess2EndTime: string | null;
+  };
 }
 
 export default function SchedulePage() {
@@ -26,58 +30,60 @@ export default function SchedulePage() {
 
   const [gradeLevels, setGradeLevels] = useState<GradeLevelSummary[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
-  const [terms, setTerms] = useState<Term[]>([]);
+  const [currentAcademicYearId, setCurrentAcademicYearId] = useState<number | null>(null);
   const [selectedGl, setSelectedGl] = useState<number | null>(null);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
-  const [selectedTerm, setSelectedTerm] = useState<number | null>(null);
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
   const [sectionClasses, setSectionClasses] = useState<{ classId: number }[]>([]);
   const [compareMode, setCompareMode] = useState(false);
   const [modalState, setModalState] = useState<{ day: DayOfWeek; time: string } | null>(null);
   const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
 
-  // Load grade levels and terms on mount
+  // Load grade levels and current academic year on mount
   useEffect(() => {
     apiClient.get<{ data: GradeLevelSummary[] }>('/api/grade-levels').then((res) =>
       setGradeLevels(res.data.data)
     ).catch(() => {});
     apiClient.get<{ data: AcademicYearCurrent }>('/api/academic-years/current').then((res) =>
-      setTerms(res.data.data?.terms ?? [])
+      setCurrentAcademicYearId(res.data.data?.academicYearId ?? null)
     ).catch(() => {});
   }, []);
 
-  // Load sections when grade level changes
+  // Load sections for the selected grade level, scoped to the current academic year
   useEffect(() => {
-    if (!selectedGl) return;
-    apiClient.get<{ data: GradeLevelDetail }>(`/api/grade-levels/${selectedGl}`).then((res) => {
-      setSections(res.data.data.sections ?? []);
-    });
-  }, [selectedGl]);
-
-  // Load schedule when section + term selected
-  const loadSchedule = useCallback(() => {
-    if (!selectedSection || !selectedTerm) return;
+    if (!selectedGl || !currentAcademicYearId) return;
     apiClient
-      .get<{ data: ScheduleSlot[] }>(`/api/sections/${selectedSection}/schedule?termId=${selectedTerm}`)
+      .get<{ data: Section[] }>(`/api/sections?gradeLevelId=${selectedGl}&academicYearId=${currentAcademicYearId}`)
+      .then((res) => setSections(res.data.data))
+      .catch(() => setSections([]));
+  }, [selectedGl, currentAcademicYearId]);
+
+  // Load schedule when section selected
+  const loadSchedule = useCallback(() => {
+    if (!selectedSection) return;
+    apiClient
+      .get<{ data: ScheduleSlot[] }>(`/api/sections/${selectedSection}/schedule`)
       .then((res) => setSlots(res.data.data))
       .catch(() => setSlots([]));
-    // Also load classes for this section+term (needed to open the slot modal on empty cells)
-    apiClient.get<{ data: { classId: number }[] }>(`/api/classes?termId=${selectedTerm}`)
+    // Also load classes for this section (needed to open the slot modal on empty cells)
+    apiClient.get<{ data: { classId: number }[] }>(`/api/classes?sectionId=${selectedSection}`)
       .then((res) => setSectionClasses(res.data.data))
       .catch(() => setSectionClasses([]));
-  }, [selectedSection, selectedTerm]);
+  }, [selectedSection]);
 
   useEffect(() => { loadSchedule(); }, [loadSchedule]);
 
   const recessStart = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recessStartTime ?? null;
   const recessEnd = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recessEndTime ?? null;
+  const recessStart2 = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recess2StartTime ?? null;
+  const recessEnd2   = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recess2EndTime ?? null;
 
   const handleCellClick = useCallback((day: DayOfWeek, time: string) => {
-    if (!isAdmin || !selectedSection || !selectedTerm) return;
+    if (!isAdmin || !selectedSection) return;
     const classId = slots[0]?.classId ?? sectionClasses[0]?.classId ?? null;
     setSelectedClassId(classId);
     setModalState({ day, time });
-  }, [isAdmin, selectedSection, selectedTerm, slots, sectionClasses]);
+  }, [isAdmin, selectedSection, slots, sectionClasses]);
 
   return (
     <div className="flex flex-col h-full p-6 gap-4">
@@ -116,20 +122,7 @@ export default function SchedulePage() {
             ))}
           </select>
 
-          {/* Term */}
-          <select
-            value={selectedTerm ?? ''}
-            onChange={(e) => setSelectedTerm(Number(e.target.value))}
-            disabled={!terms.length}
-            className="rounded border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50"
-          >
-            <option value="">{t('termSelector')}</option>
-            {terms.map((term) => (
-              <option key={term.termId} value={term.termId}>{term.termName}</option>
-            ))}
-          </select>
-
-          {selectedSection && selectedTerm && (
+          {selectedSection && (
             <button
               onClick={() => setCompareMode((v) => !v)}
               className={`rounded border px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -145,13 +138,15 @@ export default function SchedulePage() {
       </div>
 
       {/* Grid area */}
-      {selectedSection && selectedTerm ? (
+      {selectedSection ? (
         <div className={`flex flex-1 gap-4 overflow-auto ${compareMode ? 'divide-x divide-gray-200' : ''}`}>
           <div className={compareMode ? 'w-1/2 overflow-auto' : 'flex-1 overflow-auto'}>
             <ScheduleGrid
               slots={slots}
               recessStart={recessStart}
               recessEnd={recessEnd}
+              recessStart2={recessStart2}
+              recessEnd2={recessEnd2}
               readOnly={!isAdmin}
               onCellClick={handleCellClick}
               onSlotClick={(slot) => {
@@ -162,16 +157,16 @@ export default function SchedulePage() {
             />
           </div>
 
-          {compareMode && selectedTerm && (
+          {compareMode && (
             <div className="w-1/2 overflow-auto">
               <h2 className="text-sm font-semibold text-gray-700 mb-2 px-4">{t('comparePanel')}</h2>
-              <ComparePanel termId={selectedTerm} recessStart={recessStart} recessEnd={recessEnd} />
+              <ComparePanel />
             </div>
           )}
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
-          {t('selectSection')} + {t('termSelector')}
+          {t('selectSection')}
         </div>
       )}
 
