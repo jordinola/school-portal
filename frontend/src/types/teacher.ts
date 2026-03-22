@@ -18,7 +18,7 @@ export interface TeacherClass {
   maxCapacity?: number;
   currentEnrollment?: number;
   course: { courseName: string; courseCode: string };
-  term: { termName: string; isCurrent?: boolean };
+  academicYear: { yearName: string; isCurrent?: boolean };
   section?: {
     sectionName: string;
     gradeLevel: { levelName: string };

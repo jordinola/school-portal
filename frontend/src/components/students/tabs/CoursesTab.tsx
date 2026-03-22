@@ -18,8 +18,8 @@ export function StudentCoursesTab({ studentId }: { studentId: number }) {
           courseId: e.class.course.courseId,
           courseName: e.class.course.courseName,
           courseCode: e.class.course.courseCode,
-          termName: e.class.term.termName,
-          isCurrentTerm: !!e.class.term.isCurrent,
+          termName: e.class.academicYear.yearName,
+          isCurrentTerm: !!e.class.academicYear.isCurrent,
           teacherName: e.class.teacher
             ? `${e.class.teacher.user.firstName} ${e.class.teacher.user.lastName}`
             : undefined,

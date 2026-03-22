@@ -11,7 +11,7 @@ interface ClassEntry {
   scheduleDays: string | null;
   startTime: string | null;
   endTime: string | null;
-  term: { startDate: string; endDate: string };
+  academicYear: { startDate: string; endDate: string };
   course: { courseName: string };
 }
 
@@ -30,8 +30,8 @@ const DAY_MAP: Record<string, number> = {
 function expandClassToEvents(cls: ClassEntry): CalendarEvent[] {
   if (!cls.scheduleDays || !cls.startTime) return [];
   const days = cls.scheduleDays.split(',').map((d) => d.trim());
-  const termStart = parseISO(cls.term.startDate);
-  const termEnd = parseISO(cls.term.endDate);
+  const termStart = parseISO(cls.academicYear.startDate);
+  const termEnd = parseISO(cls.academicYear.endDate);
   const events: CalendarEvent[] = [];
   let d = termStart;
   while (d <= termEnd) {

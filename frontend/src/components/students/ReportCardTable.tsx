@@ -67,7 +67,7 @@ export function ReportCardTable({ reportCards }: ReportCardTableProps) {
                 {rc.class.className}
               </td>
               <td className="px-4 py-3 text-sm text-text-secondary">
-                {rc.class.term.termName}
+                {rc.class.academicYear.yearName}
               </td>
               <td className="px-4 py-3">
                 {rc.letterGrade ? (
