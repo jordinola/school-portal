@@ -271,6 +271,7 @@ describe('AcademicYear Service', () => {
       expect(result.sectionsWithNoSchedule).toHaveLength(1);
       expect(result.sectionsWithNoSchedule[0].sectionName).toBe('A');
       expect(result.totalSectionsToEnroll).toBe(2);
+      expect(result.totalStudentsToEnroll).toBe(25);
     });
   });
 
@@ -286,6 +287,34 @@ describe('AcademicYear Service', () => {
       await academicYearService.activate(1);
 
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('should upsert enrollments for InProgress students', async () => {
+      (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) => fn(prisma));
+      (prisma.academicYear.findUnique as jest.Mock).mockResolvedValue({ academicYearId: 1, status: 'Planned' });
+      (prisma.academicYear.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.academicYear.updateMany as jest.Mock).mockResolvedValue({});
+      (prisma.academicYear.update as jest.Mock).mockResolvedValue({ academicYearId: 1, status: 'Active' });
+      (prisma.section.findMany as jest.Mock).mockResolvedValue([
+        {
+          sectionId: 1,
+          academicYearId: 1,
+          studentHistories: [{ studentId: 10 }],
+          classes: [
+            { classId: 100, term: { academicYearId: 1 } },
+          ],
+        },
+      ]);
+      (prisma.enrollment.upsert as jest.Mock).mockResolvedValue({});
+      (prisma.enrollment.count as jest.Mock).mockResolvedValue(1);
+      (prisma.class.update as jest.Mock).mockResolvedValue({});
+
+      await academicYearService.activate(1);
+
+      expect(prisma.enrollment.upsert).toHaveBeenCalledTimes(1);
+      expect(prisma.class.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { currentEnrollment: 1 } })
+      );
     });
   });
 });

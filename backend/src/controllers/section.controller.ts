@@ -113,6 +113,7 @@ export async function unassignStudent(req: Request, res: Response, next: NextFun
 export async function syncEnrollments(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);
+    if (isNaN(id)) { res.status(400).json({ error: 'Invalid section id' }); return; }
     const data = await sectionService.syncEnrollments(id);
     res.json({ data });
   } catch (error: unknown) { next(error); }

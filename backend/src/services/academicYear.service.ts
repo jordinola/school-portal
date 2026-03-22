@@ -211,30 +211,33 @@ export async function activate(id: number) {
     });
 
     const today = new Date();
-    const classEnrollmentCounts = new Map<number, number>();
 
     for (const section of sections) {
       for (const cls of section.classes) {
         if (cls.term.academicYearId !== id) continue;
-        let count = 0;
         for (const { studentId } of section.studentHistories) {
           await tx.enrollment.upsert({
             where: { studentId_classId: { studentId, classId: cls.classId } },
             create: { studentId, classId: cls.classId, enrollmentDate: today, status: 'Enrolled' },
             update: { status: 'Enrolled', enrollmentDate: today },
           });
-          count++;
         }
-        classEnrollmentCounts.set(cls.classId, count);
       }
     }
 
-    // Update currentEnrollment counts
-    for (const [classId, count] of classEnrollmentCounts) {
-      await tx.class.update({
-        where: { classId },
-        data: { currentEnrollment: count },
-      });
+    // Collect all affected class IDs
+    const affectedClassIds = new Set<number>();
+    for (const section of sections) {
+      for (const cls of section.classes) {
+        if (cls.term.academicYearId !== id) continue;
+        affectedClassIds.add(cls.classId);
+      }
+    }
+
+    // Update currentEnrollment counts with live count (accurate across multi-section classes)
+    for (const classId of affectedClassIds) {
+      const count = await tx.enrollment.count({ where: { classId, status: 'Enrolled' } });
+      await tx.class.update({ where: { classId }, data: { currentEnrollment: count } });
     }
 
     return updated;
