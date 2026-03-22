@@ -301,7 +301,7 @@ describe('AcademicYear Service', () => {
           academicYearId: 1,
           studentHistories: [{ studentId: 10 }],
           classes: [
-            { classId: 100, term: { academicYearId: 1 } },
+            { classId: 100, academicYearId: 1 },
           ],
         },
       ]);

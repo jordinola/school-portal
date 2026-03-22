@@ -204,9 +204,7 @@ export async function activate(id: number) {
           where: { status: 'InProgress', academicYearId: id },
           select: { studentId: true },
         },
-        classes: {
-          include: { term: { select: { academicYearId: true } } },
-        },
+        classes: { select: { classId: true, academicYearId: true } },
       },
     });
 
@@ -214,7 +212,7 @@ export async function activate(id: number) {
 
     for (const section of sections) {
       for (const cls of section.classes) {
-        if (cls.term.academicYearId !== id) continue;
+        if (cls.academicYearId !== id) continue;
         for (const { studentId } of section.studentHistories) {
           await tx.enrollment.upsert({
             where: { studentId_classId: { studentId, classId: cls.classId } },
@@ -229,7 +227,7 @@ export async function activate(id: number) {
     const affectedClassIds = new Set<number>();
     for (const section of sections) {
       for (const cls of section.classes) {
-        if (cls.term.academicYearId !== id) continue;
+        if (cls.academicYearId !== id) continue;
         affectedClassIds.add(cls.classId);
       }
     }
