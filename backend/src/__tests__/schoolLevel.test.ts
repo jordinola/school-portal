@@ -51,5 +51,29 @@ describe('SchoolLevel Service', () => {
         expect.objectContaining({ where: { schoolLevelId: 1 } })
       );
     });
+
+    it('should update recessStartTime and recessEndTime', async () => {
+      const updated = {
+        schoolLevelId: 1,
+        type: 'Primary',
+        name: 'Primary',
+        description: null,
+        recessStartTime: '10:00',
+        recessEndTime: '10:30',
+      };
+      (prisma.schoolLevel.update as jest.Mock).mockResolvedValue(updated);
+
+      const result = await schoolLevelService.update(1, {
+        recessStartTime: '10:00',
+        recessEndTime: '10:30',
+      });
+
+      expect(result).toEqual(updated);
+      expect(prisma.schoolLevel.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ recessStartTime: '10:00', recessEndTime: '10:30' }),
+        })
+      );
+    });
   });
 });
