@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { SessionAssignment } from '@/types/classSession';
 
@@ -16,12 +17,12 @@ export default function SessionHomework({ assignments, classId, sessionId }: Pro
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-700">{t('homework')}</h3>
-        <a
+        <Link
           href={`/assignments/new?classId=${classId}&classSessionId=${sessionId}&assignmentType=Homework`}
           className="text-xs font-medium text-blue-600 hover:underline"
         >
           {t('addHomework')}
-        </a>
+        </Link>
       </div>
 
       {assignments.length === 0 ? (
@@ -33,7 +34,7 @@ export default function SessionHomework({ assignments, classId, sessionId }: Pro
               <div className="text-sm font-medium text-gray-800">{a.title}</div>
               {a.dueDate && (
                 <div className="text-xs text-gray-500 mt-0.5">
-                  Due: {new Date(a.dueDate).toLocaleDateString()}
+                  {t('dueDate')} {new Date(a.dueDate).toLocaleDateString()}
                 </div>
               )}
             </li>

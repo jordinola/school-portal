@@ -29,7 +29,7 @@ export interface SessionMaterial {
   materialId: number;
   title: string;
   materialType: string;
-  fileUrl: string;
+  fileUrl: string | null;
   externalUrl: string | null;
   createdAt: string;
 }

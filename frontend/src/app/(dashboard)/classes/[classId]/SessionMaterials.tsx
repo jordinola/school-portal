@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { SessionMaterial } from '@/types/classSession';
 
@@ -16,12 +17,12 @@ export default function SessionMaterials({ materials, classId, sessionId }: Prop
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-700">{t('materials')}</h3>
-        <a
+        <Link
           href={`/materials/new?classId=${classId}&classSessionId=${sessionId}`}
           className="text-xs font-medium text-blue-600 hover:underline"
         >
           {t('addMaterial')}
-        </a>
+        </Link>
       </div>
 
       {materials.length === 0 ? (
@@ -39,7 +40,7 @@ export default function SessionMaterials({ materials, classId, sessionId }: Prop
                   rel="noreferrer"
                   className="ml-auto text-xs text-blue-600 hover:underline"
                 >
-                  Open
+                  {t('openMaterial')}
                 </a>
               )}
             </li>

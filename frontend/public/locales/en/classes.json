@@ -51,6 +51,9 @@
   "materials": "Materials",
   "addMaterial": "+ Add material",
   "noMaterials": "No materials for this session",
+  "openMaterial": "Open",
+  "dueDate": "Due:",
+  "creatingSession": "Creating...",
   "logSessionModal": {
     "title": "Log Session",
     "dateLabel": "Session date",

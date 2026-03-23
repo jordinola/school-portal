@@ -20,6 +20,8 @@ export default function ClassPage() {
   const [showLogModal, setShowLogModal] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [creating, setCreating] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+  const [logError, setLogError] = useState<string | null>(null);
   const hasAutoSelected = useRef(false);
 
   const loadSessions = useCallback(() => {
@@ -29,13 +31,13 @@ export default function ClassPage() {
         hasAutoSelected.current = true;
         setSelectedSession(res.data.data[0]);
       }
-    });
+    }).catch(() => {});
   }, [classId]);
 
   useEffect(() => {
     apiClient.get<{ data: ClassDetail }>(`/api/classes/${classId}`).then((res) => {
       setClassDetail(res.data.data);
-    });
+    }).catch(() => setNotFound(true));
     loadSessions();
   }, [classId, loadSessions]);
 
@@ -46,12 +48,23 @@ export default function ClassPage() {
       const res = await apiClient.post<{ data: ClassSession }>(`/api/classes/${classId}/sessions`, { date: newDate } as CreateSessionForm);
       setShowLogModal(false);
       setNewDate('');
+      setLogError(null);
       loadSessions();
       setSelectedSession(res.data.data);
+    } catch {
+      setLogError('Failed to create session');
     } finally {
       setCreating(false);
     }
   }, [classId, newDate, loadSessions]);
+
+  if (notFound) {
+    return (
+      <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+        Class not found.
+      </div>
+    );
+  }
 
   const yearStart = classDetail?.academicYear.startDate;
   const yearEnd = classDetail?.academicYear.endDate;
@@ -122,6 +135,7 @@ export default function ClassPage() {
                 className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
             </div>
+            {logError && <p className="text-sm text-red-600">{logError}</p>}
             <div className="flex justify-end gap-3">
               <button onClick={() => setShowLogModal(false)} className="text-sm text-gray-600 hover:underline">
                 {t('logSessionModal.cancel')}
@@ -131,7 +145,7 @@ export default function ClassPage() {
                 disabled={!newDate || creating}
                 className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {creating ? '...' : t('logSessionModal.confirm')}
+                {creating ? t('creatingSession') : t('logSessionModal.confirm')}
               </button>
             </div>
           </div>

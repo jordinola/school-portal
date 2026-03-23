@@ -26,7 +26,7 @@ export default function SessionDetail({ classId, session }: Props) {
     apiClient
       .get<{ data: ClassSessionDetail }>(`/api/classes/${classId}/sessions/${session.classSessionId}`)
       .then((res) => setDetail(res.data.data));
-  }, [classId, session]);
+  }, [classId, session.classSessionId]);
 
   const handleSave = useCallback(async () => {
     setSaving(true);
@@ -90,24 +90,26 @@ export default function SessionDetail({ classId, session }: Props) {
 
       <AttendanceRosterComponent classId={classId} sessionId={session.classSessionId} />
 
-      <hr className="border-gray-200" />
-
       {detail && (
-        <SessionHomework
-          assignments={detail.assignments}
-          classId={classId}
-          sessionId={session.classSessionId}
-        />
+        <>
+          <hr className="border-gray-200" />
+          <SessionHomework
+            assignments={detail.assignments}
+            classId={classId}
+            sessionId={session.classSessionId}
+          />
+        </>
       )}
 
-      <hr className="border-gray-200" />
-
       {detail && (
-        <SessionMaterials
-          materials={detail.materials}
-          classId={classId}
-          sessionId={session.classSessionId}
-        />
+        <>
+          <hr className="border-gray-200" />
+          <SessionMaterials
+            materials={detail.materials}
+            classId={classId}
+            sessionId={session.classSessionId}
+          />
+        </>
       )}
     </div>
   );

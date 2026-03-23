@@ -51,6 +51,9 @@
   "materials": "Matériaux",
   "addMaterial": "+ Ajouter un matériau",
   "noMaterials": "Aucun matériau pour cette séance",
+  "openMaterial": "Ouvrir",
+  "dueDate": "Date limite :",
+  "creatingSession": "Création...",
   "logSessionModal": {
     "title": "Enregistrer une Séance",
     "dateLabel": "Date de la séance",

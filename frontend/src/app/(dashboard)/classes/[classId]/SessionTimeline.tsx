@@ -46,7 +46,7 @@ export default function SessionTimeline({ sessions, selectedId, onSelect, onLogS
                   </div>
                   {(session._count?.assignments ?? 0) > 0 && (
                     <div className="mt-1 inline-block rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-700">
-                      {session._count!.assignments} HW
+                      {session._count?.assignments} HW
                     </div>
                   )}
                 </button>

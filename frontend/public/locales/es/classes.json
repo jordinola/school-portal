@@ -51,6 +51,9 @@
   "materials": "Materiales",
   "addMaterial": "+ Agregar material",
   "noMaterials": "Sin materiales para esta sesión",
+  "openMaterial": "Abrir",
+  "dueDate": "Entrega:",
+  "creatingSession": "Creando...",
   "logSessionModal": {
     "title": "Registrar Sesión",
     "dateLabel": "Fecha de la sesión",
