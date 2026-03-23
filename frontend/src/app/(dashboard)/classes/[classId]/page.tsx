@@ -53,8 +53,9 @@ export default function ClassPage() {
       setLogError(null);
       loadSessions();
       setSelectedSession(res.data.data);
-    } catch {
-      setLogError(t('createSessionError'));
+    } catch (err) {
+      const backendMsg = (err as { response?: { data?: { error?: string } } }).response?.data?.error;
+      setLogError(backendMsg ?? t('createSessionError'));
     } finally {
       setCreating(false);
     }
@@ -138,7 +139,7 @@ export default function ClassPage() {
                 min={yearStart ? yearStart.split('T')[0] : undefined}
                 max={yearEnd ? yearEnd.split('T')[0] : undefined}
                 onChange={(e) => setNewDate(e.target.value)}
-                className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-900 bg-white"
               />
             </div>
             {logError && <p className="text-sm text-red-600">{logError}</p>}

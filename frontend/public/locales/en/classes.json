@@ -54,6 +54,7 @@
   "openMaterial": "Open",
   "dueDate": "Due:",
   "creatingSession": "Creating...",
+  "noEnrolledStudents": "No enrolled students in this class.",
   "logSessionModal": {
     "title": "Log Session",
     "dateLabel": "Session date",

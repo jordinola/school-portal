@@ -54,6 +54,7 @@
   "openMaterial": "Abrir",
   "dueDate": "Entrega:",
   "creatingSession": "Creando...",
+  "noEnrolledStudents": "No hay estudiantes matriculados en esta clase.",
   "logSessionModal": {
     "title": "Registrar Sesión",
     "dateLabel": "Fecha de la sesión",

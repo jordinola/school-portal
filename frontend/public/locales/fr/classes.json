@@ -54,6 +54,7 @@
   "openMaterial": "Ouvrir",
   "dueDate": "Date limite :",
   "creatingSession": "Création...",
+  "noEnrolledStudents": "Aucun étudiant inscrit dans cette classe.",
   "logSessionModal": {
     "title": "Enregistrer une Séance",
     "dateLabel": "Date de la séance",

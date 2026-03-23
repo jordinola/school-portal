@@ -64,6 +64,11 @@ export default function AttendanceRosterComponent({ classId, sessionId }: Props)
 
       {fetchError && <p className="text-sm text-red-600">{t('loadError')}</p>}
 
+      {!fetchError && roster.length === 0 && (
+        <p className="text-sm text-gray-400 text-center py-4">{t('noEnrolledStudents')}</p>
+      )}
+
+      {roster.length > 0 && (
       <div className="rounded-md border border-gray-200 overflow-hidden">
         <table className="w-full text-sm">
           <tbody className="divide-y divide-gray-100">
@@ -95,6 +100,7 @@ export default function AttendanceRosterComponent({ classId, sessionId }: Props)
           </tbody>
         </table>
       </div>
+      )}
 
       <button
         onClick={handleSave}
