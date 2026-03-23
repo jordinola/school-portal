@@ -93,9 +93,16 @@ export default function SessionDetail({ classId, session }: Props) {
         </div>
       </div>
 
-      <hr className="border-gray-200" />
-
-      <AttendanceRosterComponent classId={classId} sessionId={session.classSessionId} />
+      {detail && (
+        <>
+          <hr className="border-gray-200" />
+          <SessionMaterials
+            materials={detail.materials}
+            classId={classId}
+            sessionId={session.classSessionId}
+          />
+        </>
+      )}
 
       {detail && (
         <>
@@ -108,16 +115,9 @@ export default function SessionDetail({ classId, session }: Props) {
         </>
       )}
 
-      {detail && (
-        <>
-          <hr className="border-gray-200" />
-          <SessionMaterials
-            materials={detail.materials}
-            classId={classId}
-            sessionId={session.classSessionId}
-          />
-        </>
-      )}
+      <hr className="border-gray-200" />
+
+      <AttendanceRosterComponent classId={classId} sessionId={session.classSessionId} />
     </div>
   );
 }

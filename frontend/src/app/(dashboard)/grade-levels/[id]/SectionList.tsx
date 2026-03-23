@@ -34,7 +34,7 @@ function SyncEnrollmentsButton({ sectionId, sectionName }: { sectionId: number; 
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setShowModal(true); }}
-        className="rounded border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+        className="rounded border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
       >
         {t('syncEnrollments')}
       </button>
