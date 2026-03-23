@@ -24,8 +24,7 @@ export async function create(classId: number, data: {
   title: string;
   description?: string;
   assignmentType?: string;
-  totalPoints: number;
-  weightPercentage?: number;
+  classSessionId?: number;
   dueDate?: string;
 }) {
   return prisma.assignment.create({
@@ -34,8 +33,8 @@ export async function create(classId: number, data: {
       title: data.title,
       description: data.description,
       assignmentType: data.assignmentType as AssignmentType | undefined,
-      totalPoints: data.totalPoints,
-      weightPercentage: data.weightPercentage,
+      totalPoints: 20,
+      classSessionId: data.classSessionId,
       dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
     },
   });
@@ -75,4 +74,76 @@ export async function linkMaterial(assignmentId: number, materialId: number, isR
     update: { isRequired },
     create: { assignmentId, materialId, isRequired },
   });
+}
+
+export async function getAssignmentGrades(assignmentId: number) {
+  const assignment = await prisma.assignment.findUnique({
+    where: { assignmentId },
+    select: {
+      assignmentId: true,
+      title: true,
+      assignmentType: true,
+      dueDate: true,
+      class: {
+        select: {
+          classId: true,
+          section: {
+            select: {
+              gradeLevel: {
+                select: {
+                  schoolLevel: {
+                    select: { type: true },
+                  },
+                },
+              },
+            },
+          },
+          enrollments: {
+            where: { status: 'Enrolled' },
+            select: {
+              enrollmentId: true,
+              student: {
+                select: {
+                  user: { select: { firstName: true, lastName: true } },
+                },
+              },
+              grades: {
+                where: { assignmentId },
+                select: {
+                  gradeId: true,
+                  score: true,
+                  feedback: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!assignment) throw Object.assign(new Error('Assignment not found'), { statusCode: 404 });
+
+  const schoolLevelType = assignment.class.section.gradeLevel.schoolLevel.type as string;
+
+  const students = assignment.class.enrollments.map((enrollment) => {
+    const grade = enrollment.grades[0] ?? null;
+    return {
+      enrollmentId: enrollment.enrollmentId,
+      studentName: `${enrollment.student.user.firstName} ${enrollment.student.user.lastName}`,
+      gradeId: grade?.gradeId ?? null,
+      score: grade?.score ?? null,
+      feedback: grade?.feedback ?? null,
+    };
+  });
+
+  return {
+    assignment: {
+      title: assignment.title,
+      assignmentType: assignment.assignmentType,
+      dueDate: assignment.dueDate,
+    },
+    schoolLevelType,
+    students,
+  };
 }

@@ -139,3 +139,103 @@ describe('Grade Routes', () => {
     });
   });
 });
+
+// ─── GET /api/assignments/:id/grades ─────────────────────────────────────
+
+describe('GET /api/assignments/:assignmentId/grades', () => {
+  it('should return 401 when no token is provided', async () => {
+    const res = await request(app).get('/api/assignments/5/grades');
+    expect(res.status).toBe(401);
+  });
+
+  it('should return 404 when the assignment does not exist', async () => {
+    authenticateAs('Teacher');
+    (mockPrisma.assignment.findUnique as jest.Mock).mockResolvedValue(null);
+
+    const res = await request(app)
+      .get('/api/assignments/999/grades')
+      .set('Authorization', 'Bearer mock.token');
+
+    expect(res.status).toBe(404);
+  });
+
+  it('should return the correct shape with schoolLevelType and students array', async () => {
+    authenticateAs('Teacher');
+
+    (mockPrisma.assignment.findUnique as jest.Mock).mockResolvedValue({
+      assignmentId: 5,
+      title: 'Multiplicación',
+      assignmentType: 'Homework',
+      dueDate: new Date('2026-04-10'),
+      class: {
+        classId: 1,
+        section: {
+          gradeLevel: {
+            schoolLevel: { type: 'Primary' },
+          },
+        },
+        enrollments: [
+          {
+            enrollmentId: 10,
+            student: { user: { firstName: 'Maria', lastName: 'García' } },
+            grades: [{ gradeId: 1, score: 'AD', feedback: 'Excelente' }],
+          },
+          {
+            enrollmentId: 11,
+            student: { user: { firstName: 'Carlos', lastName: 'López' } },
+            grades: [],
+          },
+        ],
+      },
+    });
+
+    const res = await request(app)
+      .get('/api/assignments/5/grades')
+      .set('Authorization', 'Bearer mock.token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      assignment: { title: 'Multiplicación', assignmentType: 'Homework' },
+      schoolLevelType: 'Primary',
+    });
+    expect(res.body.data.students).toHaveLength(2);
+    expect(res.body.data.students[0]).toMatchObject({
+      enrollmentId: 10,
+      studentName: 'Maria García',
+      gradeId: 1,
+      score: 'AD',
+    });
+    expect(res.body.data.students[1]).toMatchObject({
+      enrollmentId: 11,
+      gradeId: null,
+      score: null,
+    });
+  });
+
+  it('should resolve schoolLevelType as "Secondary" for secondary classes', async () => {
+    authenticateAs('Teacher');
+    (mockPrisma.assignment.findUnique as jest.Mock).mockResolvedValue({
+      assignmentId: 6,
+      title: 'Algebra Exam',
+      assignmentType: 'Exam',
+      dueDate: null,
+      class: {
+        classId: 2,
+        section: {
+          gradeLevel: {
+            schoolLevel: { type: 'Secondary' },
+          },
+        },
+        enrollments: [],
+      },
+    });
+
+    const res = await request(app)
+      .get('/api/assignments/6/grades')
+      .set('Authorization', 'Bearer mock.token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.schoolLevelType).toBe('Secondary');
+    expect(res.body.data.students).toHaveLength(0);
+  });
+});
