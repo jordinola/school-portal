@@ -67,7 +67,7 @@ export interface StudentDashboard {
   };
   recentGrades: Array<{
     gradeId: number;
-    pointsEarned: Prisma.Decimal | null;
+    score: string | null;
     gradedDate: Date | null;
     feedback: string | null;
     assignment: {
@@ -147,87 +147,19 @@ export async function getAttendanceSummary(): Promise<AttendanceSummary> {
 }
 
 export async function getGradeDistribution(): Promise<GradeRangeBucket[]> {
-  // Fetch all graded entries (pointsEarned not null) with their assignment totalPoints
-  const grades = await prisma.grade.findMany({
-    where: { pointsEarned: { not: null } },
-    select: {
-      pointsEarned: true,
-      assignment: { select: { totalPoints: true } },
-    },
-  });
-
-  const buckets: Record<string, number> = { A: 0, B: 0, C: 0, D: 0, F: 0 };
-
-  for (const g of grades) {
-    if (g.pointsEarned === null) continue;
-    const pct = (Number(g.pointsEarned) / Number(g.assignment.totalPoints)) * 100;
-
-    if (pct >= 90) buckets['A']++;
-    else if (pct >= 80) buckets['B']++;
-    else if (pct >= 70) buckets['C']++;
-    else if (pct >= 60) buckets['D']++;
-    else buckets['F']++;
-  }
-
-  return [
-    { range: 'A (90-100)', count: buckets['A'] },
-    { range: 'B (80-89)', count: buckets['B'] },
-    { range: 'C (70-79)', count: buckets['C'] },
-    { range: 'D (60-69)', count: buckets['D'] },
-    { range: 'F (<60)', count: buckets['F'] },
-  ];
+  // TODO(plan-future): Grade distribution analytics are deferred.
+  // The previous implementation computed percentage buckets using pointsEarned (Decimal),
+  // which no longer exists after the score String migration.
+  // Return an empty array until a future plan reimplements this with the new score field.
+  return [];
 }
 
-export async function getTopClasses(limit = 5): Promise<TopClassEntry[]> {
-  // Pull all grades with their assignment totalPoints so we can compute a percentage per grade
-  const classes = await prisma.class.findMany({
-    select: {
-      classId: true,
-      className: true,
-      course: { select: { courseCode: true } },
-      enrollments: {
-        where: { status: EnrollmentStatus.Enrolled },
-        select: {
-          grades: {
-            select: {
-              pointsEarned: true,
-              assignment: { select: { totalPoints: true } },
-            },
-          },
-        },
-      },
-    },
-  });
-
-  const entries: TopClassEntry[] = classes
-    .map((cls) => {
-      let totalPct = 0;
-      let gradeCount = 0;
-      let studentCount = 0;
-
-      for (const enrollment of cls.enrollments) {
-        studentCount++;
-        for (const grade of enrollment.grades) {
-          if (grade.pointsEarned !== null) {
-            totalPct += (Number(grade.pointsEarned) / Number(grade.assignment.totalPoints)) * 100;
-            gradeCount++;
-          }
-        }
-      }
-
-      return {
-        classId: cls.classId,
-        className: cls.className,
-        courseCode: cls.course.courseCode,
-        averageGrade: gradeCount > 0 ? Math.round((totalPct / gradeCount) * 100) / 100 : 0,
-        studentCount,
-      };
-    })
-    .filter((entry) => entry.studentCount > 0)
-    .sort((a, b) => b.averageGrade - a.averageGrade)
-    .slice(0, limit);
-
-  return entries;
+export async function getTopClasses(_limit = 5): Promise<TopClassEntry[]> {
+  // TODO(plan-future): Top-classes analytics are deferred.
+  // The previous implementation computed average grade percentages using pointsEarned (Decimal),
+  // which no longer exists after the score String migration.
+  // Return an empty array until a future plan reimplements this with the new score field.
+  return [];
 }
 
 export async function getTeacherDashboard(teacherId: number): Promise<TeacherDashboard> {
@@ -353,11 +285,11 @@ export async function getStudentDashboard(studentId: number): Promise<StudentDas
   const recentGrades = await prisma.grade.findMany({
     where: {
       enrollmentId: { in: enrollmentIds },
-      pointsEarned: { not: null },
+      score: { not: null },
     },
     select: {
       gradeId: true,
-      pointsEarned: true,
+      score: true,
       gradedDate: true,
       feedback: true,
       assignment: {
