@@ -17,6 +17,7 @@
   "deleteConfirm": "Supprimer cette classe ? Cette action est irréversible.",
   "deleteBlocked": "Impossible de supprimer : cette classe a des élèves inscrits.",
   "noClasses": "Aucune classe trouvée pour cette année scolaire.",
+  "viewSessions": "Voir les séances",
   "selectGradeLevel": "Sélectionner un niveau",
   "selectSection": "Sélectionner une section",
   "selectCourse": "Sélectionner une matière",

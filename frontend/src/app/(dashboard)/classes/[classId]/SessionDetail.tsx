@@ -1,0 +1,114 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import apiClient from '@/lib/axios';
+import AttendanceRosterComponent from './AttendanceRoster';
+import SessionHomework from './SessionHomework';
+import SessionMaterials from './SessionMaterials';
+import type { ClassSession, ClassSessionDetail } from '@/types/classSession';
+
+interface Props {
+  classId: number;
+  session: ClassSession;
+}
+
+export default function SessionDetail({ classId, session }: Props) {
+  const { t } = useTranslation('classes');
+  const [detail, setDetail] = useState<ClassSessionDetail | null>(null);
+  const [topic, setTopic] = useState(session.topic ?? '');
+  const [notes, setNotes] = useState(session.notes ?? '');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setTopic(session.topic ?? '');
+    setNotes(session.notes ?? '');
+    apiClient
+      .get<{ data: ClassSessionDetail }>(`/api/classes/${classId}/sessions/${session.classSessionId}`)
+      .then((res) => setDetail(res.data.data));
+  }, [classId, session]);
+
+  const handleSave = useCallback(async () => {
+    setSaving(true);
+    try {
+      await apiClient.put(`/api/classes/${classId}/sessions/${session.classSessionId}`, {
+        topic: topic || null,
+        notes: notes || null,
+      });
+    } finally {
+      setSaving(false);
+    }
+  }, [classId, session.classSessionId, topic, notes]);
+
+  return (
+    <div className="flex flex-col h-full overflow-y-auto p-4 space-y-6">
+      <div className="text-sm font-semibold text-gray-500">
+        {new Date(session.date).toLocaleDateString(undefined, {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+        })}
+      </div>
+
+      {/* Topic & Notes */}
+      <div className="space-y-3">
+        <div>
+          <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
+            {t('sessionTopic')}
+          </label>
+          <input
+            type="text"
+            value={topic}
+            placeholder={t('topicPlaceholder')}
+            maxLength={300}
+            onChange={(e) => setTopic(e.target.value)}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
+            {t('sessionNotes')}
+          </label>
+          <textarea
+            value={notes}
+            placeholder={t('notesPlaceholder')}
+            rows={3}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          {saving ? t('savingSession') : t('saveSession')}
+        </button>
+      </div>
+
+      <hr className="border-gray-200" />
+
+      <AttendanceRosterComponent classId={classId} sessionId={session.classSessionId} />
+
+      <hr className="border-gray-200" />
+
+      {detail && (
+        <SessionHomework
+          assignments={detail.assignments}
+          classId={classId}
+          sessionId={session.classSessionId}
+        />
+      )}
+
+      <hr className="border-gray-200" />
+
+      {detail && (
+        <SessionMaterials
+          materials={detail.materials}
+          classId={classId}
+          sessionId={session.classSessionId}
+        />
+      )}
+    </div>
+  );
+}

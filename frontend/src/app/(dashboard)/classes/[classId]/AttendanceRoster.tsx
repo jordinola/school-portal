@@ -1,0 +1,99 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import apiClient from '@/lib/axios';
+import type { AttendanceRoster, AttendanceRosterEntry, AttendanceStatus } from '@/types/classSession';
+
+interface Props {
+  classId: number;
+  sessionId: number;
+}
+
+const STATUSES: AttendanceStatus[] = ['Present', 'Absent', 'Late', 'Excused'];
+
+export default function AttendanceRosterComponent({ classId, sessionId }: Props) {
+  const { t } = useTranslation('classes');
+  const [roster, setRoster] = useState<AttendanceRosterEntry[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    apiClient
+      .get<{ data: AttendanceRoster }>(`/api/classes/${classId}/sessions/${sessionId}/attendance`)
+      .then((res) => {
+        setRoster(res.data.data.roster);
+      });
+  }, [classId, sessionId]);
+
+  const setStatus = useCallback((enrollmentId: number, status: AttendanceStatus) => {
+    setRoster((prev) =>
+      prev.map((r) => (r.enrollmentId === enrollmentId ? { ...r, status } : r))
+    );
+  }, []);
+
+  const markAllPresent = useCallback(() => {
+    setRoster((prev) => prev.map((r) => ({ ...r, status: 'Present' as AttendanceStatus })));
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    setSaving(true);
+    try {
+      await apiClient.put(`/api/classes/${classId}/sessions/${sessionId}/attendance`, {
+        records: roster.map((r) => ({ enrollmentId: r.enrollmentId, status: r.status ?? 'Present' })),
+      });
+    } finally {
+      setSaving(false);
+    }
+  }, [classId, sessionId, roster]);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-700">{t('attendance')}</h3>
+        <button onClick={markAllPresent} className="text-xs font-medium text-green-600 hover:underline">
+          {t('markAllPresent')}
+        </button>
+      </div>
+
+      <div className="rounded-md border border-gray-200 overflow-hidden">
+        <table className="w-full text-sm">
+          <tbody className="divide-y divide-gray-100">
+            {roster.map((entry) => (
+              <tr key={entry.enrollmentId} className="hover:bg-gray-50">
+                <td className="px-3 py-2 font-medium text-gray-800">{entry.studentName}</td>
+                <td className="px-3 py-2">
+                  <div className="flex gap-1 flex-wrap">
+                    {STATUSES.map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setStatus(entry.enrollmentId, s)}
+                        className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                          entry.status === s
+                            ? s === 'Present' ? 'bg-green-100 text-green-700 ring-1 ring-green-400'
+                              : s === 'Absent' ? 'bg-red-100 text-red-700 ring-1 ring-red-400'
+                              : s === 'Late' ? 'bg-yellow-100 text-yellow-700 ring-1 ring-yellow-400'
+                              : 'bg-blue-100 text-blue-700 ring-1 ring-blue-400'
+                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                        }`}
+                      >
+                        {t(`attendanceStatus.${s}`)}
+                      </button>
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <button
+        onClick={handleSave}
+        disabled={saving}
+        className="w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+      >
+        {saving ? t('savingSession') : t('saveSession')}
+      </button>
+    </div>
+  );
+}

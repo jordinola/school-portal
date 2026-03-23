@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
 import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import ClassModal from './ClassModal';
@@ -163,6 +164,7 @@ export default function ClassesPage() {
                 <th className="px-4 py-3">{t('section')}</th>
                 <th className="px-4 py-3">{t('className')}</th>
                 <th className="px-4 py-3">{t('enrolled')}</th>
+                <th className="px-4 py-3" />
                 {isAdmin && <th className="px-4 py-3" />}
               </tr>
             </thead>
@@ -179,6 +181,14 @@ export default function ClassesPage() {
                   <td className="px-4 py-3 text-gray-600">
                     {cls.currentEnrollment}
                     {cls.maxCapacity ? ` / ${cls.maxCapacity}` : ''}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/classes/${cls.classId}`}
+                      className="text-blue-600 hover:underline text-xs font-medium"
+                    >
+                      {t('viewSessions')}
+                    </Link>
                   </td>
                   {isAdmin && (
                     <td className="px-4 py-3">

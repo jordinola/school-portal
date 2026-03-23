@@ -1,0 +1,142 @@
+'use client';
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import apiClient from '@/lib/axios';
+import SessionTimeline from './SessionTimeline';
+import SessionDetail from './SessionDetail';
+import type { ClassSession, ClassDetail, CreateSessionForm } from '@/types/classSession';
+
+export default function ClassPage() {
+  const { t } = useTranslation('classes');
+  const params = useParams();
+  const classId = Number(params['classId']);
+
+  const [classDetail, setClassDetail] = useState<ClassDetail | null>(null);
+  const [sessions, setSessions] = useState<ClassSession[]>([]);
+  const [selectedSession, setSelectedSession] = useState<ClassSession | null>(null);
+  const [showLogModal, setShowLogModal] = useState(false);
+  const [newDate, setNewDate] = useState('');
+  const [creating, setCreating] = useState(false);
+  const hasAutoSelected = useRef(false);
+
+  const loadSessions = useCallback(() => {
+    apiClient.get<{ data: ClassSession[] }>(`/api/classes/${classId}/sessions`).then((res) => {
+      setSessions(res.data.data);
+      if (res.data.data.length > 0 && !hasAutoSelected.current) {
+        hasAutoSelected.current = true;
+        setSelectedSession(res.data.data[0]);
+      }
+    });
+  }, [classId]);
+
+  useEffect(() => {
+    apiClient.get<{ data: ClassDetail }>(`/api/classes/${classId}`).then((res) => {
+      setClassDetail(res.data.data);
+    });
+    loadSessions();
+  }, [classId, loadSessions]);
+
+  const handleLogSession = useCallback(async () => {
+    if (!newDate) return;
+    setCreating(true);
+    try {
+      const res = await apiClient.post<{ data: ClassSession }>(`/api/classes/${classId}/sessions`, { date: newDate } as CreateSessionForm);
+      setShowLogModal(false);
+      setNewDate('');
+      loadSessions();
+      setSelectedSession(res.data.data);
+    } finally {
+      setCreating(false);
+    }
+  }, [classId, newDate, loadSessions]);
+
+  const yearStart = classDetail?.academicYear.startDate;
+  const yearEnd = classDetail?.academicYear.endDate;
+
+  const scheduleLabel = classDetail?.scheduleSlots
+    .map((s) => `${s.dayOfWeek.slice(0, 3)} ${s.startTime}–${s.endTime}`)
+    .join(', ') ?? '';
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Class header */}
+      {classDetail && (
+        <div className="bg-indigo-700 text-white px-6 py-4">
+          <div className="flex items-center gap-3 mb-1">
+            <Link href="/classes" className="text-indigo-200 hover:text-white text-sm">← Classes</Link>
+          </div>
+          <h1 className="text-lg font-bold">{classDetail.className}</h1>
+          <div className="text-sm opacity-80 mt-1 flex flex-wrap gap-3">
+            <span>{t('classHeader.teacher')}: {classDetail.teacher.user.firstName} {classDetail.teacher.user.lastName}</span>
+            <span>·</span>
+            <span>{t('classHeader.section')}: {classDetail.section.gradeLevel.levelName} — {classDetail.section.sectionName}</span>
+            <span>·</span>
+            <span>{t('classHeader.academicYear')}: {classDetail.academicYear.yearName}</span>
+            {scheduleLabel && <><span>·</span><span>{t('classHeader.schedule')}: {scheduleLabel}</span></>}
+          </div>
+        </div>
+      )}
+
+      {/* Main split layout */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left: session timeline */}
+        <div className="w-64 flex-shrink-0 border-r border-gray-200 overflow-hidden flex flex-col">
+          <SessionTimeline
+            sessions={sessions}
+            selectedId={selectedSession?.classSessionId ?? null}
+            onSelect={setSelectedSession}
+            onLogSession={() => setShowLogModal(true)}
+          />
+        </div>
+
+        {/* Right: session detail */}
+        <div className="flex-1 overflow-hidden">
+          {selectedSession ? (
+            <SessionDetail classId={classId} session={selectedSession} />
+          ) : (
+            <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+              {t('noSessions')}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Log session modal */}
+      {showLogModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="w-full max-w-xs rounded-xl bg-white p-6 shadow-xl space-y-4">
+            <h2 className="text-base font-semibold">{t('logSessionModal.title')}</h2>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {t('logSessionModal.dateLabel')}
+              </label>
+              <input
+                type="date"
+                value={newDate}
+                min={yearStart ? yearStart.split('T')[0] : undefined}
+                max={yearEnd ? yearEnd.split('T')[0] : undefined}
+                onChange={(e) => setNewDate(e.target.value)}
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setShowLogModal(false)} className="text-sm text-gray-600 hover:underline">
+                {t('logSessionModal.cancel')}
+              </button>
+              <button
+                onClick={handleLogSession}
+                disabled={!newDate || creating}
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {creating ? '...' : t('logSessionModal.confirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

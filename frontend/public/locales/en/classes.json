@@ -17,6 +17,7 @@
   "deleteConfirm": "Delete this class? This cannot be undone.",
   "deleteBlocked": "Cannot delete: this class has enrolled students.",
   "noClasses": "No classes found for this academic year.",
+  "viewSessions": "View sessions",
   "selectGradeLevel": "Select grade level",
   "selectSection": "Select section",
   "selectCourse": "Select course",

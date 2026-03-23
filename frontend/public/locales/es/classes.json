@@ -17,6 +17,7 @@
   "deleteConfirm": "¿Eliminar esta clase? No se puede deshacer.",
   "deleteBlocked": "No se puede eliminar: esta clase tiene estudiantes matriculados.",
   "noClasses": "No se encontraron clases para este año académico.",
+  "viewSessions": "Ver sesiones",
   "selectGradeLevel": "Selecciona un nivel",
   "selectSection": "Selecciona una sección",
   "selectCourse": "Selecciona una materia",

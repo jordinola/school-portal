@@ -49,6 +49,7 @@ const classInclude = {
   section: {
     include: { gradeLevel: { include: { schoolLevel: true } } },
   },
+  scheduleSlots: true,
   _count: { select: { enrollments: true } },
 } as const;
 
