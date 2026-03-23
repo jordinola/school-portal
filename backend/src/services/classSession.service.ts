@@ -115,3 +115,73 @@ export async function updateSession(
     data: { topic: data.topic, notes: data.notes },
   });
 }
+
+export async function getSessionAttendance(classId: number, sessionId: number) {
+  const session = await getSession(classId, sessionId);
+  const date = session.date;
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { classId, status: 'Enrolled' },
+    include: {
+      student: { include: { user: { select: { firstName: true, lastName: true } } } },
+    },
+    orderBy: { student: { user: { lastName: 'asc' } } },
+  });
+
+  const records = await prisma.attendance.findMany({
+    where: {
+      enrollmentId: { in: enrollments.map((e) => e.enrollmentId) },
+      attendanceDate: date,
+    },
+  });
+
+  const attendanceMap = new Map<number, string>();
+  for (const r of records) attendanceMap.set(r.enrollmentId, r.status);
+
+  const roster = enrollments.map((e) => ({
+    enrollmentId: e.enrollmentId,
+    studentId: e.studentId,
+    studentName: `${e.student.user.firstName} ${e.student.user.lastName}`,
+    status: attendanceMap.get(e.enrollmentId) ?? null,
+  }));
+
+  return { date, roster };
+}
+
+export async function bulkUpsertAttendance(
+  classId: number,
+  sessionId: number,
+  userId: number,
+  records: Array<{ enrollmentId: number; status: string }>
+) {
+  const session = await getSession(classId, sessionId);
+  const date = session.date;
+
+  // Validate that all enrollmentIds belong to this class (prevents cross-class attendance forgery)
+  const validEnrollments = await prisma.enrollment.findMany({
+    where: { classId, status: 'Enrolled', enrollmentId: { in: records.map((r) => r.enrollmentId) } },
+    select: { enrollmentId: true },
+  });
+  const validIds = new Set(validEnrollments.map((e) => e.enrollmentId));
+  const safeRecords = records.filter((r) => validIds.has(r.enrollmentId));
+
+  await prisma.$transaction(
+    safeRecords.map((r) =>
+      prisma.attendance.upsert({
+        where: { enrollmentId_attendanceDate: { enrollmentId: r.enrollmentId, attendanceDate: date } },
+        create: {
+          enrollmentId: r.enrollmentId,
+          attendanceDate: date,
+          status: r.status as 'Present' | 'Absent' | 'Late' | 'Excused',
+          markedBy: userId,
+        },
+        update: {
+          status: r.status as 'Present' | 'Absent' | 'Late' | 'Excused',
+          markedBy: userId,
+        },
+      })
+    )
+  );
+
+  return { updated: safeRecords.length };
+}

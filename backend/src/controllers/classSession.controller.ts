@@ -1,7 +1,6 @@
 /// <reference path="../types/express.d.ts" />
 import { Request, Response, NextFunction } from 'express';
 import * as sessionService from '../services/classSession.service';
-import { prisma } from '../lib/prisma';
 
 function getUser(req: Request) {
   if (!req.user) throw new Error('Unauthenticated');
@@ -55,36 +54,8 @@ export async function getSessionAttendance(req: Request, res: Response, next: Ne
   try {
     const classId = parseInt(req.params['classId'] as string, 10);
     const sessionId = parseInt(req.params['sessionId'] as string, 10);
-
-    const session = await sessionService.getSession(classId, sessionId);
-    const date = session.date;
-
-    const enrollments = await prisma.enrollment.findMany({
-      where: { classId, status: 'Enrolled' },
-      include: {
-        student: { include: { user: { select: { firstName: true, lastName: true } } } },
-      },
-      orderBy: { student: { user: { lastName: 'asc' } } },
-    });
-
-    const records = await prisma.attendance.findMany({
-      where: {
-        enrollmentId: { in: enrollments.map((e) => e.enrollmentId) },
-        attendanceDate: date,
-      },
-    });
-
-    const attendanceMap = new Map<number, string>();
-    for (const r of records) attendanceMap.set(r.enrollmentId, r.status);
-
-    const roster = enrollments.map((e) => ({
-      enrollmentId: e.enrollmentId,
-      studentId: e.studentId,
-      studentName: `${e.student.user.firstName} ${e.student.user.lastName}`,
-      status: attendanceMap.get(e.enrollmentId) ?? null,
-    }));
-
-    res.json({ data: { date, roster } });
+    const data = await sessionService.getSessionAttendance(classId, sessionId);
+    res.json({ data });
   } catch (err) { next(err); }
 }
 
@@ -93,29 +64,8 @@ export async function bulkUpsertAttendance(req: Request, res: Response, next: Ne
     const classId = parseInt(req.params['classId'] as string, 10);
     const sessionId = parseInt(req.params['sessionId'] as string, 10);
     const user = getUser(req);
-    const records = (req.body as { records: Array<{ enrollmentId: number; status: string }> }).records;
-
-    const session = await sessionService.getSession(classId, sessionId);
-    const date = session.date;
-
-    await prisma.$transaction(
-      records.map((r) =>
-        prisma.attendance.upsert({
-          where: { enrollmentId_attendanceDate: { enrollmentId: r.enrollmentId, attendanceDate: date } },
-          create: {
-            enrollmentId: r.enrollmentId,
-            attendanceDate: date,
-            status: r.status as 'Present' | 'Absent' | 'Late' | 'Excused',
-            markedBy: user.userId,
-          },
-          update: {
-            status: r.status as 'Present' | 'Absent' | 'Late' | 'Excused',
-            markedBy: user.userId,
-          },
-        })
-      )
-    );
-
-    res.json({ data: { updated: records.length } });
+    const { records } = req.body as { records: Array<{ enrollmentId: number; status: string }> };
+    const data = await sessionService.bulkUpsertAttendance(classId, sessionId, user.userId, records);
+    res.json({ data });
   } catch (err) { next(err); }
 }

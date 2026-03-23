@@ -115,4 +115,55 @@ describe('ClassSession Service', () => {
       );
     });
   });
+
+  describe('getSessionAttendance', () => {
+    it('should return roster with attendance status for enrolled students', async () => {
+      const mockSession = {
+        classSessionId: 1,
+        date: new Date('2026-03-10'),
+        scheduleSlot: { classId: 1 },
+        assignments: [],
+        materials: [],
+      };
+      (prisma.classSession.findUnique as jest.Mock).mockResolvedValue(mockSession);
+      (prisma.enrollment.findMany as jest.Mock).mockResolvedValue([
+        {
+          enrollmentId: 10,
+          studentId: 100,
+          student: { user: { firstName: 'Ana', lastName: 'García' } },
+        },
+      ]);
+      (prisma.attendance.findMany as jest.Mock).mockResolvedValue([
+        { enrollmentId: 10, status: 'Present' },
+      ]);
+
+      const result = await sessionService.getSessionAttendance(1, 1);
+
+      expect(result.roster).toHaveLength(1);
+      expect(result.roster[0]).toMatchObject({ enrollmentId: 10, studentName: 'Ana García', status: 'Present' });
+    });
+  });
+
+  describe('bulkUpsertAttendance', () => {
+    it('should only upsert records for enrollments belonging to the class', async () => {
+      const mockSession = {
+        classSessionId: 1,
+        date: new Date('2026-03-10'),
+        scheduleSlot: { classId: 1 },
+        assignments: [],
+        materials: [],
+      };
+      (prisma.classSession.findUnique as jest.Mock).mockResolvedValue(mockSession);
+      // Only enrollmentId 10 is valid for classId 1; 999 is not
+      (prisma.enrollment.findMany as jest.Mock).mockResolvedValue([{ enrollmentId: 10 }]);
+      (prisma.$transaction as jest.Mock).mockResolvedValue([{}]);
+
+      const result = await sessionService.bulkUpsertAttendance(1, 1, 99, [
+        { enrollmentId: 10, status: 'Present' },
+        { enrollmentId: 999, status: 'Absent' },
+      ]);
+
+      expect(result.updated).toBe(1); // only 1 valid record
+    });
+  });
 });
