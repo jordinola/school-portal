@@ -25,5 +25,41 @@
   "saveError": "Erreur lors de l'enregistrement",
   "deleteSuccess": "Classe supprimée",
   "deleteError": "Erreur lors de la suppression",
-  "duplicateError": "Une classe pour cette matière et cette section existe déjà cette année"
+  "duplicateError": "Une classe pour cette matière et cette section existe déjà cette année",
+  "sessions": "Séances",
+  "logSession": "+ Enregistrer une séance",
+  "noSessions": "Aucune séance enregistrée",
+  "sessionDate": "Date",
+  "sessionTopic": "Sujet",
+  "sessionNotes": "Notes",
+  "topicPlaceholder": "Ex. Fractions — Addition et Soustraction",
+  "notesPlaceholder": "Notes sur la séance...",
+  "saveSession": "Enregistrer",
+  "savingSession": "Enregistrement...",
+  "attendance": "Présences",
+  "markAllPresent": "Marquer tous présents",
+  "attendanceStatus": {
+    "Present": "Présent",
+    "Absent": "Absent",
+    "Late": "En retard",
+    "Excused": "Excusé"
+  },
+  "homework": "Devoir",
+  "addHomework": "+ Ajouter un devoir",
+  "noHomework": "Aucun devoir pour cette séance",
+  "materials": "Matériaux",
+  "addMaterial": "+ Ajouter un matériau",
+  "noMaterials": "Aucun matériau pour cette séance",
+  "logSessionModal": {
+    "title": "Enregistrer une Séance",
+    "dateLabel": "Date de la séance",
+    "confirm": "Créer",
+    "cancel": "Annuler"
+  },
+  "classHeader": {
+    "teacher": "Enseignant",
+    "section": "Section",
+    "schedule": "Horaire",
+    "academicYear": "Année Académique"
+  }
 }

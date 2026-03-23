@@ -25,5 +25,41 @@
   "saveError": "Failed to save class",
   "deleteSuccess": "Class deleted",
   "deleteError": "Failed to delete class",
-  "duplicateError": "A class for this course and section already exists this year"
+  "duplicateError": "A class for this course and section already exists this year",
+  "sessions": "Sessions",
+  "logSession": "+ Log session",
+  "noSessions": "No sessions logged yet",
+  "sessionDate": "Date",
+  "sessionTopic": "Topic",
+  "sessionNotes": "Notes",
+  "topicPlaceholder": "e.g. Fractions — Adding & Subtracting",
+  "notesPlaceholder": "Notes about the session...",
+  "saveSession": "Save",
+  "savingSession": "Saving...",
+  "attendance": "Attendance",
+  "markAllPresent": "Mark all Present",
+  "attendanceStatus": {
+    "Present": "Present",
+    "Absent": "Absent",
+    "Late": "Late",
+    "Excused": "Excused"
+  },
+  "homework": "Homework",
+  "addHomework": "+ Add homework",
+  "noHomework": "No homework for this session",
+  "materials": "Materials",
+  "addMaterial": "+ Add material",
+  "noMaterials": "No materials for this session",
+  "logSessionModal": {
+    "title": "Log Session",
+    "dateLabel": "Session date",
+    "confirm": "Create",
+    "cancel": "Cancel"
+  },
+  "classHeader": {
+    "teacher": "Teacher",
+    "section": "Section",
+    "schedule": "Schedule",
+    "academicYear": "Academic Year"
+  }
 }

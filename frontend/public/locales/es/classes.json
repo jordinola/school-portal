@@ -25,5 +25,41 @@
   "saveError": "Error al guardar la clase",
   "deleteSuccess": "Clase eliminada",
   "deleteError": "Error al eliminar la clase",
-  "duplicateError": "Ya existe una clase para esta materia y sección en este año"
+  "duplicateError": "Ya existe una clase para esta materia y sección en este año",
+  "sessions": "Sesiones",
+  "logSession": "+ Registrar sesión",
+  "noSessions": "No hay sesiones registradas aún",
+  "sessionDate": "Fecha",
+  "sessionTopic": "Tema",
+  "sessionNotes": "Notas",
+  "topicPlaceholder": "Ej. Fracciones — Suma y Resta",
+  "notesPlaceholder": "Notas sobre la sesión...",
+  "saveSession": "Guardar",
+  "savingSession": "Guardando...",
+  "attendance": "Asistencia",
+  "markAllPresent": "Marcar todos como Presentes",
+  "attendanceStatus": {
+    "Present": "Presente",
+    "Absent": "Ausente",
+    "Late": "Tarde",
+    "Excused": "Justificado"
+  },
+  "homework": "Tarea",
+  "addHomework": "+ Agregar tarea",
+  "noHomework": "Sin tarea para esta sesión",
+  "materials": "Materiales",
+  "addMaterial": "+ Agregar material",
+  "noMaterials": "Sin materiales para esta sesión",
+  "logSessionModal": {
+    "title": "Registrar Sesión",
+    "dateLabel": "Fecha de la sesión",
+    "confirm": "Crear",
+    "cancel": "Cancelar"
+  },
+  "classHeader": {
+    "teacher": "Docente",
+    "section": "Sección",
+    "schedule": "Horario",
+    "academicYear": "Año Académico"
+  }
 }
