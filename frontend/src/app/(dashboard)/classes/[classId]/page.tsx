@@ -58,7 +58,7 @@ export default function ClassPage() {
     } finally {
       setCreating(false);
     }
-  }, [classId, newDate, loadSessions]);
+  }, [classId, newDate, loadSessions, t]);
 
   if (notFound) {
     return (
