@@ -35,6 +35,9 @@ export default function SchedulePage() {
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
   const [compareMode, setCompareMode] = useState(false);
+  const [compareGl, setCompareGl] = useState<number | null>(null);
+  const [compareSections, setCompareSections] = useState<Section[]>([]);
+  const [compareSectionId, setCompareSectionId] = useState<number | null>(null);
   const [modalState, setModalState] = useState<{ day: DayOfWeek; time: string; endTime?: string; roomNumber?: string } | null>(null);
   const [prefillClassId, setPrefillClassId] = useState<number | null>(null);
 
@@ -56,6 +59,15 @@ export default function SchedulePage() {
       .then((res) => setSections(res.data.data))
       .catch(() => setSections([]));
   }, [selectedGl, currentAcademicYearId]);
+
+  // Load sections for compare grade level
+  useEffect(() => {
+    if (!compareGl || !currentAcademicYearId) return;
+    apiClient
+      .get<{ data: Section[] }>(`/api/sections?gradeLevelId=${compareGl}&academicYearId=${currentAcademicYearId}`)
+      .then((res) => setCompareSections(res.data.data))
+      .catch(() => setCompareSections([]));
+  }, [compareGl, currentAcademicYearId]);
 
   // Load schedule when section selected
   const loadSchedule = useCallback(() => {
@@ -81,12 +93,13 @@ export default function SchedulePage() {
 
   return (
     <div className="flex flex-col h-full p-6 gap-4">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
+      {/* Title */}
+      <h1 className="text-xl font-bold text-text-primary">{t('title')}</h1>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          {/* Grade Level */}
+      {/* Controls row — splits into two columns when compare mode is active */}
+      <div className={`flex gap-4 ${compareMode ? '' : ''}`}>
+        {/* Main schedule controls */}
+        <div className={`flex items-center gap-3 flex-wrap ${compareMode ? 'flex-1' : ''}`}>
           <select
             value={selectedGl ?? ''}
             onChange={(e) => {
@@ -94,7 +107,7 @@ export default function SchedulePage() {
               setSelectedSection(null);
               setSlots([]);
             }}
-            className="rounded border border-gray-300 px-3 py-1.5 text-sm"
+            className="rounded border border-border-subtle bg-bg-surface text-text-primary px-3 py-1.5 text-sm"
           >
             <option value="">{t('selectSection')}</option>
             {gradeLevels.map((gl) => (
@@ -102,12 +115,11 @@ export default function SchedulePage() {
             ))}
           </select>
 
-          {/* Section */}
           <select
             value={selectedSection ?? ''}
             onChange={(e) => setSelectedSection(Number(e.target.value))}
             disabled={!sections.length}
-            className="rounded border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50"
+            className="rounded border border-border-subtle bg-bg-surface text-text-primary px-3 py-1.5 text-sm disabled:opacity-50"
           >
             <option value="">{t('sectionSelector')}</option>
             {sections.map((s) => (
@@ -117,23 +129,61 @@ export default function SchedulePage() {
 
           {selectedSection && (
             <button
-              onClick={() => setCompareMode((v) => !v)}
+              onClick={() => {
+                setCompareMode((v) => !v);
+                if (compareMode) {
+                  setCompareGl(null);
+                  setCompareSectionId(null);
+                  setCompareSections([]);
+                }
+              }}
               className={`rounded border px-3 py-1.5 text-sm font-medium transition-colors ${
                 compareMode
-                  ? 'border-blue-600 bg-blue-50 text-blue-600'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  ? 'border-info-text bg-info-bg text-info-text'
+                  : 'border-border-subtle text-text-secondary hover:bg-bg-subtle'
               }`}
             >
               {t('compareToggle')}
             </button>
           )}
         </div>
+
+        {/* Compare schedule controls — shown aligned with the compare grid */}
+        {compareMode && (
+          <div className="flex-1 flex items-center gap-3 flex-wrap border-l border-border-subtle pl-4">
+            <select
+              value={compareGl ?? ''}
+              onChange={(e) => {
+                setCompareGl(Number(e.target.value));
+                setCompareSectionId(null);
+              }}
+              className="rounded border border-border-subtle bg-bg-surface text-text-primary px-3 py-1.5 text-sm"
+            >
+              <option value="">{t('selectSection')}</option>
+              {gradeLevels.map((gl) => (
+                <option key={gl.gradeLevelId} value={gl.gradeLevelId}>{gl.levelName}</option>
+              ))}
+            </select>
+
+            <select
+              value={compareSectionId ?? ''}
+              onChange={(e) => setCompareSectionId(Number(e.target.value))}
+              disabled={!compareSections.length}
+              className="rounded border border-border-subtle bg-bg-surface text-text-primary px-3 py-1.5 text-sm disabled:opacity-50"
+            >
+              <option value="">{t('sectionSelector')}</option>
+              {compareSections.map((s) => (
+                <option key={s.sectionId} value={s.sectionId}>{s.sectionName}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Grid area */}
       {selectedSection ? (
-        <div className={`flex flex-1 gap-4 overflow-auto ${compareMode ? 'divide-x divide-gray-200' : ''}`}>
-          <div className={compareMode ? 'w-1/2 overflow-auto' : 'flex-1 overflow-auto'}>
+        <div className={`flex flex-1 gap-0 overflow-auto ${compareMode ? 'divide-x divide-border-subtle' : ''}`}>
+          <div className={`overflow-auto ${compareMode ? 'flex-1' : 'flex-1'}`}>
             <ScheduleGrid
               slots={slots}
               recessStart={recessStart}
@@ -151,14 +201,17 @@ export default function SchedulePage() {
           </div>
 
           {compareMode && (
-            <div className="w-1/2 overflow-auto">
-              <h2 className="text-sm font-semibold text-gray-700 mb-2 px-4">{t('comparePanel')}</h2>
-              <ComparePanel />
+            <div className="flex-1 overflow-auto pl-4">
+              <ComparePanel
+                sectionId={compareSectionId}
+                gradeLevels={gradeLevels}
+                selectedGl={compareGl}
+              />
             </div>
           )}
         </div>
       ) : (
-        <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
+        <div className="flex-1 flex items-center justify-center text-text-muted text-sm">
           {t('selectSection')}
         </div>
       )}
