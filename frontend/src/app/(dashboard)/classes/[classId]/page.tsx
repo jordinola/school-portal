@@ -22,16 +22,18 @@ export default function ClassPage() {
   const [creating, setCreating] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [logError, setLogError] = useState<string | null>(null);
+  const [sessionsError, setSessionsError] = useState(false);
   const hasAutoSelected = useRef(false);
 
   const loadSessions = useCallback(() => {
     apiClient.get<{ data: ClassSession[] }>(`/api/classes/${classId}/sessions`).then((res) => {
+      setSessionsError(false);
       setSessions(res.data.data);
       if (res.data.data.length > 0 && !hasAutoSelected.current) {
         hasAutoSelected.current = true;
         setSelectedSession(res.data.data[0]);
       }
-    }).catch(() => {});
+    }).catch(() => { setSessionsError(true); });
   }, [classId]);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function ClassPage() {
       loadSessions();
       setSelectedSession(res.data.data);
     } catch {
-      setLogError('Failed to create session');
+      setLogError(t('createSessionError'));
     } finally {
       setCreating(false);
     }
@@ -61,7 +63,7 @@ export default function ClassPage() {
   if (notFound) {
     return (
       <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-        Class not found.
+        {t('classNotFound')}
       </div>
     );
   }
@@ -97,12 +99,16 @@ export default function ClassPage() {
       <div className="flex flex-1 overflow-hidden">
         {/* Left: session timeline */}
         <div className="w-64 flex-shrink-0 border-r border-gray-200 overflow-hidden flex flex-col">
-          <SessionTimeline
-            sessions={sessions}
-            selectedId={selectedSession?.classSessionId ?? null}
-            onSelect={setSelectedSession}
-            onLogSession={() => setShowLogModal(true)}
-          />
+          {sessionsError ? (
+            <p className="px-4 py-6 text-sm text-red-600 text-center">{t('loadError')}</p>
+          ) : (
+            <SessionTimeline
+              sessions={sessions}
+              selectedId={selectedSession?.classSessionId ?? null}
+              onSelect={setSelectedSession}
+              onLogSession={() => setShowLogModal(true)}
+            />
+          )}
         </div>
 
         {/* Right: session detail */}

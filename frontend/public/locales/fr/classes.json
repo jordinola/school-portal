@@ -23,7 +23,7 @@
   "selectCourse": "Sélectionner une matière",
   "selectTeacher": "Sélectionner un enseignant",
   "saveSuccess": "Classe enregistrée",
-  "saveError": "Erreur lors de l'enregistrement",
+  "saveError": "Échec de l'enregistrement.",
   "deleteSuccess": "Classe supprimée",
   "deleteError": "Erreur lors de la suppression",
   "duplicateError": "Une classe pour cette matière et cette section existe déjà cette année",
@@ -60,6 +60,11 @@
     "confirm": "Créer",
     "cancel": "Annuler"
   },
+  "loadError": "Échec du chargement des séances.",
+  "classNotFound": "Classe introuvable.",
+  "noTopic": "Sans sujet",
+  "hwCount": "{{count}} Devoir(s)",
+  "createSessionError": "Échec de la création de la séance.",
   "classHeader": {
     "teacher": "Enseignant",
     "section": "Section",

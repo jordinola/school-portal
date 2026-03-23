@@ -23,7 +23,7 @@
   "selectCourse": "Select course",
   "selectTeacher": "Select teacher",
   "saveSuccess": "Class saved",
-  "saveError": "Failed to save class",
+  "saveError": "Failed to save changes.",
   "deleteSuccess": "Class deleted",
   "deleteError": "Failed to delete class",
   "duplicateError": "A class for this course and section already exists this year",
@@ -60,6 +60,11 @@
     "confirm": "Create",
     "cancel": "Cancel"
   },
+  "loadError": "Failed to load sessions.",
+  "classNotFound": "Class not found.",
+  "noTopic": "No topic",
+  "hwCount": "{{count}} HW",
+  "createSessionError": "Failed to create session.",
   "classHeader": {
     "teacher": "Teacher",
     "section": "Section",

@@ -23,7 +23,7 @@
   "selectCourse": "Selecciona una materia",
   "selectTeacher": "Selecciona un docente",
   "saveSuccess": "Clase guardada",
-  "saveError": "Error al guardar la clase",
+  "saveError": "Error al guardar los cambios.",
   "deleteSuccess": "Clase eliminada",
   "deleteError": "Error al eliminar la clase",
   "duplicateError": "Ya existe una clase para esta materia y sección en este año",
@@ -60,6 +60,11 @@
     "confirm": "Crear",
     "cancel": "Cancelar"
   },
+  "loadError": "Error al cargar las sesiones.",
+  "classNotFound": "Clase no encontrada.",
+  "noTopic": "Sin tema",
+  "hwCount": "{{count}} Tarea(s)",
+  "createSessionError": "Error al crear la sesión.",
   "classHeader": {
     "teacher": "Docente",
     "section": "Sección",

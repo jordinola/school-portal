@@ -42,11 +42,11 @@ export default function SessionTimeline({ sessions, selectedId, onSelect, onLogS
                     {new Date(session.date).toLocaleDateString()}
                   </div>
                   <div className="text-sm font-medium text-gray-800 truncate">
-                    {session.topic ?? <span className="text-gray-400 italic">No topic</span>}
+                    {session.topic ?? <span className="text-gray-400 italic">{t('noTopic')}</span>}
                   </div>
                   {(session._count?.assignments ?? 0) > 0 && (
                     <div className="mt-1 inline-block rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-700">
-                      {session._count?.assignments} HW
+                      {t('hwCount', { count: session._count?.assignments })}
                     </div>
                   )}
                 </button>

@@ -16,13 +16,17 @@ export default function AttendanceRosterComponent({ classId, sessionId }: Props)
   const { t } = useTranslation('classes');
   const [roster, setRoster] = useState<AttendanceRosterEntry[]>([]);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
+    setFetchError(false);
     apiClient
       .get<{ data: AttendanceRoster }>(`/api/classes/${classId}/sessions/${sessionId}/attendance`)
       .then((res) => {
         setRoster(res.data.data.roster);
-      });
+      })
+      .catch(() => { setFetchError(true); });
   }, [classId, sessionId]);
 
   const setStatus = useCallback((enrollmentId: number, status: AttendanceStatus) => {
@@ -37,14 +41,17 @@ export default function AttendanceRosterComponent({ classId, sessionId }: Props)
 
   const handleSave = useCallback(async () => {
     setSaving(true);
+    setSaveError(null);
     try {
       await apiClient.put(`/api/classes/${classId}/sessions/${sessionId}/attendance`, {
         records: roster.map((r) => ({ enrollmentId: r.enrollmentId, status: r.status ?? 'Present' })),
       });
+    } catch {
+      setSaveError(t('saveError'));
     } finally {
       setSaving(false);
     }
-  }, [classId, sessionId, roster]);
+  }, [classId, sessionId, roster, t]);
 
   return (
     <div className="space-y-3">
@@ -54,6 +61,8 @@ export default function AttendanceRosterComponent({ classId, sessionId }: Props)
           {t('markAllPresent')}
         </button>
       </div>
+
+      {fetchError && <p className="text-sm text-red-600">{t('loadError')}</p>}
 
       <div className="rounded-md border border-gray-200 overflow-hidden">
         <table className="w-full text-sm">
@@ -94,6 +103,7 @@ export default function AttendanceRosterComponent({ classId, sessionId }: Props)
       >
         {saving ? t('savingSession') : t('saveSession')}
       </button>
+      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
     </div>
   );
 }

@@ -19,6 +19,7 @@ export default function SessionDetail({ classId, session }: Props) {
   const [topic, setTopic] = useState(session.topic ?? '');
   const [notes, setNotes] = useState(session.notes ?? '');
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     setTopic(session.topic ?? '');
@@ -30,15 +31,18 @@ export default function SessionDetail({ classId, session }: Props) {
 
   const handleSave = useCallback(async () => {
     setSaving(true);
+    setSaveError(null);
     try {
       await apiClient.put(`/api/classes/${classId}/sessions/${session.classSessionId}`, {
         topic: topic || null,
         notes: notes || null,
       });
+    } catch {
+      setSaveError(t('saveError'));
     } finally {
       setSaving(false);
     }
-  }, [classId, session.classSessionId, topic, notes]);
+  }, [classId, session.classSessionId, topic, notes, t]);
 
   return (
     <div className="flex flex-col h-full overflow-y-auto p-4 space-y-6">
@@ -77,13 +81,16 @@ export default function SessionDetail({ classId, session }: Props) {
           />
         </div>
 
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        >
-          {saving ? t('savingSession') : t('saveSession')}
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {saving ? t('savingSession') : t('saveSession')}
+          </button>
+          {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+        </div>
       </div>
 
       <hr className="border-gray-200" />
