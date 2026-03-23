@@ -396,6 +396,7 @@ export async function getEnrollments(studentId: number) {
               user: { select: { firstName: true, lastName: true } },
             },
           },
+          scheduleSlots: true,
         },
       },
     },
