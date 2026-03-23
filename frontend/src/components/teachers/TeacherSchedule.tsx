@@ -45,14 +45,14 @@ export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setSelected(null)}>
           <div
-            className="w-full max-w-sm rounded-xl bg-bg-surface p-6 shadow-xl space-y-4"
+            className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-800 p-6 shadow-xl space-y-4 text-gray-900 dark:text-gray-100"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-base font-semibold text-text-primary">{selected.class.course.courseName}</h2>
+              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{selected.class.course.courseName}</h2>
               <button
                 onClick={() => setSelected(null)}
-                className="text-text-muted hover:text-text-secondary flex-shrink-0"
+                className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"
                 aria-label="Close"
               >
                 <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -61,32 +61,32 @@ export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
               </button>
             </div>
 
-            <p className="text-xs text-text-muted -mt-2">{selected.class.course.courseCode}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 -mt-2">{selected.class.course.courseCode}</p>
 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <div>
-                <dt className="text-xs font-medium text-text-muted uppercase tracking-wide">{t('scheduleDay')}</dt>
-                <dd className="mt-0.5 text-text-primary">{selected.dayOfWeek}</dd>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleDay')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.dayOfWeek}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-text-muted uppercase tracking-wide">{t('scheduleRoom')}</dt>
-                <dd className="mt-0.5 text-text-primary">{selected.roomNumber ?? '—'}</dd>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleRoom')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.roomNumber ?? '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-text-muted uppercase tracking-wide">{t('scheduleStart')}</dt>
-                <dd className="mt-0.5 text-text-primary">{selected.startTime}</dd>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleStart')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.startTime}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-text-muted uppercase tracking-wide">{t('scheduleEnd')}</dt>
-                <dd className="mt-0.5 text-text-primary">{selected.endTime}</dd>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleEnd')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.endTime}</dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-xs font-medium text-text-muted uppercase tracking-wide">{t('scheduleClass')}</dt>
-                <dd className="mt-0.5 text-text-primary">{selected.class.className}</dd>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleClass')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.class.className}</dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-xs font-medium text-text-muted uppercase tracking-wide">{t('scheduleSection')}</dt>
-                <dd className="mt-0.5 text-text-primary">
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleSection')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">
                   {selected.class.section.gradeLevel.levelName} — {selected.class.section.sectionName}
                 </dd>
               </div>
