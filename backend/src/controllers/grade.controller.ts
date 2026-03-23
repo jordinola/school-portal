@@ -20,7 +20,7 @@ export async function gradeAssignment(req: Request, res: Response, next: NextFun
     const data = await gradeService.createOrUpdateGrade({
       enrollmentId: Number(enrollmentId),
       assignmentId: Number(assignmentId),
-      score: String(score),
+      score,
       feedback,
       gradedBy: gradedBy !== undefined ? Number(gradedBy) : undefined,
     });
@@ -43,14 +43,7 @@ export async function updateGrade(req: Request, res: Response, next: NextFunctio
       gradedBy: gradedBy !== undefined ? Number(gradedBy) : undefined,
     });
     res.json({ data, message: 'Grade updated successfully' });
-  } catch (error: unknown) {
-    const err = error as Error & { statusCode?: number };
-    if (err.statusCode === 404) {
-      res.status(404).json({ error: err.message });
-    } else {
-      next(error);
-    }
-  }
+  } catch (error) { next(error); }
 }
 
 export async function bulkGrade(req: Request, res: Response, next: NextFunction): Promise<void> {

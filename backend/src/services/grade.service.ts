@@ -48,7 +48,7 @@ export async function updateGrade(
     data: {
       score: data.score,
       feedback: data.feedback,
-      gradedDate: new Date(),
+      ...(data.score !== undefined && { gradedDate: new Date() }),
       gradedBy: data.gradedBy,
     },
   });

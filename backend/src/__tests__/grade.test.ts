@@ -93,6 +93,17 @@ describe('Grade Routes', () => {
       expect(res.status).toBe(401);
     });
 
+    it('should return 403 when role is Student', async () => {
+      authenticateAs('Student');
+
+      const res = await request(app)
+        .put('/api/grades/1')
+        .set('Authorization', 'Bearer mock.token')
+        .send({ score: 'A' });
+
+      expect(res.status).toBe(403);
+    });
+
     it('should return 404 when the grade does not exist', async () => {
       authenticateAs('Teacher');
       (mockPrisma.grade.findUnique as jest.Mock).mockResolvedValue(null);
