@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
-import { Teacher, TeacherClass } from '@/types/teacher';
+import { Teacher, TeacherClass, TeacherScheduleSlot } from '@/types/teacher';
 import { Badge } from '@/components/common/Badge';
 import { TeacherSchedule } from '@/components/teachers/TeacherSchedule';
 import { TeacherCoursesTab } from '@/components/teachers/tabs/CoursesTab';
@@ -49,7 +49,7 @@ export default function TeacherDetailPage({
   ];
 
   const [teacher, setTeacher] = useState<Teacher | null>(null);
-  const [schedule, setSchedule] = useState<TeacherClass[]>([]);
+  const [schedule, setSchedule] = useState<TeacherScheduleSlot[]>([]);
   const [courses, setCourses] = useState<TeacherClass[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>('Profile');
   const [loading, setLoading] = useState(true);

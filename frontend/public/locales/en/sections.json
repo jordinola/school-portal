@@ -1,0 +1,11 @@
+{
+  "syncEnrollments": "Sync Enrollments",
+  "syncModal": {
+    "title": "Sync Enrollments",
+    "body": "This will add newly enrolled students and mark students who have left as Dropped. Existing grades and attendance will not be affected.",
+    "confirm": "Sync",
+    "cancel": "Cancel"
+  },
+  "syncSuccess": "Enrollments synced successfully",
+  "syncError": "Failed to sync enrollments"
+}

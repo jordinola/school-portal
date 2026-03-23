@@ -86,6 +86,7 @@
   "scheduleEnd": "Fin",
   "scheduleRoom": "Aula",
   "scheduleClass": "Clase",
+  "scheduleSection": "Sección",
   "scheduleCourse": "Curso",
   "teacherCreated": "Profesor creado exitosamente",
   "tempPasswordInfo": "Comparte esta contraseña temporal con el profesor. Debe cambiarla después de su primer inicio de sesión.",

@@ -1,0 +1,13 @@
+{
+  "activateModal": {
+    "title": "Activer l'Année Scolaire",
+    "scheduleWarningHeading": "Avertissements d'emploi du temps",
+    "scheduleWarningBody": "Les sections suivantes n'ont pas d'emploi du temps configuré. Les élèves seront inscrits mais n'auront pas d'horaire. Vous pouvez configurer les horaires depuis le Constructeur.",
+    "enrollmentNotice": "L'activation de cette année inscrira automatiquement tous les élèves affectés à une section dans leurs classes pour toutes les périodes.",
+    "totalSections": "{{count}} section(s) à inscrire",
+    "totalStudents": "{{count}} élève(s) à inscrire",
+    "proceed": "Procéder",
+    "cancel": "Annuler",
+    "loading": "Vérification..."
+  }
+}

@@ -11,8 +11,8 @@ export function TeacherCoursesTab({ courses }: Props) {
     courseId: cls.classId,
     courseName: cls.course.courseName,
     courseCode: cls.course.courseCode,
-    termName: cls.term.termName,
-    isCurrentTerm: !!cls.term.isCurrent,
+    termName: cls.academicYear.yearName,
+    isCurrentTerm: !!cls.academicYear.isCurrent,
     sectionLabel: cls.section
       ? `${cls.section.gradeLevel.levelName} – ${cls.section.sectionName}`
       : undefined,

@@ -69,7 +69,7 @@ export function EnrollmentsTab({
                     </p>
                   </td>
                   <td className="px-4 py-3 text-sm text-text-secondary">
-                    {enrollment.class.term.termName}
+                    {enrollment.class.academicYear.yearName}
                   </td>
                   <td className="px-4 py-3 text-sm text-text-secondary">
                     {enrollment.class.teacher

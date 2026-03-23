@@ -4,16 +4,20 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProfileForm } from '@/components/profile/ProfileForm';
 import { ChangePasswordForm } from '@/components/profile/ChangePasswordForm';
+import SchoolLevelsTab from './SchoolLevelsTab';
+import { useAuthStore } from '@/store/authStore';
 
 export default function SettingsPage() {
   const { t } = useTranslation('settings');
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.roles?.includes('Administrator') ?? false;
 
   const tabs = [
     { key: 'profile', label: t('profile') },
     { key: 'changePassword', label: t('changePassword') },
   ] as const;
 
-  type TabKey = (typeof tabs)[number]['key'];
+  type TabKey = (typeof tabs)[number]['key'] | 'schoolLevels';
 
   const [activeTab, setActiveTab] = useState<TabKey>('profile');
 
@@ -38,6 +42,18 @@ export default function SettingsPage() {
               {tab.label}
             </button>
           ))}
+          {isAdmin && (
+            <button
+              onClick={() => setActiveTab('schoolLevels')}
+              className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === 'schoolLevels'
+                  ? 'border-primary text-primary-text'
+                  : 'border-transparent text-text-muted hover:text-text-secondary'
+              }`}
+            >
+              {t('schoolLevels')}
+            </button>
+          )}
         </nav>
       </div>
 
@@ -45,6 +61,7 @@ export default function SettingsPage() {
       <div className="bg-bg-surface rounded-xl shadow-sm border border-border-subtle p-6">
         {activeTab === 'profile' && <ProfileForm />}
         {activeTab === 'changePassword' && <ChangePasswordForm />}
+        {activeTab === 'schoolLevels' && isAdmin && <SchoolLevelsTab />}
       </div>
     </div>
   );

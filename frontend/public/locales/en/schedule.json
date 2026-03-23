@@ -1,0 +1,43 @@
+{
+  "title": "Schedule Builder",
+  "sectionSelector": "Section",
+  "termSelector": "Term",
+  "selectSection": "Select a section",
+  "selectTerm": "Select a term",
+  "compareToggle": "Compare",
+  "comparePanel": "Comparison",
+  "compareGradeLevel": "Grade Level",
+  "compareSection": "Section",
+  "days": {
+    "Monday": "Monday",
+    "Tuesday": "Tuesday",
+    "Wednesday": "Wednesday",
+    "Thursday": "Thursday",
+    "Friday": "Friday"
+  },
+  "recess": "Recess",
+  "slotModal": {
+    "titleCreate": "Add Schedule Slot",
+    "titleEdit": "Edit Schedule Slot",
+    "class": "Class",
+    "selectClass": "Select a class",
+    "course": "Course",
+    "teacher": "Teacher",
+    "day": "Day",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "room": "Room Number",
+    "roomPlaceholder": "e.g. 201 (optional)",
+    "save": "Save Slot",
+    "saving": "Saving...",
+    "delete": "Delete Slot",
+    "confirmDelete": "Delete this slot? This cannot be undone if no sessions have been logged.",
+    "cancel": "Cancel"
+  },
+  "errors": {
+    "TEACHER_CONFLICT": "{{teacherName}} is already teaching {{courseName}} to {{gradeLevelName}} — {{sectionName}} on {{dayOfWeek}} {{startTime}}–{{endTime}}",
+    "SECTION_CONFLICT": "This section already has {{courseName}} scheduled on {{dayOfWeek}} {{startTime}}–{{endTime}}",
+    "RECESS_OVERLAP": "This time overlaps with recess ({{recessStartTime}}–{{recessEndTime}})",
+    "DUPLICATE_SLOT": "This class already has a slot on {{dayOfWeek}}"
+  }
+}

@@ -117,8 +117,8 @@ describe('Analytics Service', () => {
 
   describe('getAttendanceSummary', () => {
     it('should compute attendance rate as (present + late) / total * 100', async () => {
-      // No current term — service uses an empty where clause
-      (prisma.term.findFirst as jest.Mock).mockResolvedValue(null);
+      const mockTerm = { termId: 1, isCurrent: true, startDate: new Date('2025-01-01'), endDate: new Date('2025-05-31') };
+      (prisma.term.findFirst as jest.Mock).mockResolvedValue(mockTerm);
       // total=10, present=6, absent=2, late=2, excused=0
       (prisma.attendance.count as jest.Mock)
         .mockResolvedValueOnce(10) // totalRecords
@@ -136,7 +136,8 @@ describe('Analytics Service', () => {
     });
 
     it('should return 0 attendance rate when there are no records', async () => {
-      (prisma.term.findFirst as jest.Mock).mockResolvedValue(null);
+      const mockTerm = { termId: 1, isCurrent: true, startDate: new Date('2025-01-01'), endDate: new Date('2025-05-31') };
+      (prisma.term.findFirst as jest.Mock).mockResolvedValue(mockTerm);
       (prisma.attendance.count as jest.Mock).mockResolvedValue(0);
 
       const result = await analyticsService.getAttendanceSummary();
@@ -149,7 +150,8 @@ describe('Analytics Service', () => {
 
   describe('getAttendanceSummary — empty database', () => {
     it('should return zero counts and 0 attendanceRate when no records exist', async () => {
-      (prisma.term.findFirst as jest.Mock).mockResolvedValue(null);
+      const mockTerm = { termId: 1, isCurrent: true, startDate: new Date('2025-01-01'), endDate: new Date('2025-05-31') };
+      (prisma.term.findFirst as jest.Mock).mockResolvedValue(mockTerm);
       (prisma.attendance.count as jest.Mock).mockResolvedValue(0);
 
       const result = await analyticsService.getAttendanceSummary();
@@ -165,26 +167,36 @@ describe('Analytics Service', () => {
       expect(Number.isNaN(result.attendanceRate)).toBe(false);
     });
 
-    it('should scope query to current term when one is active', async () => {
-      const mockTerm = { termId: 7, isCurrent: true };
+    it('should scope attendance counts to the current term', async () => {
+      const mockTerm = { termId: 7, isCurrent: true, startDate: new Date('2025-01-01'), endDate: new Date('2025-05-31') };
       (prisma.term.findFirst as jest.Mock).mockResolvedValue(mockTerm);
       (prisma.attendance.count as jest.Mock).mockResolvedValue(0);
 
       await analyticsService.getAttendanceSummary();
 
-      // All count calls should include an enrollment.class.termId filter
       const calls = (prisma.attendance.count as jest.Mock).mock.calls;
       for (const [args] of calls) {
         expect(args).toEqual(
           expect.objectContaining({
             where: expect.objectContaining({
-              enrollment: expect.objectContaining({
-                class: expect.objectContaining({ termId: 7 }),
+              attendanceDate: expect.objectContaining({
+                gte: mockTerm.startDate,
+                lte: mockTerm.endDate,
               }),
             }),
           })
         );
       }
+    });
+
+    it('should return zero counts when no current term exists', async () => {
+      (prisma.term.findFirst as jest.Mock).mockResolvedValue(null);
+
+      const result = await analyticsService.getAttendanceSummary();
+
+      expect(result.totalRecords).toBe(0);
+      expect(result.presentCount).toBe(0);
+      expect(prisma.attendance.count).not.toHaveBeenCalled();
     });
   });
 

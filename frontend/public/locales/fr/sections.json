@@ -1,0 +1,11 @@
+{
+  "syncEnrollments": "Synchroniser les Inscriptions",
+  "syncModal": {
+    "title": "Synchroniser les Inscriptions",
+    "body": "Les nouveaux élèves seront ajoutés et ceux ayant quitté seront marqués comme Abandonnés. Les notes et présences existantes ne seront pas affectées.",
+    "confirm": "Synchroniser",
+    "cancel": "Annuler"
+  },
+  "syncSuccess": "Inscriptions synchronisées avec succès",
+  "syncError": "Échec de la synchronisation"
+}

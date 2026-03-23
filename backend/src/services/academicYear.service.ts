@@ -138,6 +138,49 @@ export async function remove(id: number) {
   return prisma.academicYear.delete({ where: { academicYearId: id } });
 }
 
+export interface PreflightSection {
+  sectionId: number;
+  sectionName: string;
+  gradeLevelName: string;
+}
+
+export interface ActivatePreflightResult {
+  sectionsWithNoSchedule: PreflightSection[];
+  totalSectionsToEnroll: number;
+  totalStudentsToEnroll: number;
+}
+
+export async function activatePreflight(id: number): Promise<ActivatePreflightResult> {
+  const year = await prisma.academicYear.findUnique({ where: { academicYearId: id } });
+  if (!year) throw makeError('Academic year not found', 404);
+
+  const sections = await prisma.section.findMany({
+    where: { academicYearId: id },
+    include: {
+      gradeLevel: { select: { levelName: true } },
+      classes: { include: { scheduleSlots: { select: { scheduleSlotId: true } } } },
+    },
+  });
+
+  const sectionsWithNoSchedule: PreflightSection[] = sections
+    .filter((s) => s.classes.every((c) => c.scheduleSlots.length === 0))
+    .map((s) => ({
+      sectionId: s.sectionId,
+      sectionName: s.sectionName,
+      gradeLevelName: s.gradeLevel.levelName,
+    }));
+
+  const totalStudentsToEnroll = await prisma.studentGradeLevelHistory.count({
+    where: { academicYearId: id, status: 'InProgress' },
+  });
+
+  return {
+    sectionsWithNoSchedule,
+    totalSectionsToEnroll: sections.length,
+    totalStudentsToEnroll,
+  };
+}
+
 export async function activate(id: number) {
   return prisma.$transaction(async (tx) => {
     const year = await tx.academicYear.findUnique({ where: { academicYearId: id } });
@@ -145,12 +188,57 @@ export async function activate(id: number) {
     if (year.status !== AcademicYearStatus.Planned) throw makeError('This academic year cannot be activated', 400);
     const activeYear = await tx.academicYear.findFirst({ where: { status: AcademicYearStatus.Active } });
     if (activeYear) throw makeError('Complete the current active year before activating a new one', 409);
+
     await tx.academicYear.updateMany({ data: { isCurrent: false } });
-    return tx.academicYear.update({
+    const updated = await tx.academicYear.update({
       where: { academicYearId: id },
       data: { status: AcademicYearStatus.Active, isCurrent: true },
       select: listSelect,
     });
+
+    // Enrollment batch: for each section → term → class → InProgress student → upsert Enrollment
+    const sections = await tx.section.findMany({
+      where: { academicYearId: id },
+      include: {
+        studentHistories: {
+          where: { status: 'InProgress', academicYearId: id },
+          select: { studentId: true },
+        },
+        classes: { select: { classId: true, academicYearId: true } },
+      },
+    });
+
+    const today = new Date();
+
+    for (const section of sections) {
+      for (const cls of section.classes) {
+        if (cls.academicYearId !== id) continue;
+        for (const { studentId } of section.studentHistories) {
+          await tx.enrollment.upsert({
+            where: { studentId_classId: { studentId, classId: cls.classId } },
+            create: { studentId, classId: cls.classId, enrollmentDate: today, status: 'Enrolled' },
+            update: { status: 'Enrolled', enrollmentDate: today },
+          });
+        }
+      }
+    }
+
+    // Collect all affected class IDs
+    const affectedClassIds = new Set<number>();
+    for (const section of sections) {
+      for (const cls of section.classes) {
+        if (cls.academicYearId !== id) continue;
+        affectedClassIds.add(cls.classId);
+      }
+    }
+
+    // Update currentEnrollment counts with live count (accurate across multi-section classes)
+    for (const classId of affectedClassIds) {
+      const count = await tx.enrollment.count({ where: { classId, status: 'Enrolled' } });
+      await tx.class.update({ where: { classId }, data: { currentEnrollment: count } });
+    }
+
+    return updated;
   });
 }
 

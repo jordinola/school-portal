@@ -14,7 +14,9 @@ router.get('/:id', authenticate, academicYearController.getById);
 router.post('/', authenticate, authorize('Administrator'), academicYearController.createAcademicYear);
 router.put('/:id', authenticate, authorize('Administrator'), academicYearController.updateAcademicYear);
 router.delete('/:id', authenticate, authorize('Administrator'), academicYearController.deleteAcademicYear);
-router.patch('/:id/activate', authenticate, authorize('Administrator'), academicYearController.activateAcademicYear);
+// IMPORTANT: /activate/preflight must come before /:id/activate to avoid route conflicts
+router.get('/:id/activate/preflight', authenticate, authorize('Administrator'), academicYearController.getActivatePreflight);
+router.post('/:id/activate', authenticate, authorize('Administrator'), academicYearController.activateAcademicYear);
 
 // Nested term routes
 router.get('/:id/terms', authenticate, academicYearController.getTermsByYear);

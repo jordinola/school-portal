@@ -1,0 +1,15 @@
+{
+  "tabLabel": "School Levels",
+  "name": "Name",
+  "description": "Description",
+  "recessStartTime": "Recess Start",
+  "recessEndTime": "Recess End",
+  "recess2Label": "Second recess (optional)",
+  "recess2StartTime": "Second recess start",
+  "recess2EndTime": "Second recess end",
+  "recessNone": "No recess configured",
+  "save": "Save",
+  "saving": "Saving...",
+  "saveSuccess": "School level saved",
+  "saveError": "Failed to save school level"
+}

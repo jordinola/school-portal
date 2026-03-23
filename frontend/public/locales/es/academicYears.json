@@ -1,0 +1,13 @@
+{
+  "activateModal": {
+    "title": "Activar Año Académico",
+    "scheduleWarningHeading": "Advertencias de horario",
+    "scheduleWarningBody": "Las siguientes secciones no tienen horario configurado. Los alumnos serán matriculados pero no tendrán horario. Puedes configurar horarios desde el Constructor.",
+    "enrollmentNotice": "Al activar este año se matricularán automáticamente todos los alumnos asignados a una sección en sus clases para todos los períodos.",
+    "totalSections": "{{count}} sección(es) a matricular",
+    "totalStudents": "{{count}} alumno(s) a matricular",
+    "proceed": "Proceder",
+    "cancel": "Cancelar",
+    "loading": "Verificando..."
+  }
+}

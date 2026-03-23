@@ -1,0 +1,11 @@
+{
+  "syncEnrollments": "Sincronizar Matrículas",
+  "syncModal": {
+    "title": "Sincronizar Matrículas",
+    "body": "Se agregarán los nuevos alumnos y se marcarán como Dados de Baja los que se fueron. No se afectarán calificaciones ni asistencia existentes.",
+    "confirm": "Sincronizar",
+    "cancel": "Cancelar"
+  },
+  "syncSuccess": "Matrículas sincronizadas correctamente",
+  "syncError": "Error al sincronizar matrículas"
+}

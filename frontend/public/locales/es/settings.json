@@ -25,5 +25,6 @@
   "firstName": "Nombre",
   "lastName": "Apellido",
   "email": "Correo electrónico",
-  "phone": "Teléfono"
+  "phone": "Teléfono",
+  "schoolLevels": "Niveles Escolares"
 }

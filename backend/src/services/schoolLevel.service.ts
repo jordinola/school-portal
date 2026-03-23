@@ -3,6 +3,10 @@ import { prisma } from '../lib/prisma';
 export interface UpdateSchoolLevelInput {
   name?: string;
   description?: string;
+  recessStartTime?: string | null;
+  recessEndTime?: string | null;
+  recess2StartTime?: string | null;
+  recess2EndTime?: string | null;
 }
 
 const schoolLevelInclude = {
@@ -29,7 +33,14 @@ export async function findById(id: number) {
 export async function update(id: number, data: UpdateSchoolLevelInput) {
   return prisma.schoolLevel.update({
     where: { schoolLevelId: id },
-    data: { name: data.name, description: data.description },
+    data: {
+      name: data.name,
+      description: data.description,
+      recessStartTime: data.recessStartTime,
+      recessEndTime: data.recessEndTime,
+      recess2StartTime: data.recess2StartTime,
+      recess2EndTime: data.recess2EndTime,
+    },
     include: schoolLevelInclude,
   });
 }

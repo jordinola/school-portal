@@ -35,6 +35,6 @@ export interface TranscriptEntry {
   class: {
     className: string;
     course: { courseCode: string; courseName: string; credits: number };
-    term: { termName: string };
+    academicYear: { yearName: string };
   };
 }

@@ -1,42 +1,39 @@
 import { prisma } from '../lib/prisma';
 
+function makeError(message: string, statusCode: number): Error {
+  const err = new Error(message) as Error & { statusCode: number };
+  err.statusCode = statusCode;
+  return err;
+}
+
 export interface CreateClassInput {
   courseId: number;
-  termId: number;
+  academicYearId: number;
   teacherId: number;
   className: string;
-  sectionId?: number;
-  section?: string;
-  roomNumber?: string;
-  scheduleDays?: string;
-  startTime?: string;
-  endTime?: string;
+  sectionId: number;
   maxCapacity?: number;
 }
 
 export interface UpdateClassInput {
   courseId?: number;
-  termId?: number;
+  academicYearId?: number;
   teacherId?: number;
   className?: string;
   sectionId?: number;
-  section?: string;
-  roomNumber?: string;
-  scheduleDays?: string;
-  startTime?: string;
-  endTime?: string;
   maxCapacity?: number;
 }
 
 export interface ClassFilters {
-  termId?: number;
+  academicYearId?: number;
   teacherId?: number;
   courseId?: number;
+  sectionId?: number;
 }
 
 const classInclude = {
   course: true,
-  term: { include: { academicYear: true } },
+  academicYear: true,
   teacher: {
     include: {
       user: {
@@ -52,15 +49,22 @@ const classInclude = {
   section: {
     include: { gradeLevel: { include: { schoolLevel: true } } },
   },
+  scheduleSlots: true,
   _count: { select: { enrollments: true } },
 } as const;
 
 export async function findAll(filters?: ClassFilters) {
-  const where: { termId?: number; teacherId?: number; courseId?: number } = {};
+  const where: {
+    academicYearId?: number;
+    teacherId?: number;
+    courseId?: number;
+    sectionId?: number;
+  } = {};
 
-  if (filters?.termId) where.termId = filters.termId;
+  if (filters?.academicYearId) where.academicYearId = filters.academicYearId;
   if (filters?.teacherId) where.teacherId = filters.teacherId;
   if (filters?.courseId) where.courseId = filters.courseId;
+  if (filters?.sectionId) where.sectionId = filters.sectionId;
 
   return prisma.class.findMany({ where, include: classInclude });
 }
@@ -77,7 +81,7 @@ export async function findByTeacher(teacherId: number) {
     where: { teacherId },
     include: {
       course: true,
-      term: true,
+      academicYear: true,
     },
   });
 }
@@ -108,14 +112,10 @@ export async function create(data: CreateClassInput) {
   return prisma.class.create({
     data: {
       courseId: data.courseId,
-      termId: data.termId,
+      academicYearId: data.academicYearId,
       teacherId: data.teacherId,
       className: data.className,
-      sectionId: data.sectionId ?? null,
-      roomNumber: data.roomNumber,
-      scheduleDays: data.scheduleDays,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      sectionId: data.sectionId,
       maxCapacity: data.maxCapacity,
       currentEnrollment: 0,
     },
@@ -128,14 +128,10 @@ export async function update(id: number, data: UpdateClassInput) {
     where: { classId: id },
     data: {
       courseId: data.courseId,
-      termId: data.termId,
+      academicYearId: data.academicYearId,
       teacherId: data.teacherId,
       className: data.className,
-      sectionId: data.sectionId ?? null,
-      roomNumber: data.roomNumber,
-      scheduleDays: data.scheduleDays,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      sectionId: data.sectionId,
       maxCapacity: data.maxCapacity,
     },
     include: classInclude,
@@ -143,5 +139,16 @@ export async function update(id: number, data: UpdateClassInput) {
 }
 
 export async function remove(id: number) {
+  const cls = await prisma.class.findUnique({ where: { classId: id } });
+  if (!cls) throw makeError('Class not found', 404);
+
+  const enrollmentCount = await prisma.enrollment.count({ where: { classId: id } });
+  if (enrollmentCount > 0) {
+    throw makeError(
+      `Cannot delete class: ${enrollmentCount} enrollment record(s) exist.`,
+      422
+    );
+  }
+
   return prisma.class.delete({ where: { classId: id } });
 }

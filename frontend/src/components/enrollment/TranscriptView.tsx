@@ -113,7 +113,7 @@ export function TranscriptView({ entries }: TranscriptViewProps) {
                 <td className="px-4 py-3 text-text-secondary">{entry.class.className}</td>
 
                 {/* Term */}
-                <td className="px-4 py-3 text-text-muted">{entry.class.term.termName}</td>
+                <td className="px-4 py-3 text-text-muted">{entry.class.academicYear.yearName}</td>
 
                 {/* Credits */}
                 <td className="px-4 py-3 text-text-secondary">

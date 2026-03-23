@@ -214,4 +214,54 @@ describe('Section Service', () => {
       await expect(sectionService.unassignStudent(2, 5)).rejects.toMatchObject({ statusCode: 404 });
     });
   });
+
+  describe('syncEnrollments', () => {
+    it('should return 404 when section not found', async () => {
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue(null);
+
+      await expect(sectionService.syncEnrollments(1)).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it('should upsert enrolled status for InProgress students', async () => {
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue({
+        sectionId: 1,
+        academicYearId: 1,
+        classes: [{ classId: 100 }],
+      });
+      (prisma.studentGradeLevelHistory.findMany as jest.Mock).mockResolvedValue([
+        { studentId: 10, status: 'InProgress' },
+      ]);
+      (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) => fn(prisma));
+      (prisma.enrollment.upsert as jest.Mock).mockResolvedValue({});
+      (prisma.enrollment.count as jest.Mock).mockResolvedValue(1);
+      (prisma.class.update as jest.Mock).mockResolvedValue({});
+
+      const result = await sectionService.syncEnrollments(1);
+
+      expect(prisma.enrollment.upsert).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({ synced: 1, classesUpdated: 1 });
+    });
+
+    it('should updateMany to Dropped for non-InProgress students', async () => {
+      (prisma.section.findUnique as jest.Mock).mockResolvedValue({
+        sectionId: 1,
+        academicYearId: 1,
+        classes: [{ classId: 100 }],
+      });
+      (prisma.studentGradeLevelHistory.findMany as jest.Mock).mockResolvedValue([
+        { studentId: 10, status: 'Completed' },
+      ]);
+      (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) => fn(prisma));
+      (prisma.enrollment.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
+      (prisma.enrollment.count as jest.Mock).mockResolvedValue(0);
+      (prisma.class.update as jest.Mock).mockResolvedValue({});
+
+      const result = await sectionService.syncEnrollments(1);
+
+      expect(prisma.enrollment.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status: 'Dropped' } })
+      );
+      expect(result).toMatchObject({ synced: 1, classesUpdated: 1 });
+    });
+  });
 });

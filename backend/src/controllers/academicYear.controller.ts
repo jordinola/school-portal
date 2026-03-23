@@ -67,6 +67,14 @@ export async function deleteAcademicYear(req: Request, res: Response, next: Next
   }
 }
 
+export async function getActivatePreflight(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const id = parseInt(req.params['id'] as string, 10);
+    const data = await academicYearService.activatePreflight(id);
+    res.json({ data });
+  } catch (error: unknown) { next(error); }
+}
+
 export async function activateAcademicYear(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);

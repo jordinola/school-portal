@@ -18,10 +18,26 @@ export interface TeacherClass {
   maxCapacity?: number;
   currentEnrollment?: number;
   course: { courseName: string; courseCode: string };
-  term: { termName: string; isCurrent?: boolean };
+  academicYear: { yearName: string; isCurrent?: boolean };
   section?: {
     sectionName: string;
     gradeLevel: { levelName: string };
+  };
+}
+
+export interface TeacherScheduleSlot {
+  scheduleSlotId: number;
+  classId: number;
+  dayOfWeek: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
+  startTime: string;
+  endTime: string;
+  roomNumber: string | null;
+  class: {
+    classId: number;
+    className: string;
+    course: { courseId: number; courseName: string; courseCode: string };
+    teacher: { teacherId: number; user: { firstName: string; lastName: string } };
+    section: { sectionName: string; gradeLevel: { levelName: string } };
   };
 }
 

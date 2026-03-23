@@ -28,7 +28,7 @@ export interface StudentEnrollment {
     classId: number;
     className: string;
     course: { courseId: number; courseName: string; courseCode: string };
-    term: { termName: string; isCurrent?: boolean };
+    academicYear: { yearName: string; isCurrent?: boolean };
     teacher?: { user: { firstName: string; lastName: string } };
   };
 }
@@ -93,7 +93,7 @@ export interface ReportCard {
   class: {
     className: string;
     course: { courseName: string; courseCode: string };
-    term: { termName: string };
+    academicYear: { yearName: string };
   };
 }
 

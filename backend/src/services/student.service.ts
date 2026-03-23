@@ -118,7 +118,7 @@ export async function findById(studentId: number) {
       },
       enrollments: {
         where: { status: 'Enrolled' },
-        include: { class: { include: { course: true, term: true } } },
+        include: { class: { include: { course: true, academicYear: true } } },
         take: 5,
       },
     },
@@ -390,12 +390,13 @@ export async function getEnrollments(studentId: number) {
       class: {
         include: {
           course: true,
-          term: true,
+          academicYear: true,
           teacher: {
             include: {
               user: { select: { firstName: true, lastName: true } },
             },
           },
+          scheduleSlots: true,
         },
       },
     },
@@ -408,7 +409,7 @@ export async function getReportCard(studentId: number) {
   const enrollments = await prisma.enrollment.findMany({
     where: { studentId, status: { in: ['Enrolled', 'Completed'] } },
     include: {
-      class: { include: { course: true, term: true } },
+      class: { include: { course: true, academicYear: true } },
       grades: {
         include: {
           assignment: {

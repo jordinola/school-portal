@@ -36,7 +36,7 @@ export function CoursesTable({ rows, variant, subtitle, emptyTitle, emptyDescrip
           <thead className="bg-bg-subtle">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Course</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Term</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Year</th>
               {variant === 'student' && <>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Teacher</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Status</th>

@@ -1,19 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TeacherClass } from '@/types/teacher';
+import ScheduleGrid from '@/app/(dashboard)/schedule/ScheduleGrid';
+import type { ScheduleSlot } from '@/types/scheduleSlot';
+import type { TeacherScheduleSlot } from '@/types/teacher';
 import { EmptyState } from '@/components/common/EmptyState';
 
 interface TeacherScheduleProps {
-  schedule: TeacherClass[];
+  schedule: TeacherScheduleSlot[];
 }
 
-/**
- * Renders a schedule table for a teacher's assigned classes.
- * Each row shows: Days | Start | End | Room | Class | Course.
- */
 export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
   const { t } = useTranslation('teachers');
+  const [selected, setSelected] = useState<TeacherScheduleSlot | null>(null);
 
   if (schedule.length === 0) {
     return (
@@ -24,49 +24,76 @@ export function TeacherSchedule({ schedule }: TeacherScheduleProps) {
     );
   }
 
+  // TeacherScheduleSlot is structurally compatible with ScheduleSlot
+  const slots = schedule as unknown as ScheduleSlot[];
+
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-border-subtle">
-        <thead className="bg-bg-subtle">
-          <tr>
-            {[t('scheduleDay'), t('scheduleStart'), t('scheduleEnd'), t('scheduleRoom'), t('scheduleClass'), t('scheduleCourse')].map((h) => (
-              <th
-                key={h}
-                className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
+    <>
+      <ScheduleGrid
+        slots={slots}
+        recessStart={null}
+        recessEnd={null}
+        readOnly
+        getSlotSubtitle={(slot) => {
+          const ts = slot as unknown as TeacherScheduleSlot;
+          return `${ts.class.section.gradeLevel.levelName} — ${ts.class.section.sectionName}`;
+        }}
+        onSlotClick={(slot) => setSelected(slot as unknown as TeacherScheduleSlot)}
+      />
+
+      {/* Read-only slot info panel */}
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setSelected(null)}>
+          <div
+            className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-800 p-6 shadow-xl space-y-4 text-gray-900 dark:text-gray-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{selected.class.course.courseName}</h2>
+              <button
+                onClick={() => setSelected(null)}
+                className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"
+                aria-label="Close"
               >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border-subtle">
-          {schedule.map((item) => (
-            <tr key={item.classId} className="hover:bg-bg-subtle transition-colors">
-              <td className="px-4 py-3 text-sm text-text-secondary">
-                {item.scheduleDays ?? '—'}
-              </td>
-              <td className="px-4 py-3 text-sm text-text-secondary">
-                {item.startTime ?? '—'}
-              </td>
-              <td className="px-4 py-3 text-sm text-text-secondary">
-                {item.endTime ?? '—'}
-              </td>
-              <td className="px-4 py-3 text-sm text-text-secondary">
-                {item.roomNumber ?? '—'}
-              </td>
-              <td className="px-4 py-3 text-sm font-medium text-text-primary">
-                {item.className}
-              </td>
-              <td className="px-4 py-3">
-                <p className="text-sm font-medium text-text-primary">
-                  {item.course.courseName}
-                </p>
-                <p className="text-xs text-text-muted">{item.course.courseCode}</p>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-500 dark:text-gray-400 -mt-2">{selected.class.course.courseCode}</p>
+
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              <div>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleDay')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.dayOfWeek}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleRoom')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.roomNumber ?? '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleStart')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.startTime}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleEnd')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.endTime}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleClass')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">{selected.class.className}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t('scheduleSection')}</dt>
+                <dd className="mt-0.5 text-gray-900 dark:text-gray-100">
+                  {selected.class.section.gradeLevel.levelName} — {selected.class.section.sectionName}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

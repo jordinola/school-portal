@@ -86,6 +86,7 @@
   "scheduleEnd": "End",
   "scheduleRoom": "Room",
   "scheduleClass": "Class",
+  "scheduleSection": "Section",
   "scheduleCourse": "Course",
   "teacherCreated": "Teacher created successfully",
   "tempPasswordInfo": "Share this temporary password with the teacher. They should change it after their first login.",

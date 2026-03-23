@@ -17,6 +17,7 @@ export const NAMESPACES = [
   'students', 'teachers', 'courses', 'grades',
   'attendance', 'announcements', 'messages',
   'calendar', 'settings', 'materials', 'gradeLevels',
+  'classes',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

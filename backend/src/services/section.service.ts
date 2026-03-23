@@ -174,3 +174,46 @@ export async function unassignStudent(sectionId: number, studentId: number) {
 
   return prisma.studentGradeLevelHistory.delete({ where: { historyId: existing.historyId } });
 }
+
+export async function syncEnrollments(sectionId: number) {
+  // Section has a direct academicYearId column — no need to join the relation
+  const section = await prisma.section.findUnique({
+    where: { sectionId },
+    include: { classes: { select: { classId: true } } },
+  });
+  if (!section) throw makeError('Section not found', 404);
+
+  const histories = await prisma.studentGradeLevelHistory.findMany({
+    where: { sectionId, academicYearId: section.academicYearId },
+  });
+
+  const today = new Date();
+  const affected = new Set<number>();
+
+  await prisma.$transaction(async (tx) => {
+    for (const history of histories) {
+      for (const cls of section.classes) {
+        if (history.status === 'InProgress') {
+          await tx.enrollment.upsert({
+            where: { studentId_classId: { studentId: history.studentId, classId: cls.classId } },
+            create: { studentId: history.studentId, classId: cls.classId, enrollmentDate: today, status: 'Enrolled' },
+            update: { status: 'Enrolled' },
+          });
+        } else {
+          await tx.enrollment.updateMany({
+            where: { studentId: history.studentId, classId: cls.classId, status: 'Enrolled' },
+            data: { status: 'Dropped' },
+          });
+        }
+        affected.add(cls.classId);
+      }
+    }
+
+    for (const classId of affected) {
+      const count = await tx.enrollment.count({ where: { classId, status: 'Enrolled' } });
+      await tx.class.update({ where: { classId }, data: { currentEnrollment: count } });
+    }
+  });
+
+  return { synced: histories.length, classesUpdated: affected.size };
+}

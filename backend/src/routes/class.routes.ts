@@ -2,6 +2,8 @@ import { Router, IRouter } from 'express';
 import * as classController from '../controllers/class.controller';
 import * as materialController from '../controllers/material.controller';
 import * as assignmentController from '../controllers/assignment.controller';
+import * as slotController from '../controllers/scheduleSlot.controller';
+import * as sessionController from '../controllers/classSession.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorize } from '../middleware/authorize';
 
@@ -23,5 +25,20 @@ router.delete('/:id', authenticate, authorize('Administrator'), classController.
 // Class-scoped assignment routes
 router.get('/:classId/assignments', authenticate, assignmentController.getClassAssignments);
 router.post('/:classId/assignments', authenticate, authorize('Teacher', 'Administrator'), assignmentController.create);
+
+// Schedule slot sub-routes
+router.post('/:classId/slots', authenticate, authorize('Administrator'), slotController.createSlot);
+router.put('/:classId/slots/:slotId', authenticate, authorize('Administrator'), slotController.updateSlot);
+router.delete('/:classId/slots/:slotId', authenticate, authorize('Administrator'), slotController.deleteSlot);
+
+// Class session sub-routes
+router.get('/:classId/sessions', authenticate, sessionController.listSessions);
+router.post('/:classId/sessions', authenticate, authorize('Teacher', 'Administrator'), sessionController.createSession);
+router.get('/:classId/sessions/:sessionId', authenticate, sessionController.getSession);
+router.put('/:classId/sessions/:sessionId', authenticate, authorize('Teacher', 'Administrator'), sessionController.updateSession);
+
+// Session attendance
+router.get('/:classId/sessions/:sessionId/attendance', authenticate, sessionController.getSessionAttendance);
+router.put('/:classId/sessions/:sessionId/attendance', authenticate, authorize('Teacher', 'Administrator'), sessionController.bulkUpsertAttendance);
 
 export default router;

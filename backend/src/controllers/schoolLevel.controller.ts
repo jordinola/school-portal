@@ -24,7 +24,7 @@ export async function getById(req: Request, res: Response, next: NextFunction): 
 export async function updateSchoolLevel(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);
-    const data = await schoolLevelService.update(id, req.body as { name?: string; description?: string });
+    const data = await schoolLevelService.update(id, req.body as schoolLevelService.UpdateSchoolLevelInput);
     res.json({ data });
   } catch (err) {
     next(err);
