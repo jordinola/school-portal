@@ -115,7 +115,7 @@ export default function ClassPage() {
         {/* Right: session detail */}
         <div className="flex-1 overflow-hidden">
           {selectedSession ? (
-            <SessionDetail classId={classId} session={selectedSession} />
+            <SessionDetail classId={classId} session={selectedSession} onSaved={loadSessions} />
           ) : (
             <div className="flex items-center justify-center h-full text-gray-400 text-sm">
               {t('noSessions')}

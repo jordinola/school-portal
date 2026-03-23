@@ -11,9 +11,10 @@ import type { ClassSession, ClassSessionDetail } from '@/types/classSession';
 interface Props {
   classId: number;
   session: ClassSession;
+  onSaved?: () => void;
 }
 
-export default function SessionDetail({ classId, session }: Props) {
+export default function SessionDetail({ classId, session, onSaved }: Props) {
   const { t } = useTranslation('classes');
   const [detail, setDetail] = useState<ClassSessionDetail | null>(null);
   const [topic, setTopic] = useState(session.topic ?? '');
@@ -37,6 +38,7 @@ export default function SessionDetail({ classId, session }: Props) {
         topic: topic || null,
         notes: notes || null,
       });
+      onSaved?.();
     } catch {
       setSaveError(t('saveError'));
     } finally {
