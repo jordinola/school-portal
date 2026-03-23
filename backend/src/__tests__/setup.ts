@@ -159,6 +159,10 @@ jest.mock('../lib/prisma', () => ({
     },
     grade: {
       findMany: jest.fn(),
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
     },
     schoolLevel: {
       findMany: jest.fn(),

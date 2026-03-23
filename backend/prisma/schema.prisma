@@ -606,7 +606,7 @@ model Grade {
   gradeId        Int       @id @default(autoincrement()) @map("grade_id")
   enrollmentId   Int       @map("enrollment_id")
   assignmentId   Int       @map("assignment_id")
-  pointsEarned   Decimal?  @map("points_earned") @db.Decimal(6, 2)
+  score          String?   @map("score")
   submissionDate DateTime? @map("submission_date")
   gradedDate     DateTime? @map("graded_date")
   feedback       String?   @map("feedback") @db.Text
