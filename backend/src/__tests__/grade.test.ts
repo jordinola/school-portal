@@ -48,7 +48,7 @@ describe('Grade Routes', () => {
     });
   });
 
-  describe.skip('POST /api/grades — happy paths (enabled in Task 2)', () => {
+  describe('POST /api/grades — happy paths (enabled in Task 2)', () => {
     it('should create a grade with score "AD" and return 201', async () => {
       authenticateAs('Teacher');
       (mockPrisma.grade.findFirst as jest.Mock).mockResolvedValue(null);
@@ -87,7 +87,7 @@ describe('Grade Routes', () => {
     });
   });
 
-  describe.skip('PUT /api/grades/:gradeId (enabled in Task 2)', () => {
+  describe('PUT /api/grades/:gradeId (enabled in Task 2)', () => {
     it('should return 401 when no token is provided', async () => {
       const res = await request(app).put('/api/grades/1').send({ score: 'A' });
       expect(res.status).toBe(401);

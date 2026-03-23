@@ -422,30 +422,11 @@ export async function getReportCard(studentId: number) {
 
   return enrollments.map((e) => {
     const grades = e.grades;
-    let totalWeighted = 0;
-    let totalWeight = 0;
-    for (const g of grades) {
-      if (g.pointsEarned !== null) {
-        const w = Number(g.assignment.weightPercentage ?? 0);
-        const pct = (Number(g.pointsEarned) / Number(g.assignment.totalPoints)) * 100;
-        totalWeighted += pct * w;
-        totalWeight += w;
-      }
-    }
-    const finalPct =
-      totalWeight > 0 ? Math.round((totalWeighted / totalWeight) * 100) / 100 : null;
-    const letterGrade =
-      finalPct === null
-        ? null
-        : finalPct >= 90
-          ? 'A'
-          : finalPct >= 80
-            ? 'B'
-            : finalPct >= 70
-              ? 'C'
-              : finalPct >= 60
-                ? 'D'
-                : 'F';
+    // TODO(score-migration): weight-based arithmetic deferred
+    // pointsEarned has been replaced by score (String). Final grade calculation
+    // will be reimplemented once the scoring strategy is defined.
+    const finalPct: number | null = null;
+    const letterGrade: string | null = null;
 
     return {
       enrollmentId: e.enrollmentId,

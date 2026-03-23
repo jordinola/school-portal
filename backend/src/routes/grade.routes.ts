@@ -12,5 +12,6 @@ router.get('/class/:classId', authenticate, gradeController.getClassGrades);
 router.get('/final/:enrollmentId', authenticate, gradeController.getFinalGrade);
 
 router.post('/', authenticate, authorize('Teacher', 'Administrator'), gradeController.gradeAssignment);
+router.put('/:gradeId', authenticate, authorize('Teacher', 'Administrator'), gradeController.updateGrade);
 
 export default router;
