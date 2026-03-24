@@ -28,10 +28,18 @@ export interface SessionAssignment {
 export interface SessionMaterial {
   materialId: number;
   title: string;
-  materialType: string;
+  materialType: 'BookPages' | 'Presentation' | 'Link' | 'PDF' | 'Document' | string;
   fileUrl: string | null;
   externalUrl: string | null;
+  notes: string | null;        // new: book page reference text
   createdAt: string;
+}
+
+export interface AddSessionMaterialForm {
+  type: 'BookPages' | 'Presentation' | 'Link';
+  title: string;
+  notes?: string;
+  externalUrl?: string;
 }
 
 export interface AttendanceRosterEntry {
