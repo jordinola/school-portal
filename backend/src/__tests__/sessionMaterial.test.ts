@@ -11,7 +11,7 @@ jest.mock('../lib/storage', () => ({
 
 const mockSession = {
   classSessionId: 1,
-  scheduleSlot: { classId: 1, class: { className: 'Math 101' } },
+  scheduleSlot: { class: { classId: 1, className: 'Math 101' } },
   date: new Date('2026-03-24'),
 };
 
@@ -96,7 +96,7 @@ describe('Session Material Service', () => {
     });
 
     it('rejects with 422 when session belongs to different class', async () => {
-      (prisma.classSession.findUnique as jest.Mock).mockResolvedValue({ ...mockSession, scheduleSlot: { classId: 999, class: { className: 'Other' } } });
+      (prisma.classSession.findUnique as jest.Mock).mockResolvedValue({ ...mockSession, scheduleSlot: { class: { classId: 999, className: 'Other' } } });
       await expect(
         service.createSessionMaterial(1, 1, { type: 'Link', title: 'x', externalUrl: 'https://x.com', uploadedBy: 1 })
       ).rejects.toMatchObject({ statusCode: 422 });

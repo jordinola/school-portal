@@ -138,8 +138,8 @@ export async function createSessionMaterial(
 
   if (!session) throw makeError('Session not found', 404);
 
-  const slot = session.scheduleSlot as unknown as { classId: number; class: { className: string } };
-  if (slot.classId !== classId) throw makeError('Session does not belong to this class', 422);
+  const sessionClass = session.scheduleSlot.class;
+  if (sessionClass.classId !== classId) throw makeError('Session does not belong to this class', 422);
 
   let fileUrl: string | null = null;
   const externalUrl: string | null = input.externalUrl ?? null;
@@ -149,7 +149,7 @@ export async function createSessionMaterial(
     if (!file) throw makeError('File is required for Presentation type', 400);
     const storage = getStorageService();
     fileUrl = await storage.upload(file, {
-      className: slot.class.className,
+      className: sessionClass.className,
       sessionDate: session.date.toISOString().slice(0, 10),
     });
   }
