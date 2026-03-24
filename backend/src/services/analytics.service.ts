@@ -63,6 +63,7 @@ export interface StudentDashboard {
     present: number;
     absent: number;
     late: number;
+    total: number;
     attendanceRate: number;
   };
   recentGrades: Array<{
@@ -306,7 +307,7 @@ export async function getStudentDashboard(studentId: number): Promise<StudentDas
 
   return {
     enrollments: enrollmentsResult,
-    attendanceSummary: { present, absent, late, attendanceRate },
+    attendanceSummary: { present, absent, late, total: totalAttendance, attendanceRate },
     recentGrades,
   };
 }
