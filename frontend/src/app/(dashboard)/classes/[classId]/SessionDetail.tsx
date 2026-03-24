@@ -117,6 +117,7 @@ export default function SessionDetail({ classId, session, onSaved }: Props) {
               apiClient
                 .get<{ data: ClassSessionDetail }>(`/api/classes/${classId}/sessions/${session.classSessionId}`)
                 .then((res) => setDetail(res.data.data))
+                .catch(() => {/* re-fetch failed silently — session detail may be stale */})
             }
           />
         </>

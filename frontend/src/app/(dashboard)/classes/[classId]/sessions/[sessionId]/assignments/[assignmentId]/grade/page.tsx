@@ -36,6 +36,8 @@ function LetterGradeInput({
         <button
           key={grade}
           type="button"
+          aria-pressed={value === grade}
+          aria-label={`Grade ${grade}`}
           onClick={() => onChange(grade)}
           className={[
             'rounded px-2.5 py-1 text-xs font-semibold border transition-colors',
@@ -307,6 +309,7 @@ export default function AssignmentGradePage() {
                     <td className="px-4 py-3">
                       <textarea
                         rows={1}
+                        aria-label={`${t('gradePage.feedback')} — ${row.studentName}`}
                         value={row.feedback}
                         placeholder={t('gradePage.feedbackPlaceholder')}
                         onChange={(e) => updateRow(row.enrollmentId, 'feedback', e.target.value)}

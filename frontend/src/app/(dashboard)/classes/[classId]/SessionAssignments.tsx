@@ -109,10 +109,11 @@ export default function SessionAssignments({
         >
           {/* Assignment type */}
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">
+            <label htmlFor="sa-type" className="block text-xs font-semibold text-gray-600 mb-1">
               {t('assignmentType')}
             </label>
             <select
+              id="sa-type"
               {...register('assignmentType')}
               className="w-full rounded border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
@@ -130,10 +131,11 @@ export default function SessionAssignments({
 
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">
+            <label htmlFor="sa-title" className="block text-xs font-semibold text-gray-600 mb-1">
               {t('assignmentTitle')}
             </label>
             <input
+              id="sa-title"
               type="text"
               {...register('title')}
               placeholder={t('assignmentTitlePlaceholder')}
@@ -146,10 +148,11 @@ export default function SessionAssignments({
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">
+            <label htmlFor="sa-description" className="block text-xs font-semibold text-gray-600 mb-1">
               {t('assignmentDescription')}
             </label>
             <textarea
+              id="sa-description"
               {...register('description')}
               rows={2}
               placeholder={t('assignmentDescriptionPlaceholder')}
@@ -162,10 +165,11 @@ export default function SessionAssignments({
 
           {/* Link (optional) */}
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">
+            <label htmlFor="sa-link" className="block text-xs font-semibold text-gray-600 mb-1">
               {t('assignmentLink')}
             </label>
             <input
+              id="sa-link"
               type="url"
               {...register('link')}
               placeholder={t('assignmentLinkPlaceholder')}
@@ -179,10 +183,11 @@ export default function SessionAssignments({
           {/* Due date — shown only for Homework / Project / Presentation */}
           {showDueDate && (
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">
+              <label htmlFor="sa-due-date" className="block text-xs font-semibold text-gray-600 mb-1">
                 {t('assignmentDueDate')}
               </label>
               <input
+                id="sa-due-date"
                 type="date"
                 {...register('dueDate')}
                 className="w-full rounded border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
