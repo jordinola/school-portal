@@ -191,7 +191,7 @@ export function StudentDashboard() {
                   <tr key={idx} className="hover:bg-bg-subtle transition-colors">
                     <td className="py-3 pr-4 font-medium text-text-primary">{g.assignmentName}</td>
                     <td className="py-3 pr-4 text-text-muted text-xs">{g.courseName}</td>
-                    <td className="py-3 pr-4 text-right" colSpan={2}>
+                    <td className="py-3 pr-4 text-right">
                       <Badge
                         variant={gradeVariant(g.score)}
                         label={g.score ?? 'N/A'}
