@@ -113,6 +113,7 @@ enum MaterialType {
   Audio
   Image
   Link
+  BookPages
   Other
 }
 
@@ -750,7 +751,9 @@ model CourseMaterial {
   title           String          @map("title") @db.VarChar(200)
   description     String?         @map("description") @db.Text
   materialType    MaterialType    @map("material_type")
-  fileUrl         String          @map("file_url") @db.VarChar(500)
+  fileUrl         String?         @map("file_url") @db.VarChar(500)
+  externalUrl     String?         @map("external_url") @db.VarChar(500)
+  notes           String?         @map("notes") @db.Text
   fileSizeMb      Decimal?        @map("file_size_mb") @db.Decimal(10, 2)
   storageProvider StorageProvider @default(Other) @map("storage_provider")
   thumbnailUrl    String?         @map("thumbnail_url") @db.VarChar(500)
