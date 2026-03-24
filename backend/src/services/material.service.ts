@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { MaterialType, StorageProvider } from '@prisma/client';
+import { getStorageService } from '../lib/storage';
 
 export interface CreateMaterialInput {
   classId?: number;
@@ -107,4 +108,80 @@ export async function logAccess(
       userAgent: metadata?.userAgent,
     },
   });
+}
+
+interface AppError extends Error { statusCode: number }
+function makeError(message: string, statusCode: number): AppError {
+  const err = new Error(message) as AppError;
+  err.statusCode = statusCode;
+  return err;
+}
+
+export interface CreateSessionMaterialInput {
+  type: 'BookPages' | 'Presentation' | 'Link';
+  title: string;
+  notes?: string;       // BookPages
+  externalUrl?: string; // Link
+  uploadedBy: number;
+}
+
+export async function createSessionMaterial(
+  classId: number,
+  sessionId: number,
+  input: CreateSessionMaterialInput,
+  file?: Express.Multer.File
+) {
+  const session = await prisma.classSession.findUnique({
+    where: { classSessionId: sessionId },
+    include: { scheduleSlot: { include: { class: { select: { classId: true, className: true } } } } },
+  });
+
+  if (!session) throw makeError('Session not found', 404);
+
+  const slot = session.scheduleSlot as unknown as { classId: number; class: { className: string } };
+  if (slot.classId !== classId) throw makeError('Session does not belong to this class', 422);
+
+  let fileUrl: string | null = null;
+  const externalUrl: string | null = input.externalUrl ?? null;
+  const notes: string | null = input.notes ?? null;
+
+  if (input.type === 'Presentation') {
+    if (!file) throw makeError('File is required for Presentation type', 400);
+    const storage = getStorageService();
+    fileUrl = await storage.upload(file, {
+      className: slot.class.className,
+      sessionDate: session.date.toISOString().slice(0, 10),
+    });
+  }
+
+  const created = await prisma.courseMaterial.create({
+    data: {
+      classSessionId: sessionId,
+      title: input.title,
+      materialType: input.type as MaterialType,
+      fileUrl,
+      externalUrl,
+      notes,
+      uploadedBy: input.uploadedBy,
+      status: 'Active',
+      storageProvider: fileUrl ? StorageProvider.Local : StorageProvider.Other,
+    },
+  });
+
+  return { ...created, fileUrl };
+}
+
+export async function deleteSessionMaterial(materialId: number, sessionId: number) {
+  const material = await prisma.courseMaterial.findUnique({ where: { materialId } });
+  if (!material) throw makeError('Material not found', 404);
+
+  await prisma.courseMaterial.update({
+    where: { materialId },
+    data: { status: 'Archived' },
+  });
+
+  if (material.fileUrl) {
+    const storage = getStorageService();
+    await storage.delete(material.fileUrl).catch(() => {/* non-blocking */});
+  }
 }
