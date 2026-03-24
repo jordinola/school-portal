@@ -72,17 +72,17 @@ export interface StudentEnrollmentSummary {
 }
 
 export interface StudentAttendanceSummary {
-  presentCount: number;
-  absentCount: number;
-  lateCount: number;
+  present: number;
+  absent: number;
+  late: number;
   attendanceRate: number;
+  total: number;
 }
 
 export interface StudentRecentGrade {
   assignmentName: string;
   courseName: string;
-  grade: number;
-  letterGrade: string;
+  score: string | null;
   gradedAt: string;
 }
 

@@ -14,17 +14,25 @@ import type { StudentDashboard as StudentDashboardData } from '@/types/analytics
 // ---------------------------------------------------------------------------
 
 /**
- * Maps a letter grade to a Badge variant for visual distinction.
+ * Maps a score to a Badge variant for visual distinction.
  */
 function gradeVariant(
-  letterGrade: string | null
+  score: string | null
 ): 'green' | 'blue' | 'yellow' | 'red' | 'gray' {
-  if (!letterGrade) return 'gray';
-  const g = letterGrade.toUpperCase();
-  if (g === 'A') return 'green';
-  if (g === 'B') return 'blue';
-  if (g === 'C') return 'yellow';
-  return 'red';
+  if (!score) return 'gray';
+  const s = score.toUpperCase();
+  if (s === 'AD') return 'green';
+  if (s === 'A') return 'blue';
+  if (s === 'B') return 'yellow';
+  if (s === 'C') return 'yellow'; // map C to yellow (nearest available)
+  const num = parseFloat(s);
+  if (!isNaN(num)) {
+    if (num >= 17) return 'green';
+    if (num >= 13) return 'blue';
+    if (num >= 11) return 'yellow';
+    return 'red';
+  }
+  return 'gray';
 }
 
 // ---------------------------------------------------------------------------
@@ -95,17 +103,17 @@ export function StudentDashboard() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <StatCard
             title={t('present')}
-            value={attendanceSummary.presentCount}
+            value={attendanceSummary.present}
             color="green"
           />
           <StatCard
             title={t('absent')}
-            value={attendanceSummary.absentCount}
+            value={attendanceSummary.absent}
             color="red"
           />
           <StatCard
             title={t('late')}
-            value={attendanceSummary.lateCount}
+            value={attendanceSummary.late}
             color="orange"
           />
           <StatCard
@@ -173,9 +181,6 @@ export function StudentDashboard() {
                   <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     {t('score')}
                   </th>
-                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    {t('grade')}
-                  </th>
                   <th className="pb-3 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
                     {t('date')}
                   </th>
@@ -186,13 +191,10 @@ export function StudentDashboard() {
                   <tr key={idx} className="hover:bg-bg-subtle transition-colors">
                     <td className="py-3 pr-4 font-medium text-text-primary">{g.assignmentName}</td>
                     <td className="py-3 pr-4 text-text-muted text-xs">{g.courseName}</td>
-                    <td className="py-3 pr-4 text-right font-semibold text-text-secondary">
-                      {g.grade}
-                    </td>
-                    <td className="py-3 pr-4 text-right">
+                    <td className="py-3 pr-4 text-right" colSpan={2}>
                       <Badge
-                        variant={gradeVariant(g.letterGrade)}
-                        label={g.letterGrade}
+                        variant={gradeVariant(g.score)}
+                        label={g.score ?? 'N/A'}
                       />
                     </td>
                     <td className="py-3 text-right text-text-muted text-xs">
