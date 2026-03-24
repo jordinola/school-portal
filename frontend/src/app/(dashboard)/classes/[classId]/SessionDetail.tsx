@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/axios';
 import AttendanceRosterComponent from './AttendanceRoster';
-import SessionHomework from './SessionHomework';
+import SessionAssignments from './SessionAssignments';
 import SessionMaterials from './SessionMaterials';
 import type { ClassSession, ClassSessionDetail } from '@/types/classSession';
 
@@ -109,10 +109,15 @@ export default function SessionDetail({ classId, session, onSaved }: Props) {
       {detail && (
         <>
           <hr className="border-gray-200" />
-          <SessionHomework
+          <SessionAssignments
             assignments={detail.assignments}
             classId={classId}
             sessionId={session.classSessionId}
+            onAssignmentAdded={() =>
+              apiClient
+                .get<{ data: ClassSessionDetail }>(`/api/classes/${classId}/sessions/${session.classSessionId}`)
+                .then((res) => setDetail(res.data.data))
+            }
           />
         </>
       )}
