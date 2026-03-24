@@ -124,7 +124,7 @@ export function StudentDashboard() {
         academicYear=""
         attendanceRate={attendanceSummary.attendanceRate}
         pendingCount={pendingAssignments.length}
-        attended={attendanceSummary.present}
+        attended={attendanceSummary.present + attendanceSummary.late}
         total={attendanceSummary.total}
       />
 
