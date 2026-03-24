@@ -56,7 +56,7 @@ export function StudentCurrentAssignments({ assignments }: StudentCurrentAssignm
               <Link
                 href={
                   a.classSessionId
-                    ? `/classes/${a.classId}?sessionId=${a.classSessionId}`
+                    ? `/classes/${a.classId}?sessionId=${a.classSessionId}&assignmentId=${a.assignmentId}`
                     : `/classes/${a.classId}`
                 }
                 className="shrink-0 text-xs font-medium text-blue-600 hover:underline"

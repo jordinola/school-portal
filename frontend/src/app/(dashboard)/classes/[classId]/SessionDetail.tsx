@@ -13,9 +13,10 @@ interface Props {
   classId: number;
   session: ClassSession;
   onSaved?: () => void;
+  initialAssignmentId?: number;
 }
 
-export default function SessionDetail({ classId, session, onSaved }: Props) {
+export default function SessionDetail({ classId, session, onSaved, initialAssignmentId }: Props) {
   const { t } = useTranslation('classes');
   const { user } = useAuthStore();
   const isStudent = user?.roles?.includes('Student') ?? false;
@@ -145,6 +146,7 @@ export default function SessionDetail({ classId, session, onSaved }: Props) {
             assignments={detail.assignments}
             classId={classId}
             sessionId={session.classSessionId}
+            initialAssignmentId={initialAssignmentId}
             onAssignmentAdded={() =>
               apiClient
                 .get<{ data: ClassSessionDetail }>(`/api/classes/${classId}/sessions/${session.classSessionId}`)

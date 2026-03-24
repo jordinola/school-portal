@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -45,6 +45,7 @@ interface Props {
   assignments: SessionAssignment[];
   classId: number;
   sessionId: number;
+  initialAssignmentId?: number;
   onAssignmentAdded?: () => void;
 }
 
@@ -52,6 +53,7 @@ export default function SessionAssignments({
   assignments,
   classId,
   sessionId,
+  initialAssignmentId,
   onAssignmentAdded,
 }: Props) {
   const { t } = useTranslation('classes');
@@ -77,6 +79,15 @@ export default function SessionAssignments({
       setViewLoading(false);
     }
   };
+
+  // Auto-open the assignment panel when arriving via a deep-link
+  useEffect(() => {
+    if (!initialAssignmentId || assignments.length === 0) return;
+    const match = assignments.find((a) => a.assignmentId === initialAssignmentId);
+    if (match) handleViewAssignment(initialAssignmentId);
+    // Only run once when the assignments list first becomes available
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialAssignmentId, assignments.length]);
 
   const {
     register,
