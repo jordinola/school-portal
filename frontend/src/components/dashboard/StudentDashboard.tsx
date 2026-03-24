@@ -29,6 +29,7 @@ interface AssignmentItem {
 
 interface CourseItem {
   courseId: number;
+  classId: number;
   courseName: string;
   teacherName: string;
   currentGrade: string | null;

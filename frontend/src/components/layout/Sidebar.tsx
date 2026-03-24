@@ -32,7 +32,6 @@ export default function Sidebar() {
 
   const studentNav = [
     { href: "/", label: t('dashboard'), icon: "⊞" },
-    { href: "/courses", label: t('courses'), icon: "📚" },
     { href: "/classes", label: t('classes'), icon: "🏫" },
     { href: "/schedule", label: t('schedule'), icon: "📅" },
     { href: "/announcements", label: t('announcements'), icon: "📢" },

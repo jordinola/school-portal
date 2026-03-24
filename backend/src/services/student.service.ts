@@ -35,6 +35,7 @@ export interface StudentAssignmentItem {
 
 export interface StudentCourseItem {
   courseId: number;
+  classId: number;
   courseName: string;
   teacherName: string;
   currentGrade: string | null;
@@ -626,6 +627,7 @@ export async function getStudentCourses(userId: number): Promise<StudentCourseIt
 
   return enrollments.map((e) => ({
     courseId: e.class.course.courseId,
+    classId: e.class.classId,
     courseName: e.class.course.courseName,
     teacherName: `${e.class.teacher.user.firstName} ${e.class.teacher.user.lastName}`,
     currentGrade: e.finalGrade ?? null,

@@ -18,6 +18,8 @@
   "deleteBlocked": "Cannot delete: this class has enrolled students.",
   "noClasses": "No classes found for this academic year.",
   "viewSessions": "View sessions",
+  "courseDetail": "Course detail",
+  "schedule": "Schedule",
   "selectGradeLevel": "Select grade level",
   "selectSection": "Select section",
   "selectCourse": "Select course",

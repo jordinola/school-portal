@@ -18,6 +18,8 @@
   "deleteBlocked": "No se puede eliminar: esta clase tiene estudiantes matriculados.",
   "noClasses": "No se encontraron clases para este año académico.",
   "viewSessions": "Ver sesiones",
+  "courseDetail": "Detalle del curso",
+  "schedule": "Horario",
   "selectGradeLevel": "Selecciona un nivel",
   "selectSection": "Selecciona una sección",
   "selectCourse": "Selecciona una materia",

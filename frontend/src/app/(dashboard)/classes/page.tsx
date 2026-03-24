@@ -8,6 +8,162 @@ import { useAuthStore } from '@/store/authStore';
 import ClassModal from './ClassModal';
 import type { ClassRecord } from '@/types/class';
 
+// ---------------------------------------------------------------------------
+// Student card view
+// ---------------------------------------------------------------------------
+
+interface StudentClassCardsProps {
+  classes: StudentClass[];
+  loading: boolean;
+  error: string | null;
+}
+
+function StudentClassCards({ classes, loading, error }: StudentClassCardsProps) {
+  const { t } = useTranslation('classes');
+  const [detailClass, setDetailClass] = useState<StudentClass | null>(null);
+
+  if (loading) return <div className="p-6 py-12 text-center text-gray-400 text-sm">Loading…</div>;
+  if (error) return <div className="p-6 text-sm text-red-500">{error}</div>;
+
+  return (
+    <div className="p-6 space-y-6">
+      <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
+
+      {classes.length === 0 ? (
+        <div className="py-12 text-center text-gray-400 text-sm">{t('noClasses')}</div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {classes.map((sc) => {
+            const scheduleLabel = sc.scheduleSlots
+              .map((s) => `${s.dayOfWeek.slice(0, 3)} ${s.startTime}–${s.endTime}`)
+              .join(', ');
+
+            return (
+              <div
+                key={sc.classId}
+                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm flex flex-col gap-3"
+              >
+                {/* Header */}
+                <div>
+                  <p className="text-sm font-bold text-gray-900 leading-snug">
+                    {sc.course.courseName}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-0.5">{sc.course.courseCode}</p>
+                </div>
+
+                {/* Meta */}
+                <div className="space-y-1 text-xs text-gray-600">
+                  <p>
+                    <span className="font-medium text-gray-700">{t('teacher')}:</span>{' '}
+                    {sc.teacher.user.firstName} {sc.teacher.user.lastName}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-700">{t('gradeLevel')}:</span>{' '}
+                    {sc.section.gradeLevel.levelName} — {sc.section.sectionName}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-700">{t('academicYear')}:</span>{' '}
+                    {sc.academicYear.yearName}
+                  </p>
+                  {scheduleLabel && (
+                    <p>
+                      <span className="font-medium text-gray-700">{t('schedule')}:</span>{' '}
+                      {scheduleLabel}
+                    </p>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="mt-auto flex gap-3 pt-2 border-t border-gray-100">
+                  <button
+                    onClick={() => setDetailClass(sc)}
+                    className="text-xs font-medium text-gray-600 hover:text-gray-900 hover:underline"
+                  >
+                    {t('courseDetail')}
+                  </button>
+                  <Link
+                    href={`/classes/${sc.classId}`}
+                    className="text-xs font-medium text-blue-600 hover:underline"
+                  >
+                    {t('viewSessions')}
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Course detail modal */}
+      {detailClass && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white shadow-xl overflow-hidden">
+            {/* Modal header */}
+            <div className="bg-indigo-700 text-white px-6 py-4">
+              <p className="text-xs font-medium opacity-70">{detailClass.course.courseCode}</p>
+              <h2 className="text-base font-bold mt-0.5">{detailClass.course.courseName}</h2>
+            </div>
+
+            {/* Modal body */}
+            <div className="px-6 py-5 space-y-4">
+              <DetailRow label={t('className')} value={detailClass.className} />
+              <DetailRow
+                label={t('teacher')}
+                value={`${detailClass.teacher.user.firstName} ${detailClass.teacher.user.lastName}`}
+              />
+              <DetailRow
+                label={t('gradeLevel')}
+                value={`${detailClass.section.gradeLevel.levelName} — ${detailClass.section.sectionName}`}
+              />
+              <DetailRow label={t('academicYear')} value={detailClass.academicYear.yearName} />
+              {detailClass.scheduleSlots.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                    {t('schedule')}
+                  </p>
+                  <ul className="space-y-0.5">
+                    {detailClass.scheduleSlots.map((s) => (
+                      <li key={s.scheduleSlotId} className="text-sm text-gray-800">
+                        {s.dayOfWeek} · {s.startTime}–{s.endTime}
+                        {s.roomNumber ? ` · ${s.roomNumber}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Modal footer */}
+            <div className="px-6 pb-5 flex justify-end gap-3">
+              <Link
+                href={`/classes/${detailClass.classId}`}
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                {t('viewSessions')}
+              </Link>
+              <button
+                onClick={() => setDetailClass(null)}
+                className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+              >
+                {t('close')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</p>
+      <p className="text-sm text-gray-800 mt-0.5">{value}</p>
+    </div>
+  );
+}
+
 interface AcademicYear { academicYearId: number; yearName: string; isCurrent: boolean }
 interface GradeLevel { gradeLevelId: number; levelName: string }
 interface Section { sectionId: number; sectionName: string }
@@ -127,53 +283,11 @@ export default function ClassesPage() {
 
   if (isStudent) {
     return (
-      <div className="p-6 space-y-4">
-        <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
-        {studentClassesError && (
-          <p className="text-sm text-red-500">{studentClassesError}</p>
-        )}
-        {studentClassesLoading ? (
-          <div className="py-8 text-center text-gray-400 text-sm">Loading…</div>
-        ) : studentClasses.length === 0 ? (
-          <div className="py-8 text-center text-gray-400 text-sm">{t('noClasses')}</div>
-        ) : (
-          <div className="overflow-x-auto rounded-lg border border-gray-200">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                <tr>
-                  <th className="px-4 py-3">{t('course')}</th>
-                  <th className="px-4 py-3">{t('teacher')}</th>
-                  <th className="px-4 py-3">{t('gradeLevel')}</th>
-                  <th className="px-4 py-3">{t('section')}</th>
-                  <th className="px-4 py-3">{t('className')}</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {studentClasses.map((sc) => (
-                  <tr key={sc.classId} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 font-medium">{sc.course.courseName}</td>
-                    <td className="px-4 py-3 text-gray-600">
-                      {sc.teacher.user.firstName} {sc.teacher.user.lastName}
-                    </td>
-                    <td className="px-4 py-3 text-gray-600">{sc.section.gradeLevel.levelName}</td>
-                    <td className="px-4 py-3 text-gray-600">{sc.section.sectionName}</td>
-                    <td className="px-4 py-3 text-gray-600">{sc.className}</td>
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/classes/${sc.classId}`}
-                        className="text-blue-600 hover:underline text-xs font-medium"
-                      >
-                        {t('viewSessions')}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <StudentClassCards
+        classes={studentClasses}
+        loading={studentClassesLoading}
+        error={studentClassesError}
+      />
     );
   }
 

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 interface CourseItem {
   courseId: number;
+  classId: number;
   courseName: string;
   teacherName: string;
   currentGrade: string | null;
@@ -72,7 +73,7 @@ export function StudentCourseCards({ courses }: StudentCourseCardsProps) {
             </div>
             <p className="text-xs text-gray-500">{c.teacherName}</p>
             <Link
-              href={`/courses/${c.courseId}`}
+              href={`/classes/${c.classId}`}
               className="mt-auto text-xs font-medium text-blue-600 hover:underline"
             >
               {t('go')}

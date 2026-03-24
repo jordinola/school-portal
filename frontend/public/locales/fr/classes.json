@@ -18,6 +18,8 @@
   "deleteBlocked": "Impossible de supprimer : cette classe a des élèves inscrits.",
   "noClasses": "Aucune classe trouvée pour cette année scolaire.",
   "viewSessions": "Voir les séances",
+  "courseDetail": "Détail du cours",
+  "schedule": "Horaire",
   "selectGradeLevel": "Sélectionner un niveau",
   "selectSection": "Sélectionner une section",
   "selectCourse": "Sélectionner une matière",
