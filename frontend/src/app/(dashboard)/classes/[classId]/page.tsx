@@ -117,11 +117,13 @@ export default function ClassPage() {
       )}
 
       {/* Tab navigation */}
-      <div className="flex border-b border-gray-200 bg-white px-4">
+      <div role="tablist" className="flex border-b border-gray-200 bg-white px-4">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.key
@@ -136,7 +138,7 @@ export default function ClassPage() {
 
       {/* Sessions tab */}
       {activeTab === 'sessions' && (
-        <div className="flex flex-1 overflow-hidden">
+        <div role="tabpanel" className="flex flex-1 overflow-hidden">
           {/* Left: session timeline */}
           <div className="w-64 flex-shrink-0 border-r border-gray-200 overflow-hidden flex flex-col">
             {sessionsError ? (
@@ -166,7 +168,7 @@ export default function ClassPage() {
 
       {/* Materials tab */}
       {activeTab === 'materials' && (
-        <div className="flex-1 overflow-y-auto p-6">
+        <div role="tabpanel" className="flex-1 overflow-y-auto p-6">
           <ClassMaterialsTab classId={classId} />
         </div>
       )}
@@ -191,7 +193,7 @@ export default function ClassPage() {
             </div>
             {logError && <p className="text-sm text-red-600">{logError}</p>}
             <div className="flex justify-end gap-3">
-              <button onClick={() => setShowLogModal(false)} className="text-sm text-gray-600 hover:underline">
+              <button type="button" onClick={() => setShowLogModal(false)} className="text-sm text-gray-600 hover:underline">
                 {t('logSessionModal.cancel')}
               </button>
               <button

@@ -16,6 +16,8 @@ const STATUS_BADGE: Record<MaterialDeliveryStatus, string> = {
   Delivered: 'bg-green-100 text-green-700',
 };
 
+const DELIVERY_OPTIONS: MaterialDeliveryStatus[] = ['Pending', 'PartiallyDelivered', 'Delivered'];
+
 // ── Student read-only view ──────────────────────────────────────────────────
 
 function MyMaterialsView({ classId }: { classId: number }) {
@@ -146,8 +148,6 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
       setSavingDelivery(false);
     }
   };
-
-  const DELIVERY_OPTIONS: MaterialDeliveryStatus[] = ['Pending', 'PartiallyDelivered', 'Delivered'];
 
   return (
     <div className="space-y-8">
