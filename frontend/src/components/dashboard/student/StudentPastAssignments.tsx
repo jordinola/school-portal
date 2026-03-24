@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
 interface PastAssignment {
@@ -7,6 +8,8 @@ interface PastAssignment {
   title: string;
   courseName: string;
   score: string | null;
+  classId: number;
+  classSessionId: number | null;
 }
 
 interface StudentPastAssignmentsProps {
@@ -66,6 +69,7 @@ export function StudentPastAssignments({ assignments }: StudentPastAssignmentsPr
               <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 text-right">
                 {t('grade')}
               </th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -82,6 +86,18 @@ export function StudentPastAssignments({ assignments }: StudentPastAssignmentsPr
                       {a.score ?? '—'}
                     </span>
                   </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={
+                        a.classSessionId
+                          ? `/classes/${a.classId}?sessionId=${a.classSessionId}&assignmentId=${a.assignmentId}`
+                          : `/classes/${a.classId}`
+                      }
+                      className="text-xs font-medium text-blue-600 hover:underline"
+                    >
+                      {t('view')}
+                    </Link>
+                  </td>
                 </tr>
               );
             })}
@@ -90,14 +106,7 @@ export function StudentPastAssignments({ assignments }: StudentPastAssignmentsPr
       </div>
       {hasMore && (
         <div className="border-t border-gray-200 px-4 py-2 text-right">
-          <button
-            type="button"
-            className="text-xs font-medium text-blue-600 hover:underline"
-            disabled
-            title="View all — available in Plan 3"
-          >
-            {t('viewAll')}
-          </button>
+          <span className="text-xs text-gray-400">+ {assignments.length - 5} more</span>
         </div>
       )}
     </div>
