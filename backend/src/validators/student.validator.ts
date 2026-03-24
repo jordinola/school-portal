@@ -36,7 +36,7 @@ export const createStudentSchema = z.object({
   profilePictureUrl: z.string().url().optional().or(z.literal('')),
 
   // --- Academic ---
-  studentNumber: z.string().min(1).max(20).optional(), // omit for auto-generation
+  studentNumber: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).max(20).optional()), // omit for auto-generation
   enrollmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   currentGradeLevel: z.string().max(10).optional(), // omit for auto-calculation
   section: z.string().max(10).optional(),
