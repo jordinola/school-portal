@@ -12,10 +12,29 @@ interface AcademicYear { academicYearId: number; yearName: string; isCurrent: bo
 interface GradeLevel { gradeLevelId: number; levelName: string }
 interface Section { sectionId: number; sectionName: string }
 
+interface StudentClass {
+  enrollmentId: number;
+  classId: number;
+  className: string;
+  course: { courseId: number; courseName: string; courseCode: string };
+  teacher: { teacherId: number; user: { firstName: string; lastName: string } };
+  section: { sectionId: number; sectionName: string; gradeLevel: { levelName: string } };
+  academicYear: { academicYearId: number; yearName: string };
+  scheduleSlots: Array<{
+    scheduleSlotId: number;
+    dayOfWeek: string;
+    startTime: string;
+    endTime: string;
+    roomNumber: string | null;
+  }>;
+  currentEnrollment: number;
+}
+
 export default function ClassesPage() {
   const { t } = useTranslation('classes');
   const { user } = useAuthStore();
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
+  const isStudent = user?.roles?.includes('Student') ?? false;
 
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
   const [selectedYearId, setSelectedYearId] = useState<number | null>(null);
@@ -28,6 +47,10 @@ export default function ClassesPage() {
 
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+
+  const [studentClasses, setStudentClasses] = useState<StudentClass[]>([]);
+  const [studentClassesLoading, setStudentClassesLoading] = useState(false);
+  const [studentClassesError, setStudentClassesError] = useState<string | null>(null);
   const [editTarget, setEditTarget] = useState<ClassRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ClassRecord | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -75,6 +98,17 @@ export default function ClassesPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!isStudent) return;
+    setStudentClassesLoading(true);
+    setStudentClassesError(null);
+    apiClient
+      .get<{ data: StudentClass[] }>('/api/students/me/classes')
+      .then((res) => setStudentClasses(res.data.data))
+      .catch(() => setStudentClassesError(t('loadError')))
+      .finally(() => setStudentClassesLoading(false));
+  }, [isStudent, t]);
+
   const handleDelete = useCallback(async (cls: ClassRecord) => {
     setDeleteError(null);
     try {
@@ -90,6 +124,58 @@ export default function ClassesPage() {
       }
     }
   }, [load, t]);
+
+  if (isStudent) {
+    return (
+      <div className="p-6 space-y-4">
+        <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
+        {studentClassesError && (
+          <p className="text-sm text-red-500">{studentClassesError}</p>
+        )}
+        {studentClassesLoading ? (
+          <div className="py-8 text-center text-gray-400 text-sm">Loading…</div>
+        ) : studentClasses.length === 0 ? (
+          <div className="py-8 text-center text-gray-400 text-sm">{t('noClasses')}</div>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-gray-200">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                <tr>
+                  <th className="px-4 py-3">{t('course')}</th>
+                  <th className="px-4 py-3">{t('teacher')}</th>
+                  <th className="px-4 py-3">{t('gradeLevel')}</th>
+                  <th className="px-4 py-3">{t('section')}</th>
+                  <th className="px-4 py-3">{t('className')}</th>
+                  <th className="px-4 py-3" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {studentClasses.map((sc) => (
+                  <tr key={sc.classId} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 font-medium">{sc.course.courseName}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {sc.teacher.user.firstName} {sc.teacher.user.lastName}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{sc.section.gradeLevel.levelName}</td>
+                    <td className="px-4 py-3 text-gray-600">{sc.section.sectionName}</td>
+                    <td className="px-4 py-3 text-gray-600">{sc.className}</td>
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/classes/${sc.classId}`}
+                        className="text-blue-600 hover:underline text-xs font-medium"
+                      >
+                        {t('viewSessions')}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-4">
