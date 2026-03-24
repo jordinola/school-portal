@@ -136,5 +136,31 @@
   },
   "myMaterials": "Mis materiales",
   "noMyMaterials": "No hay materiales requeridos para esta clase.",
-  "loadMaterialsError": "Error al cargar los materiales."
+  "loadMaterialsError": "Error al cargar los materiales.",
+  "materialType": {
+    "BookPages": "Páginas del libro",
+    "Presentation": "Presentación",
+    "Link": "Enlace externo",
+    "PDF": "PDF",
+    "Document": "Documento",
+    "Spreadsheet": "Hoja de cálculo",
+    "Video": "Video",
+    "Audio": "Audio",
+    "Image": "Imagen",
+    "Other": "Otro"
+  },
+  "materialTypeLabel": "Tipo",
+  "materialTitle": "Título",
+  "materialTitlePlaceholder": "Ej. Capítulo 5, páginas 45–67",
+  "materialUrl": "URL",
+  "materialUrlPlaceholder": "https://...",
+  "materialFile": "Archivo",
+  "materialFileHint": "Aceptados: .pptx, .ppt, .pdf, .key, .odp — máx. 50 MB",
+  "viewMaterial": "Ver",
+  "downloadMaterial": "Descargar",
+  "deleteMaterial": "Eliminar",
+  "deleteMaterialConfirm": "¿Eliminar este material?",
+  "addMaterialSaving": "Subiendo...",
+  "addMaterialError": "Error al agregar el material.",
+  "deleteMaterialError": "Error al eliminar el material."
 }

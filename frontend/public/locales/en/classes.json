@@ -136,5 +136,31 @@
   },
   "myMaterials": "My Materials",
   "noMyMaterials": "No required materials for this class.",
-  "loadMaterialsError": "Failed to load materials."
+  "loadMaterialsError": "Failed to load materials.",
+  "materialType": {
+    "BookPages": "Book Pages",
+    "Presentation": "Presentation",
+    "Link": "External Link",
+    "PDF": "PDF",
+    "Document": "Document",
+    "Spreadsheet": "Spreadsheet",
+    "Video": "Video",
+    "Audio": "Audio",
+    "Image": "Image",
+    "Other": "Other"
+  },
+  "materialTypeLabel": "Type",
+  "materialTitle": "Title",
+  "materialTitlePlaceholder": "e.g. Chapter 5, pages 45–67",
+  "materialUrl": "URL",
+  "materialUrlPlaceholder": "https://...",
+  "materialFile": "File",
+  "materialFileHint": "Accepted: .pptx, .ppt, .pdf, .key, .odp — max 50 MB",
+  "viewMaterial": "View",
+  "downloadMaterial": "Download",
+  "deleteMaterial": "Delete",
+  "deleteMaterialConfirm": "Remove this material?",
+  "addMaterialSaving": "Uploading...",
+  "addMaterialError": "Failed to add material.",
+  "deleteMaterialError": "Failed to remove material."
 }

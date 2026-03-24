@@ -136,5 +136,31 @@
   },
   "myMaterials": "Mes matériaux",
   "noMyMaterials": "Aucun matériau requis pour cette classe.",
-  "loadMaterialsError": "Échec du chargement des matériaux."
+  "loadMaterialsError": "Échec du chargement des matériaux.",
+  "materialType": {
+    "BookPages": "Pages du livre",
+    "Presentation": "Présentation",
+    "Link": "Lien externe",
+    "PDF": "PDF",
+    "Document": "Document",
+    "Spreadsheet": "Tableur",
+    "Video": "Vidéo",
+    "Audio": "Audio",
+    "Image": "Image",
+    "Other": "Autre"
+  },
+  "materialTypeLabel": "Type",
+  "materialTitle": "Titre",
+  "materialTitlePlaceholder": "Ex. Chapitre 5, pages 45–67",
+  "materialUrl": "URL",
+  "materialUrlPlaceholder": "https://...",
+  "materialFile": "Fichier",
+  "materialFileHint": "Acceptés : .pptx, .ppt, .pdf, .key, .odp — max 50 Mo",
+  "viewMaterial": "Voir",
+  "downloadMaterial": "Télécharger",
+  "deleteMaterial": "Supprimer",
+  "deleteMaterialConfirm": "Supprimer ce matériau ?",
+  "addMaterialSaving": "Téléversement...",
+  "addMaterialError": "Échec de l'ajout du matériau.",
+  "deleteMaterialError": "Échec de la suppression du matériau."
 }
