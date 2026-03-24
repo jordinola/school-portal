@@ -4,6 +4,7 @@ import * as materialController from '../controllers/material.controller';
 import * as assignmentController from '../controllers/assignment.controller';
 import * as slotController from '../controllers/scheduleSlot.controller';
 import * as sessionController from '../controllers/classSession.controller';
+import * as classMaterialController from '../controllers/classMaterial.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorize } from '../middleware/authorize';
 
@@ -30,6 +31,14 @@ router.post('/:classId/assignments', authenticate, authorize('Teacher', 'Adminis
 router.post('/:classId/slots', authenticate, authorize('Administrator'), slotController.createSlot);
 router.put('/:classId/slots/:slotId', authenticate, authorize('Administrator'), slotController.updateSlot);
 router.delete('/:classId/slots/:slotId', authenticate, authorize('Administrator'), slotController.deleteSlot);
+
+// Class material sub-routes (static routes BEFORE dynamic /:materialId)
+router.get('/:classId/class-materials', authenticate, classMaterialController.listMaterials);
+router.post('/:classId/class-materials', authenticate, authorize('Teacher', 'Administrator'), classMaterialController.createMaterial);
+router.get('/:classId/class-materials/delivery', authenticate, authorize('Teacher', 'Administrator'), classMaterialController.getDeliveryGrid);
+router.put('/:classId/class-materials/delivery', authenticate, authorize('Teacher', 'Administrator'), classMaterialController.bulkUpsertDeliveries);
+router.get('/:classId/class-materials/my-status', authenticate, classMaterialController.getMyStatus);
+router.delete('/:classId/class-materials/:materialId', authenticate, authorize('Teacher', 'Administrator'), classMaterialController.deleteMaterial);
 
 // Class session sub-routes
 router.get('/:classId/sessions', authenticate, sessionController.listSessions);
