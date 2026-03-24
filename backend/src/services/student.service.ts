@@ -22,6 +22,40 @@ export interface UpdateStudentInput {
   allergies?: string;
 }
 
+export interface StudentAssignmentItem {
+  assignmentId: number;
+  title: string;
+  assignmentType: string | null;
+  dueDate: string | null;
+  courseName: string;
+  score: string | null;
+}
+
+export interface StudentCourseItem {
+  courseId: number;
+  courseName: string;
+  teacherName: string;
+  currentGrade: string | null;
+}
+
+export interface StudentScheduleResult {
+  slots: Array<{
+    scheduleSlotId: number;
+    classId: number;
+    dayOfWeek: string;
+    startTime: string;
+    endTime: string;
+    roomNumber: string | null;
+    class: {
+      classId: number;
+      course: { courseId: number; courseName: string };
+      teacher: { teacherId: number; user: { firstName: string; lastName: string } };
+    };
+  }>;
+  recessStartTime: string | null;
+  recessEndTime: string | null;
+}
+
 export interface StudentFilters {
   search?: string;
   status?: 'Active' | 'Inactive' | 'Graduated' | 'Transferred' | 'Dropped' | 'Suspended';
@@ -402,6 +436,191 @@ export async function getEnrollments(studentId: number) {
     },
     orderBy: { enrollmentDate: 'desc' },
   });
+}
+
+/**
+ * Returns assignments for all classes the student is currently enrolled in.
+ * status='pending': no score recorded AND (dueDate >= today OR dueDate is null)
+ * status='past':    has a score OR dueDate < today
+ */
+export async function getStudentAssignments(
+  userId: number,
+  status: 'pending' | 'past'
+): Promise<StudentAssignmentItem[]> {
+  const student = await prisma.student.findFirst({ where: { userId } });
+  if (!student) throw new Error('Student not found');
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { studentId: student.studentId, status: 'Enrolled' },
+    select: { enrollmentId: true, class: { select: { classId: true, course: { select: { courseName: true } } } } },
+  });
+
+  const enrollmentIds = enrollments.map((e) => e.enrollmentId);
+  const classIds = enrollments.map((e) => e.class.classId);
+
+  // Build a map: enrollmentId -> courseName
+  const enrollmentCourseMap = new Map<number, string>(
+    enrollments.map((e) => [e.enrollmentId, e.class.course.courseName])
+  );
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Fetch all assignments for those classes
+  const assignments = await prisma.assignment.findMany({
+    where: { classId: { in: classIds } },
+    select: {
+      assignmentId: true,
+      title: true,
+      assignmentType: true,
+      dueDate: true,
+      classId: true,
+    },
+  });
+
+  // Fetch grades for this student across all enrollments
+  const grades = await prisma.grade.findMany({
+    where: {
+      enrollmentId: { in: enrollmentIds },
+      score: { not: null },
+    },
+    select: { assignmentId: true, score: true },
+  });
+
+  const gradeMap = new Map<number, string | null>(
+    grades.map((g) => [g.assignmentId, g.score])
+  );
+
+  // Map classId -> enrollmentId for course name lookup
+  const classEnrollmentMap = new Map<number, number>(
+    enrollments.map((e) => [e.class.classId, e.enrollmentId])
+  );
+
+  const result: StudentAssignmentItem[] = [];
+
+  for (const a of assignments) {
+    const hasScore = gradeMap.has(a.assignmentId);
+    const score = gradeMap.get(a.assignmentId) ?? null;
+    const dueDate = a.dueDate ? new Date(a.dueDate) : null;
+    const isPastDue = dueDate !== null && dueDate < today;
+
+    const isPending = !hasScore && (!isPastDue);
+    const isPast = hasScore || isPastDue;
+
+    const matches = status === 'pending' ? isPending : isPast;
+    if (!matches) continue;
+
+    const enrollmentId = classEnrollmentMap.get(a.classId);
+    const courseName = enrollmentId ? (enrollmentCourseMap.get(enrollmentId) ?? '') : '';
+
+    result.push({
+      assignmentId: a.assignmentId,
+      title: a.title,
+      assignmentType: a.assignmentType ?? null,
+      dueDate: a.dueDate ? a.dueDate.toISOString() : null,
+      courseName,
+      score,
+    });
+  }
+
+  return result;
+}
+
+/**
+ * Returns schedule slots for all classes the student is currently enrolled in,
+ * plus the recess band times from the student's school level.
+ */
+export async function getStudentSchedule(userId: number): Promise<StudentScheduleResult> {
+  const student = await prisma.student.findFirst({ where: { userId } });
+  if (!student) throw new Error('Student not found');
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { studentId: student.studentId, status: 'Enrolled' },
+    select: { class: { select: { classId: true } } },
+  });
+
+  const classIds = enrollments.map((e) => e.class.classId);
+
+  const slots = await prisma.scheduleSlot.findMany({
+    where: { classId: { in: classIds } },
+    select: {
+      scheduleSlotId: true,
+      classId: true,
+      dayOfWeek: true,
+      startTime: true,
+      endTime: true,
+      roomNumber: true,
+      class: {
+        select: {
+          classId: true,
+          course: { select: { courseId: true, courseName: true } },
+          teacher: {
+            select: {
+              teacherId: true,
+              user: { select: { firstName: true, lastName: true } },
+            },
+          },
+        },
+      },
+    },
+    orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
+  });
+
+  // Resolve school level from the student's current grade level history
+  const history = await prisma.studentGradeLevelHistory.findFirst({
+    where: { studentId: student.studentId },
+    orderBy: { historyId: 'desc' },
+    include: {
+      section: {
+        include: {
+          gradeLevel: {
+            include: { schoolLevel: true },
+          },
+        },
+      },
+    },
+  });
+
+  const schoolLevel = history?.section?.gradeLevel?.schoolLevel ?? null;
+
+  return {
+    slots,
+    recessStartTime: schoolLevel?.recessStartTime ?? null,
+    recessEndTime: schoolLevel?.recessEndTime ?? null,
+  };
+}
+
+/**
+ * Returns course summary cards for all active enrollments.
+ */
+export async function getStudentCourses(userId: number): Promise<StudentCourseItem[]> {
+  const student = await prisma.student.findFirst({ where: { userId } });
+  if (!student) throw new Error('Student not found');
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { studentId: student.studentId, status: 'Enrolled' },
+    select: {
+      finalGrade: true,
+      class: {
+        select: {
+          classId: true,
+          course: { select: { courseId: true, courseName: true } },
+          teacher: {
+            select: {
+              user: { select: { firstName: true, lastName: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return enrollments.map((e) => ({
+    courseId: e.class.course.courseId,
+    courseName: e.class.course.courseName,
+    teacherName: `${e.class.teacher.user.firstName} ${e.class.teacher.user.lastName}`,
+    currentGrade: e.finalGrade ?? null,
+  }));
 }
 
 // Report card: grades summary per enrollment

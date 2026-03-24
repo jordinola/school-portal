@@ -227,4 +227,167 @@ describe('Student Service', () => {
       );
     });
   });
+
+  // ─── getStudentAssignments ─────────────────────────────────────────────────
+
+  describe('getStudentAssignments', () => {
+    const mockStudent = { studentId: 42 };
+
+    const mockEnrollments = [
+      {
+        enrollmentId: 1,
+        class: { classId: 10, course: { courseName: 'Math' } },
+      },
+    ];
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const futureDate = new Date(today);
+    futureDate.setDate(futureDate.getDate() + 7);
+    const pastDate = new Date(today);
+    pastDate.setDate(pastDate.getDate() - 3);
+
+    const mockAssignments = [
+      { assignmentId: 1, title: 'Pending HW', assignmentType: 'Homework', dueDate: futureDate, classId: 10 },
+      { assignmentId: 2, title: 'Past HW', assignmentType: 'Homework', dueDate: pastDate, classId: 10 },
+      { assignmentId: 3, title: 'Graded Quiz', assignmentType: 'Quiz', dueDate: null, classId: 10 },
+    ];
+
+    const mockGrades = [
+      { assignmentId: 3, score: '15' },
+    ];
+
+    beforeEach(() => {
+      (prisma.student.findFirst as jest.Mock).mockResolvedValue(mockStudent);
+      (prisma.enrollment.findMany as jest.Mock).mockResolvedValue(mockEnrollments);
+      (prisma.assignment.findMany as jest.Mock).mockResolvedValue(mockAssignments);
+      (prisma.grade.findMany as jest.Mock).mockResolvedValue(mockGrades);
+    });
+
+    it('returns pending assignments (no score and not past due)', async () => {
+      const result = await studentService.getStudentAssignments(99, 'pending');
+      expect(result.map((r) => r.assignmentId)).toContain(1);
+      expect(result.map((r) => r.assignmentId)).not.toContain(2);
+      expect(result.map((r) => r.assignmentId)).not.toContain(3);
+    });
+
+    it('returns past assignments (has score or past due date)', async () => {
+      const result = await studentService.getStudentAssignments(99, 'past');
+      expect(result.map((r) => r.assignmentId)).toContain(2);
+      expect(result.map((r) => r.assignmentId)).toContain(3);
+      expect(result.map((r) => r.assignmentId)).not.toContain(1);
+    });
+
+    it('throws if student not found', async () => {
+      (prisma.student.findFirst as jest.Mock).mockResolvedValue(null);
+      await expect(studentService.getStudentAssignments(999, 'pending')).rejects.toThrow('Student not found');
+    });
+  });
+
+  // ─── getStudentSchedule ────────────────────────────────────────────────────
+
+  describe('getStudentSchedule', () => {
+    const mockStudent = { studentId: 42 };
+    const mockEnrollments = [{ class: { classId: 10 } }];
+    const mockSlots = [
+      {
+        scheduleSlotId: 1,
+        classId: 10,
+        dayOfWeek: 'Monday',
+        startTime: '08:00',
+        endTime: '09:00',
+        roomNumber: '101',
+        class: {
+          classId: 10,
+          course: { courseId: 5, courseName: 'Math' },
+          teacher: { teacherId: 3, user: { firstName: 'Ana', lastName: 'García' } },
+        },
+      },
+    ];
+    const mockHistory = {
+      historyId: 1,
+      section: {
+        gradeLevel: {
+          schoolLevel: {
+            recessStartTime: '10:00',
+            recessEndTime: '10:20',
+          },
+        },
+      },
+    };
+
+    beforeEach(() => {
+      (prisma.student.findFirst as jest.Mock).mockResolvedValue(mockStudent);
+      (prisma.enrollment.findMany as jest.Mock).mockResolvedValue(mockEnrollments);
+    });
+
+    it('returns slots and recess times from school level', async () => {
+      (prisma.scheduleSlot.findMany as jest.Mock).mockResolvedValue(mockSlots);
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(mockHistory);
+
+      const result = await studentService.getStudentSchedule(99);
+      expect(result.slots).toHaveLength(1);
+      expect(result.recessStartTime).toBe('10:00');
+      expect(result.recessEndTime).toBe('10:20');
+    });
+
+    it('returns null recess times when no grade level history exists', async () => {
+      (prisma.scheduleSlot.findMany as jest.Mock).mockResolvedValue([]);
+      (prisma.studentGradeLevelHistory.findFirst as jest.Mock).mockResolvedValue(null);
+
+      const result = await studentService.getStudentSchedule(99);
+      expect(result.recessStartTime).toBeNull();
+    });
+
+    it('throws if student not found', async () => {
+      (prisma.student.findFirst as jest.Mock).mockResolvedValue(null);
+      await expect(studentService.getStudentSchedule(999)).rejects.toThrow('Student not found');
+    });
+  });
+
+  // ─── getStudentCourses ─────────────────────────────────────────────────────
+
+  describe('getStudentCourses', () => {
+    const mockStudent = { studentId: 42 };
+    const mockEnrollments = [
+      {
+        finalGrade: 'A',
+        class: {
+          classId: 10,
+          course: { courseId: 5, courseName: 'Mathematics' },
+          teacher: { user: { firstName: 'Ana', lastName: 'García' } },
+        },
+      },
+      {
+        finalGrade: null,
+        class: {
+          classId: 11,
+          course: { courseId: 6, courseName: 'Science' },
+          teacher: { user: { firstName: 'Luis', lastName: 'Pérez' } },
+        },
+      },
+    ];
+
+    beforeEach(() => {
+      (prisma.student.findFirst as jest.Mock).mockResolvedValue(mockStudent);
+      (prisma.enrollment.findMany as jest.Mock).mockResolvedValue(mockEnrollments);
+    });
+
+    it('returns course items with teacherName and currentGrade', async () => {
+      const result = await studentService.getStudentCourses(99);
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({
+        courseId: 5,
+        courseName: 'Mathematics',
+        teacherName: 'Ana García',
+        currentGrade: 'A',
+      });
+      expect(result[1]!.currentGrade).toBeNull();
+    });
+
+    it('throws if student not found', async () => {
+      (prisma.student.findFirst as jest.Mock).mockResolvedValue(null);
+      await expect(studentService.getStudentCourses(999)).rejects.toThrow('Student not found');
+    });
+  });
 });
