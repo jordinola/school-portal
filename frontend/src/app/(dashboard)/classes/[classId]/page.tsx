@@ -8,6 +8,7 @@ import apiClient from '@/lib/axios';
 import { useAuthStore } from '@/store/authStore';
 import SessionTimeline from './SessionTimeline';
 import SessionDetail from './SessionDetail';
+import ClassMaterialsTab from './ClassMaterialsTab';
 import type { ClassSession, ClassDetail, CreateSessionForm } from '@/types/classSession';
 
 export default function ClassPage() {
@@ -19,6 +20,9 @@ export default function ClassPage() {
   const classId = Number(params['classId']);
   const targetSessionId = searchParams.get('sessionId') ? Number(searchParams.get('sessionId')) : null;
   const targetAssignmentId = searchParams.get('assignmentId') ? Number(searchParams.get('assignmentId')) : null;
+
+  type Tab = 'sessions' | 'materials';
+  const [activeTab, setActiveTab] = useState<Tab>('sessions');
 
   const [classDetail, setClassDetail] = useState<ClassDetail | null>(null);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
@@ -87,6 +91,11 @@ export default function ClassPage() {
     .map((s) => `${s.dayOfWeek.slice(0, 3)} ${s.startTime}–${s.endTime}`)
     .join(', ') ?? '';
 
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'sessions', label: t('sessions') },
+    { key: 'materials', label: t('materialsTab') },
+  ];
+
   return (
     <div className="flex flex-col h-full">
       {/* Class header */}
@@ -107,33 +116,60 @@ export default function ClassPage() {
         </div>
       )}
 
-      {/* Main split layout */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left: session timeline */}
-        <div className="w-64 flex-shrink-0 border-r border-gray-200 overflow-hidden flex flex-col">
-          {sessionsError ? (
-            <p className="px-4 py-6 text-sm text-red-600 text-center">{t('loadError')}</p>
-          ) : (
-            <SessionTimeline
-              sessions={sessions}
-              selectedId={selectedSession?.classSessionId ?? null}
-              onSelect={setSelectedSession}
-              onLogSession={isStudent ? undefined : () => setShowLogModal(true)}
-            />
-          )}
-        </div>
-
-        {/* Right: session detail */}
-        <div className="flex-1 overflow-hidden">
-          {selectedSession ? (
-            <SessionDetail classId={classId} session={selectedSession} onSaved={loadSessions} initialAssignmentId={targetAssignmentId ?? undefined} />
-          ) : (
-            <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-              {t('noSessions')}
-            </div>
-          )}
-        </div>
+      {/* Tab navigation */}
+      <div className="flex border-b border-gray-200 bg-white px-4">
+        {tabs.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveTab(tab.key)}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === tab.key
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
+
+      {/* Sessions tab */}
+      {activeTab === 'sessions' && (
+        <div className="flex flex-1 overflow-hidden">
+          {/* Left: session timeline */}
+          <div className="w-64 flex-shrink-0 border-r border-gray-200 overflow-hidden flex flex-col">
+            {sessionsError ? (
+              <p className="px-4 py-6 text-sm text-red-600 text-center">{t('loadError')}</p>
+            ) : (
+              <SessionTimeline
+                sessions={sessions}
+                selectedId={selectedSession?.classSessionId ?? null}
+                onSelect={setSelectedSession}
+                onLogSession={isStudent ? undefined : () => setShowLogModal(true)}
+              />
+            )}
+          </div>
+
+          {/* Right: session detail */}
+          <div className="flex-1 overflow-hidden">
+            {selectedSession ? (
+              <SessionDetail classId={classId} session={selectedSession} onSaved={loadSessions} initialAssignmentId={targetAssignmentId ?? undefined} />
+            ) : (
+              <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+                {t('noSessions')}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Materials tab */}
+      {activeTab === 'materials' && (
+        <div className="flex-1 overflow-y-auto p-6">
+          <ClassMaterialsTab classId={classId} />
+        </div>
+      )}
 
       {/* Log session modal */}
       {showLogModal && (
