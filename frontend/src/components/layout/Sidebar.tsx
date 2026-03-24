@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from 'react-i18next';
+import { useAuthStore } from '@/store/authStore';
 
 export default function Sidebar() {
   const pathname = usePathname();
   const { t } = useTranslation('nav');
+  const { user } = useAuthStore();
 
-  const navItems = [
+  const isStudent = user?.roles?.includes('Student') ?? false;
+
+  const staffNav = [
     { href: "/", label: t('dashboard'), icon: "⊞" },
     { href: "/students", label: t('students'), icon: "🎓" },
     { href: "/teachers", label: t('teachers'), icon: "👨‍🏫" },
@@ -25,6 +29,17 @@ export default function Sidebar() {
     { href: "/messages", label: t('messages'), icon: "✉" },
     { href: "/settings", label: t('settings'), icon: "⚙️" },
   ];
+
+  const studentNav = [
+    { href: "/", label: t('dashboard'), icon: "⊞" },
+    { href: "/courses", label: t('courses'), icon: "📚" },
+    { href: "/classes", label: t('classes'), icon: "🏫" },
+    { href: "/schedule", label: t('schedule'), icon: "📅" },
+    { href: "/announcements", label: t('announcements'), icon: "📢" },
+    { href: "/messages", label: t('messages'), icon: "💬" },
+  ];
+
+  const navItems = isStudent ? studentNav : staffNav;
 
   return (
     <aside className="w-64 bg-bg-sidebar text-white fixed top-0 left-0 h-full z-20 flex flex-col">
