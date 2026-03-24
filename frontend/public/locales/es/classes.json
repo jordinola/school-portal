@@ -116,5 +116,25 @@
     "saveSuccess": "Calificaciones guardadas",
     "saveError": "Error al guardar calificaciones",
     "loadError": "Error al cargar calificaciones"
-  }
+  },
+  "materialsTab": "Materiales",
+  "supplyList": "Lista de materiales",
+  "addSupplyItem": "+ Agregar ítem",
+  "supplyItemPlaceholder": "Ej. 2 libros, 1 caja de colores",
+  "noSupplyItems": "No hay ítems de materiales todavía.",
+  "deleteSupplyItem": "Eliminar",
+  "deliveryTracking": "Seguimiento de entrega",
+  "saveDelivery": "Guardar",
+  "savingDelivery": "Guardando...",
+  "deliverySuccess": "Estados de entrega guardados",
+  "deliveryError": "Error al guardar los estados de entrega",
+  "studentColumn": "Estudiante",
+  "deliveryStatus": {
+    "Pending": "Pendiente",
+    "PartiallyDelivered": "Entregado parcialmente",
+    "Delivered": "Entregado"
+  },
+  "myMaterials": "Mis materiales",
+  "noMyMaterials": "No hay materiales requeridos para esta clase.",
+  "loadMaterialsError": "Error al cargar los materiales."
 }

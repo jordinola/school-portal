@@ -116,5 +116,25 @@
     "saveSuccess": "Notes enregistrées",
     "saveError": "Échec de l'enregistrement des notes",
     "loadError": "Échec du chargement des notes"
-  }
+  },
+  "materialsTab": "Matériaux",
+  "supplyList": "Liste de matériaux",
+  "addSupplyItem": "+ Ajouter un élément",
+  "supplyItemPlaceholder": "Ex. 2 livres, 1 boîte de couleurs",
+  "noSupplyItems": "Aucun matériau ajouté pour l'instant.",
+  "deleteSupplyItem": "Supprimer",
+  "deliveryTracking": "Suivi des remises",
+  "saveDelivery": "Enregistrer",
+  "savingDelivery": "Enregistrement...",
+  "deliverySuccess": "Statuts de remise enregistrés",
+  "deliveryError": "Échec de l'enregistrement des statuts de remise",
+  "studentColumn": "Élève",
+  "deliveryStatus": {
+    "Pending": "En attente",
+    "PartiallyDelivered": "Partiellement remis",
+    "Delivered": "Remis"
+  },
+  "myMaterials": "Mes matériaux",
+  "noMyMaterials": "Aucun matériau requis pour cette classe.",
+  "loadMaterialsError": "Échec du chargement des matériaux."
 }

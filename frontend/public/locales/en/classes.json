@@ -116,5 +116,25 @@
     "saveSuccess": "Grades saved",
     "saveError": "Failed to save grades",
     "loadError": "Failed to load grades"
-  }
+  },
+  "materialsTab": "Materials",
+  "supplyList": "Supply List",
+  "addSupplyItem": "+ Add item",
+  "supplyItemPlaceholder": "e.g. 2 books, 1 box of colors",
+  "noSupplyItems": "No supply items added yet.",
+  "deleteSupplyItem": "Delete",
+  "deliveryTracking": "Delivery Tracking",
+  "saveDelivery": "Save",
+  "savingDelivery": "Saving...",
+  "deliverySuccess": "Delivery statuses saved",
+  "deliveryError": "Failed to save delivery statuses",
+  "studentColumn": "Student",
+  "deliveryStatus": {
+    "Pending": "Pending",
+    "PartiallyDelivered": "Partially Delivered",
+    "Delivered": "Delivered"
+  },
+  "myMaterials": "My Materials",
+  "noMyMaterials": "No required materials for this class.",
+  "loadMaterialsError": "Failed to load materials."
 }
