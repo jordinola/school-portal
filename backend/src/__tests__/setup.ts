@@ -225,6 +225,16 @@ jest.mock('../lib/prisma', () => ({
       create: jest.fn(),
       findFirst: jest.fn(),
     },
+    classMaterial: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      delete: jest.fn(),
+    },
+    studentMaterialDelivery: {
+      findMany: jest.fn(),
+      upsert: jest.fn(),
+    },
     $transaction: jest.fn(),
   },
 }));
