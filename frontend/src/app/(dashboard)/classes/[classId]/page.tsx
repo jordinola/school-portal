@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import apiClient from '@/lib/axios';
+import { useAuthStore } from '@/store/authStore';
 import SessionTimeline from './SessionTimeline';
 import SessionDetail from './SessionDetail';
 import type { ClassSession, ClassDetail, CreateSessionForm } from '@/types/classSession';
@@ -12,7 +13,12 @@ import type { ClassSession, ClassDetail, CreateSessionForm } from '@/types/class
 export default function ClassPage() {
   const { t } = useTranslation('classes');
   const params = useParams();
+  const searchParams = useSearchParams();
+  const { user } = useAuthStore();
+  const isStudent = user?.roles?.includes('Student') ?? false;
   const classId = Number(params['classId']);
+  const targetSessionId = searchParams.get('sessionId') ? Number(searchParams.get('sessionId')) : null;
+  const targetAssignmentId = searchParams.get('assignmentId') ? Number(searchParams.get('assignmentId')) : null;
 
   const [classDetail, setClassDetail] = useState<ClassDetail | null>(null);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
@@ -31,10 +37,15 @@ export default function ClassPage() {
       setSessions(res.data.data);
       if (res.data.data.length > 0 && !hasAutoSelected.current) {
         hasAutoSelected.current = true;
-        setSelectedSession(res.data.data[0]);
+        if (targetSessionId) {
+          const target = res.data.data.find((s) => s.classSessionId === targetSessionId) ?? res.data.data[0];
+          setSelectedSession(target);
+        } else if (!isStudent) {
+          setSelectedSession(res.data.data[0]);
+        }
       }
     }).catch(() => { setSessionsError(true); });
-  }, [classId]);
+  }, [classId, targetSessionId, isStudent]);
 
   useEffect(() => {
     apiClient.get<{ data: ClassDetail }>(`/api/classes/${classId}`).then((res) => {
@@ -107,7 +118,7 @@ export default function ClassPage() {
               sessions={sessions}
               selectedId={selectedSession?.classSessionId ?? null}
               onSelect={setSelectedSession}
-              onLogSession={() => setShowLogModal(true)}
+              onLogSession={isStudent ? undefined : () => setShowLogModal(true)}
             />
           )}
         </div>
@@ -115,7 +126,7 @@ export default function ClassPage() {
         {/* Right: session detail */}
         <div className="flex-1 overflow-hidden">
           {selectedSession ? (
-            <SessionDetail classId={classId} session={selectedSession} onSaved={loadSessions} />
+            <SessionDetail classId={classId} session={selectedSession} onSaved={loadSessions} initialAssignmentId={targetAssignmentId ?? undefined} />
           ) : (
             <div className="flex items-center justify-center h-full text-gray-400 text-sm">
               {t('noSessions')}

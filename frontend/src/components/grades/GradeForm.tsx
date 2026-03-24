@@ -67,17 +67,9 @@ export function GradeForm({
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
-  /** Dynamic schema: pointsEarned must be 0–totalPoints */
+  /** Dynamic schema: score is a string */
   const schema = yup.object({
-    pointsEarned: yup
-      .number()
-      .typeError('Must be a number')
-      .min(0, 'Cannot be negative')
-      .max(
-        assignment.totalPoints,
-        `Cannot exceed total points (${assignment.totalPoints})`
-      )
-      .required('Points earned is required'),
+    score: yup.string().required('Score is required'),
     feedback: yup.string().optional(),
   });
 
@@ -85,19 +77,19 @@ export function GradeForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Pick<GradeFormValues, 'pointsEarned' | 'feedback'>>({
-    resolver: yupResolver(schema) as unknown as Resolver<Pick<GradeFormValues, 'pointsEarned' | 'feedback'>>,
-    defaultValues: { pointsEarned: 0, feedback: '' },
+  } = useForm<Pick<GradeFormValues, 'score' | 'feedback'>>({
+    resolver: yupResolver(schema) as unknown as Resolver<Pick<GradeFormValues, 'score' | 'feedback'>>,
+    defaultValues: { score: '', feedback: '' },
   });
 
-  const onSubmit = async (values: Pick<GradeFormValues, 'pointsEarned' | 'feedback'>) => {
+  const onSubmit = async (values: Pick<GradeFormValues, 'score' | 'feedback'>) => {
     setStatus('loading');
     setErrorMessage('');
     try {
       await apiClient.post('/api/grades', {
         enrollmentId,
         assignmentId: assignment.assignmentId,
-        pointsEarned: values.pointsEarned,
+        score: values.score,
         feedback: values.feedback || undefined,
       });
       onSuccess();
@@ -144,12 +136,11 @@ export function GradeForm({
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <FormField
-          id="pointsEarned"
-          label={t('pointsEarned')}
-          hint={`(0 – ${assignment.totalPoints})`}
-          type="number"
-          registration={register('pointsEarned', { valueAsNumber: true })}
-          error={errors.pointsEarned?.message}
+          id="score"
+          label={t('score')}
+          type="text"
+          registration={register('score')}
+          error={errors.score?.message}
         />
 
         <div className="flex flex-col gap-1">

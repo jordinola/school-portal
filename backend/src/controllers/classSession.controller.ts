@@ -11,7 +11,7 @@ export async function listSessions(req: Request, res: Response, next: NextFuncti
   try {
     const classId = parseInt(req.params['classId'] as string, 10);
     const { startDate, endDate } = req.query as Record<string, string | undefined>;
-    const data = await sessionService.listSessions(classId, startDate, endDate);
+    const data = await sessionService.listSessions(classId, startDate, endDate, req.user?.userId);
     res.json({ data });
   } catch (err) { next(err); }
 }

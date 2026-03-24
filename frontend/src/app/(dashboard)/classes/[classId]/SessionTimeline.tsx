@@ -7,7 +7,7 @@ interface Props {
   sessions: ClassSession[];
   selectedId: number | null;
   onSelect: (session: ClassSession) => void;
-  onLogSession: () => void;
+  onLogSession?: () => void;
 }
 
 export default function SessionTimeline({ sessions, selectedId, onSelect, onLogSession }: Props) {
@@ -17,12 +17,14 @@ export default function SessionTimeline({ sessions, selectedId, onSelect, onLogS
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
         <h2 className="text-sm font-semibold text-gray-700">{t('sessions')}</h2>
-        <button
-          onClick={onLogSession}
-          className="text-xs font-medium text-blue-600 hover:underline"
-        >
-          {t('logSession')}
-        </button>
+        {onLogSession && (
+          <button
+            onClick={onLogSession}
+            className="text-xs font-medium text-blue-600 hover:underline"
+          >
+            {t('logSession')}
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto">

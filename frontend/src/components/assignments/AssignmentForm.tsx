@@ -29,24 +29,12 @@ const ASSIGNMENT_TYPES: AssignmentType[] = [
 
 const schema = yup.object({
   title: yup.string().required('Title is required').trim(),
-  description: yup.string().optional(),
+  description: yup.string().required('Description is required'),
   assignmentType: yup
     .mixed<AssignmentType>()
     .oneOf(ASSIGNMENT_TYPES, 'Select a valid type')
     .required('Assignment type is required'),
-  totalPoints: yup
-    .number()
-    .typeError('Must be a number')
-    .positive('Must be greater than 0')
-    .required('Total points is required'),
-  weightPercentage: yup
-    .number()
-    .typeError('Must be a number')
-    .min(0, 'Cannot be negative')
-    .max(100, 'Cannot exceed 100')
-    .optional()
-    .nullable()
-    .transform((v) => (isNaN(v) ? undefined : v)),
+  link: yup.string().optional(),
   dueDate: yup.string().optional(),
 });
 
@@ -98,8 +86,7 @@ export function AssignmentForm({ classId, onSuccess, onCancel }: AssignmentFormP
       title: '',
       description: '',
       assignmentType: 'Homework',
-      totalPoints: 100,
-      weightPercentage: undefined,
+      link: undefined,
       dueDate: '',
     },
   });
@@ -110,10 +97,9 @@ export function AssignmentForm({ classId, onSuccess, onCancel }: AssignmentFormP
     try {
       await apiClient.post(`/api/classes/${classId}/assignments`, {
         title: values.title,
-        description: values.description || undefined,
+        description: values.description,
         assignmentType: values.assignmentType,
-        totalPoints: values.totalPoints,
-        weightPercentage: values.weightPercentage ?? undefined,
+        link: values.link || undefined,
         dueDate: values.dueDate || undefined,
       });
       onSuccess();
@@ -145,6 +131,7 @@ export function AssignmentForm({ classId, onSuccess, onCancel }: AssignmentFormP
         <div className="flex flex-col gap-1">
           <label htmlFor="description" className="text-sm font-medium text-text-secondary">
             {tCommon('description')}
+            <span className="text-red-500">*</span>
           </label>
           <textarea
             id="description"
@@ -153,6 +140,9 @@ export function AssignmentForm({ classId, onSuccess, onCancel }: AssignmentFormP
             placeholder={tCommon('description')}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
           />
+          {errors.description && (
+            <p className="text-xs text-red-600">{errors.description.message}</p>
+          )}
         </div>
 
         {/* Assignment type select */}
@@ -176,23 +166,13 @@ export function AssignmentForm({ classId, onSuccess, onCancel }: AssignmentFormP
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField
-            id="totalPoints"
-            label={t('totalPoints')}
-            required
-            type="number"
-            registration={register('totalPoints', { valueAsNumber: true })}
-            error={errors.totalPoints?.message}
-          />
-          <FormField
-            id="weightPercentage"
-            label={t('weight')}
-            type="number"
-            registration={register('weightPercentage', { valueAsNumber: true })}
-            error={errors.weightPercentage?.message}
-          />
-        </div>
+        <FormField
+          id="link"
+          label={t('link')}
+          type="url"
+          registration={register('link')}
+          error={errors.link?.message}
+        />
 
         <FormField
           id="dueDate"

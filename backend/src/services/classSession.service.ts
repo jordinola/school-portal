@@ -25,11 +25,11 @@ async function assertTeacherOwnsClass(classTeacherId: number, userId: number): P
   if (teacher.teacherId !== classTeacherId) throw makeError('You do not have access to this class', 403);
 }
 
-export async function listSessions(classId: number, startDate?: string, endDate?: string) {
+export async function listSessions(classId: number, startDate?: string, endDate?: string, userId?: number) {
   const cls = await prisma.class.findUnique({ where: { classId } });
   if (!cls) throw makeError('Class not found', 404);
 
-  return prisma.classSession.findMany({
+  const sessions = await prisma.classSession.findMany({
     where: {
       scheduleSlot: { classId },
       ...(startDate || endDate ? {
@@ -44,6 +44,37 @@ export async function listSessions(classId: number, startDate?: string, endDate?
     },
     orderBy: { date: 'desc' },
   });
+
+  if (!userId) return sessions;
+
+  // For authenticated students: replace _count.assignments with the pending
+  // (ungraded) count so the timeline chip shows work still to be done.
+  const enrollment = await prisma.enrollment.findFirst({
+    where: { student: { userId }, class: { classId } },
+    select: { enrollmentId: true },
+  });
+  if (!enrollment) return sessions;
+
+  const sessionIds = sessions.map((s) => s.classSessionId);
+  const pendingAssignments = await prisma.assignment.findMany({
+    where: {
+      classSessionId: { in: sessionIds },
+      grades: { none: { enrollmentId: enrollment.enrollmentId } },
+    },
+    select: { classSessionId: true },
+  });
+
+  const pendingBySession = new Map<number, number>();
+  for (const a of pendingAssignments) {
+    if (a.classSessionId !== null) {
+      pendingBySession.set(a.classSessionId, (pendingBySession.get(a.classSessionId) ?? 0) + 1);
+    }
+  }
+
+  return sessions.map((s) => ({
+    ...s,
+    _count: { assignments: pendingBySession.get(s.classSessionId) ?? 0 },
+  }));
 }
 
 export async function getSession(classId: number, sessionId: number) {

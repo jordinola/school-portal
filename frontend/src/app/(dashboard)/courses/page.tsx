@@ -12,10 +12,21 @@ import type { Course } from '@/types/course';
 
 interface SchoolLevel { schoolLevelId: number; name: string; type: string }
 
+interface StudentCourse {
+  enrollmentId: number;
+  classId: number;
+  className: string;
+  course: { courseId: number; courseName: string; courseCode: string };
+  teacher: { teacherId: number; user: { firstName: string; lastName: string } };
+  section: { sectionId: number; sectionName: string; gradeLevel: { levelName: string } };
+  academicYear: { academicYearId: number; yearName: string };
+}
+
 function CoursesPageContent() {
   const { t } = useTranslation('courses');
   const { user } = useAuthStore();
   const isAdmin = user?.roles?.includes('Administrator') ?? false;
+  const isStudent = user?.roles?.includes('Student') ?? false;
   const searchParams = useSearchParams();
 
   const [courses, setCourses] = useState<Course[]>([]);
@@ -33,6 +44,10 @@ function CoursesPageContent() {
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<Course | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Course | null>(null);
+
+  const [studentCourses, setStudentCourses] = useState<StudentCourse[]>([]);
+  const [studentCoursesLoading, setStudentCoursesLoading] = useState(false);
+  const [studentCoursesError, setStudentCoursesError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -61,6 +76,17 @@ function CoursesPageContent() {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!isStudent) return;
+    setStudentCoursesLoading(true);
+    setStudentCoursesError(null);
+    apiClient
+      .get<{ data: StudentCourse[] }>('/api/students/me/classes')
+      .then((res) => setStudentCourses(res.data.data))
+      .catch(() => setStudentCoursesError(t('loadError')))
+      .finally(() => setStudentCoursesLoading(false));
+  }, [isStudent, t]);
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return courses;
@@ -68,6 +94,41 @@ function CoursesPageContent() {
       (c) => c.courseName.toLowerCase().includes(term) || c.courseCode.toLowerCase().includes(term)
     );
   }, [courses, search]);
+
+  if (isStudent) {
+    return (
+      <div className="max-w-7xl mx-auto space-y-6">
+        <h1 className="text-2xl font-bold text-text-primary">{t('title')}</h1>
+        {studentCoursesError && <p className="text-sm text-red-500">{studentCoursesError}</p>}
+        {studentCoursesLoading ? (
+          <div className="flex justify-center py-20"><p className="text-text-muted">Loading...</p></div>
+        ) : studentCourses.length === 0 ? (
+          <div className="bg-bg-surface rounded-xl border border-border-subtle p-12 text-center">
+            <p className="text-text-muted">{t('noCourses')}</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {studentCourses.map((sc) => (
+              <div
+                key={sc.enrollmentId}
+                className="rounded-xl border border-border-subtle bg-bg-surface shadow-sm p-5 space-y-2 hover:shadow-md transition-shadow"
+              >
+                <div className="text-xs font-mono text-text-muted">{sc.course.courseCode}</div>
+                <div className="text-base font-semibold text-text-primary">{sc.course.courseName}</div>
+                <div className="text-sm text-text-secondary">
+                  {sc.teacher.user.firstName} {sc.teacher.user.lastName}
+                </div>
+                <div className="text-xs text-text-muted">
+                  {sc.section.gradeLevel.levelName} — {sc.section.sectionName}
+                </div>
+                <div className="text-xs text-text-muted">{sc.academicYear.yearName}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">

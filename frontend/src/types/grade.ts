@@ -23,7 +23,8 @@ export interface Grade {
   gradeId: number;
   enrollmentId: number;
   assignmentId: number;
-  pointsEarned: number;
+  /** String score: letter (AD/A/B/C) for Initial/Primary, numeric string (0-20) for Secondary */
+  score: string | null;
   feedback?: string;
   gradedDate?: string;
   gradedBy?: number;
@@ -51,16 +52,32 @@ export interface Grade {
 
 export interface AssignmentFormValues {
   title: string;
-  description?: string;
+  description: string;
   assignmentType: AssignmentType;
-  totalPoints: number;
-  weightPercentage?: number;
+  link?: string;
   dueDate?: string;
 }
 
 export interface GradeFormValues {
   enrollmentId: number;
   assignmentId: number;
-  pointsEarned: number;
+  score: string;
   feedback?: string;
+}
+
+/** Shape returned by GET /api/assignments/:id/grades */
+export interface AssignmentGradesResponse {
+  assignment: {
+    title: string;
+    assignmentType: AssignmentType | null;
+    dueDate: string | null;
+  };
+  schoolLevelType: 'Initial' | 'Primary' | 'Secondary';
+  students: Array<{
+    enrollmentId: number;
+    studentName: string;
+    gradeId: number | null;
+    score: string | null;
+    feedback: string | null;
+  }>;
 }

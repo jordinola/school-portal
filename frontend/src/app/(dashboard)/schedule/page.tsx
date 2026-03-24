@@ -27,6 +27,7 @@ export default function SchedulePage() {
   const { t } = useTranslation('schedule');
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.roles?.includes('Administrator');
+  const isStudent = user?.roles?.includes('Student') ?? false;
 
   const [gradeLevels, setGradeLevels] = useState<GradeLevelSummary[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
@@ -40,6 +41,13 @@ export default function SchedulePage() {
   const [compareSectionId, setCompareSectionId] = useState<number | null>(null);
   const [modalState, setModalState] = useState<{ day: DayOfWeek; time: string; endTime?: string; roomNumber?: string } | null>(null);
   const [prefillClassId, setPrefillClassId] = useState<number | null>(null);
+
+  const [studentSlots, setStudentSlots] = useState<ScheduleSlot[]>([]);
+  const [studentScheduleError, setStudentScheduleError] = useState<string | null>(null);
+  const [studentRecessStart, setStudentRecessStart] = useState<string | null>(null);
+  const [studentRecessEnd, setStudentRecessEnd] = useState<string | null>(null);
+  const [studentRecessStart2, setStudentRecessStart2] = useState<string | null>(null);
+  const [studentRecessEnd2, setStudentRecessEnd2] = useState<string | null>(null);
 
   // Load grade levels and current academic year on mount
   useEffect(() => {
@@ -80,6 +88,29 @@ export default function SchedulePage() {
 
   useEffect(() => { loadSchedule(); }, [loadSchedule]);
 
+  useEffect(() => {
+    if (!isStudent) return;
+    apiClient
+      .get<{
+        data: {
+          slots: ScheduleSlot[];
+          recessStartTime: string | null;
+          recessEndTime: string | null;
+          recess2StartTime: string | null;
+          recess2EndTime: string | null;
+        };
+      }>('/api/students/me/schedule')
+      .then((res) => {
+        const d = res.data.data;
+        setStudentSlots(d.slots);
+        setStudentRecessStart(d.recessStartTime);
+        setStudentRecessEnd(d.recessEndTime);
+        setStudentRecessStart2(d.recess2StartTime);
+        setStudentRecessEnd2(d.recess2EndTime);
+      })
+      .catch(() => setStudentScheduleError(t('selectSection')));
+  }, [isStudent, t]);
+
   const recessStart = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recessStartTime ?? null;
   const recessEnd = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recessEndTime ?? null;
   const recessStart2 = gradeLevels.find((g) => g.gradeLevelId === selectedGl)?.schoolLevel.recess2StartTime ?? null;
@@ -90,6 +121,33 @@ export default function SchedulePage() {
     setPrefillClassId(null);
     setModalState({ day, time });
   }, [isAdmin, selectedSection]);
+
+  if (isStudent) {
+    return (
+      <div className="flex flex-col h-full p-6 gap-4">
+        <h1 className="text-xl font-bold text-text-primary">{t('title')}</h1>
+        {studentScheduleError && (
+          <p className="text-sm text-red-500">{studentScheduleError}</p>
+        )}
+        {studentSlots.length === 0 && !studentScheduleError ? (
+          <div className="flex-1 flex items-center justify-center text-text-muted text-sm">
+            {t('selectSection')}
+          </div>
+        ) : (
+          <div className="flex-1 overflow-auto">
+            <ScheduleGrid
+              slots={studentSlots}
+              recessStart={studentRecessStart}
+              recessEnd={studentRecessEnd}
+              recessStart2={studentRecessStart2}
+              recessEnd2={studentRecessEnd2}
+              readOnly
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full p-6 gap-4">

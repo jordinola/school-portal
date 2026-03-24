@@ -3,7 +3,7 @@ import { prisma } from '../lib/prisma';
 export async function createOrUpdateGrade(data: {
   enrollmentId: number;
   assignmentId: number;
-  pointsEarned: number;
+  score: string;
   feedback?: string;
   gradedBy?: number;
 }) {
@@ -15,7 +15,7 @@ export async function createOrUpdateGrade(data: {
     return prisma.grade.update({
       where: { gradeId: existing.gradeId },
       data: {
-        pointsEarned: data.pointsEarned,
+        score: data.score,
         feedback: data.feedback,
         gradedDate: new Date(),
         gradedBy: data.gradedBy,
@@ -27,11 +27,29 @@ export async function createOrUpdateGrade(data: {
     data: {
       enrollmentId: data.enrollmentId,
       assignmentId: data.assignmentId,
-      pointsEarned: data.pointsEarned,
+      score: data.score,
       feedback: data.feedback,
       gradedDate: new Date(),
       gradedBy: data.gradedBy,
       submissionDate: new Date(),
+    },
+  });
+}
+
+export async function updateGrade(
+  gradeId: number,
+  data: { score?: string; feedback?: string; gradedBy?: number }
+) {
+  const existing = await prisma.grade.findUnique({ where: { gradeId } });
+  if (!existing) throw Object.assign(new Error('Grade not found'), { statusCode: 404 });
+
+  return prisma.grade.update({
+    where: { gradeId },
+    data: {
+      score: data.score,
+      feedback: data.feedback,
+      ...(data.score !== undefined && { gradedDate: new Date() }),
+      gradedBy: data.gradedBy,
     },
   });
 }
@@ -57,7 +75,7 @@ export async function getEnrollmentGrades(enrollmentId: number) {
 export async function bulkGrade(grades: Array<{
   enrollmentId: number;
   assignmentId: number;
-  pointsEarned: number;
+  score: string;
   feedback?: string;
   gradedBy?: number;
 }>) {
@@ -84,43 +102,4 @@ export async function getClassGrades(classId: number) {
       { assignment: { dueDate: 'asc' } },
     ],
   });
-}
-
-export async function calculateFinalGrade(enrollmentId: number) {
-  const grades = await prisma.grade.findMany({
-    where: { enrollmentId },
-    include: {
-      assignment: { select: { totalPoints: true, weightPercentage: true } },
-    },
-  });
-
-  let totalWeighted = 0;
-  let totalWeight = 0;
-
-  for (const g of grades) {
-    if (g.pointsEarned !== null) {
-      const w = Number(g.assignment.weightPercentage ?? 0);
-      const pct = (Number(g.pointsEarned) / Number(g.assignment.totalPoints)) * 100;
-      totalWeighted += pct * w;
-      totalWeight += w;
-    }
-  }
-
-  const finalPct = totalWeight > 0
-    ? Math.round((totalWeighted / totalWeight) * 100) / 100
-    : 0;
-
-  const letter =
-    finalPct >= 90 ? 'A'
-    : finalPct >= 80 ? 'B'
-    : finalPct >= 70 ? 'C'
-    : finalPct >= 60 ? 'D'
-    : 'F';
-
-  await prisma.enrollment.update({
-    where: { enrollmentId },
-    data: { finalPercentage: finalPct, finalGrade: letter },
-  });
-
-  return { finalPercentage: finalPct, letterGrade: letter };
 }

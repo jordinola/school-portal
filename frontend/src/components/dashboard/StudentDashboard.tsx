@@ -2,53 +2,82 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
 import axiosInstance from '@/lib/axios';
 import { Spinner } from '@/components/ui/Spinner';
 import { EmptyState } from '@/components/common/EmptyState';
-import { Badge } from '@/components/common/Badge';
-import { StatCard } from '@/components/dashboard/StatCard';
+import ScheduleGrid from '@/app/(dashboard)/schedule/ScheduleGrid';
+import { WelcomeBanner } from '@/components/dashboard/student/WelcomeBanner';
+import { StudentCourseCards } from '@/components/dashboard/student/StudentCourseCards';
+import { StudentCurrentAssignments } from '@/components/dashboard/student/StudentCurrentAssignments';
+import { StudentPastAssignments } from '@/components/dashboard/student/StudentPastAssignments';
+import { AnnouncementsPlaceholder } from '@/components/dashboard/student/AnnouncementsPlaceholder';
+import { useAuthStore } from '@/store/authStore';
 import type { StudentDashboard as StudentDashboardData } from '@/types/analytics';
+import type { ScheduleSlot } from '@/types/scheduleSlot';
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/**
- * Maps a letter grade to a Badge variant for visual distinction.
- */
-function gradeVariant(
-  letterGrade: string | null
-): 'green' | 'blue' | 'yellow' | 'red' | 'gray' {
-  if (!letterGrade) return 'gray';
-  const g = letterGrade.toUpperCase();
-  if (g === 'A') return 'green';
-  if (g === 'B') return 'blue';
-  if (g === 'C') return 'yellow';
-  return 'red';
+interface AssignmentItem {
+  assignmentId: number;
+  title: string;
+  assignmentType: string | null;
+  dueDate: string | null;
+  courseName: string;
+  score: string | null;
+  classId: number;
+  classSessionId: number | null;
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+interface CourseItem {
+  courseId: number;
+  classId: number;
+  courseName: string;
+  teacherName: string;
+  currentGrade: string | null;
+}
+
+// Field names match the backend StudentScheduleResult shape
+interface ScheduleResponse {
+  slots: ScheduleSlot[];
+  recessStartTime: string | null;
+  recessEndTime: string | null;
+  recess2StartTime: string | null;
+  recess2EndTime: string | null;
+}
 
 export function StudentDashboard() {
   const { t } = useTranslation('dashboard');
-  const [data, setData] = useState<StudentDashboardData | null>(null);
+  const user = useAuthStore((s) => s.user);
+
+  const [analytics, setAnalytics] = useState<StudentDashboardData | null>(null);
+  const [pendingAssignments, setPendingAssignments] = useState<AssignmentItem[]>([]);
+  const [pastAssignments, setPastAssignments] = useState<AssignmentItem[]>([]);
+  const [schedule, setSchedule] = useState<ScheduleResponse | null>(null);
+  const [courses, setCourses] = useState<CourseItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function fetchDashboard() {
+    async function fetchAll() {
       try {
         setLoading(true);
         setError(null);
-        const res = await axiosInstance.get<StudentDashboardData>(
-          '/api/analytics/student/dashboard'
-        );
+
+        const [analyticsRes, pendingRes, pastRes, scheduleRes, coursesRes] = await Promise.all([
+          axiosInstance.get<{ data: StudentDashboardData }>('/api/analytics/student/dashboard'),
+          axiosInstance.get<{ data: AssignmentItem[] }>('/api/students/me/assignments?status=pending'),
+          axiosInstance.get<{ data: AssignmentItem[] }>('/api/students/me/assignments?status=past'),
+          axiosInstance.get<{ data: ScheduleResponse }>('/api/students/me/schedule'),
+          axiosInstance.get<{ data: CourseItem[] }>('/api/students/me/courses'),
+        ]);
+
         if (!cancelled) {
-          setData(res.data);
+          setAnalytics(analyticsRes.data.data);
+          setPendingAssignments(pendingRes.data.data);
+          setPastAssignments(pastRes.data.data);
+          setSchedule(scheduleRes.data.data);
+          setCourses(coursesRes.data.data);
         }
       } catch {
         if (!cancelled) {
@@ -61,11 +90,11 @@ export function StudentDashboard() {
       }
     }
 
-    fetchDashboard();
+    fetchAll();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   if (loading) {
     return (
@@ -75,7 +104,7 @@ export function StudentDashboard() {
     );
   }
 
-  if (error || !data) {
+  if (error || !analytics) {
     return (
       <div className="py-12">
         <EmptyState title={t('unableToLoad')} description={error ?? undefined} />
@@ -83,127 +112,87 @@ export function StudentDashboard() {
     );
   }
 
-  const { enrollments, attendanceSummary, recentGrades } = data;
+  const { attendanceSummary } = analytics;
+  const studentName = user?.name ?? '';
 
   return (
-    <div className="space-y-8">
-      {/* ------------------------------------------------------------------ */}
-      {/* Attendance summary stat cards                                         */}
-      {/* ------------------------------------------------------------------ */}
-      <div>
-        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('myAttendance')}</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <StatCard
-            title={t('present')}
-            value={attendanceSummary.presentCount}
-            color="green"
-          />
-          <StatCard
-            title={t('absent')}
-            value={attendanceSummary.absentCount}
-            color="red"
-          />
-          <StatCard
-            title={t('late')}
-            value={attendanceSummary.lateCount}
-            color="orange"
-          />
-          <StatCard
-            title={t('attendanceRate')}
-            value={`${attendanceSummary.attendanceRate.toFixed(1)}%`}
-            color="blue"
-          />
+    <div className="space-y-6">
+      {/* Welcome Banner */}
+      <WelcomeBanner
+        studentName={studentName}
+        gradeSection=""
+        academicYear=""
+        attendanceRate={attendanceSummary.attendanceRate}
+        pendingCount={pendingAssignments.length}
+        attended={attendanceSummary.present + attendanceSummary.late}
+        total={attendanceSummary.total}
+      />
+
+      {/* Two-column body */}
+      <div className="flex gap-6">
+        {/* Left column (3/5) */}
+        <div className="w-3/5 shrink-0 space-y-6">
+          {/* Schedule */}
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-base font-semibold text-text-secondary">
+                {t('mySchedule')}
+              </h3>
+              <Link href="/schedule" className="text-xs font-medium text-blue-600 hover:underline">
+                {t('fullSchedule')}
+              </Link>
+            </div>
+            {schedule ? (
+              <ScheduleGrid
+                slots={schedule.slots}
+                recessStart={schedule.recessStartTime}
+                recessEnd={schedule.recessEndTime}
+                recessStart2={schedule.recess2StartTime}
+                recessEnd2={schedule.recess2EndTime}
+                readOnly
+              />
+            ) : (
+              <p className="text-sm text-text-muted">{t('noEnrolledCourses')}</p>
+            )}
+          </section>
+
+          {/* Courses */}
+          <section>
+            <h3 className="text-base font-semibold text-text-secondary mb-3">
+              {t('myCourses')}
+            </h3>
+            <StudentCourseCards courses={courses} />
+          </section>
         </div>
-      </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Enrolled courses                                                      */}
-      {/* ------------------------------------------------------------------ */}
-      <div>
-        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('myCourses')}</h3>
-        {enrollments.length === 0 ? (
-          <EmptyState
-            title={t('noEnrolledCourses')}
-            description={t('noEnrolledCoursesDesc')}
-          />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {enrollments.map((enr) => (
-              <div
-                key={enr.classId}
-                className="bg-bg-surface rounded-xl shadow-sm border border-border-subtle p-5 flex flex-col gap-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-text-primary text-sm leading-snug truncate">
-                      {enr.courseName}
-                    </p>
-                    <p className="text-xs text-text-muted mt-0.5 font-mono">{enr.courseCode}</p>
-                  </div>
-                  <Badge
-                    variant={gradeVariant(enr.currentGrade)}
-                    label={enr.currentGrade ?? 'N/A'}
-                  />
-                </div>
-                <p className="text-xs text-text-muted">{enr.className}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+        {/* Right column (3/5) */}
+        <div className="flex-1 space-y-6">
+          {/* Current assignments */}
+          <section>
+            <h3 className="text-base font-semibold text-text-secondary mb-3">
+              {t('currentAssignments')}
+            </h3>
+            <StudentCurrentAssignments assignments={pendingAssignments} />
+          </section>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Recent grades table                                                   */}
-      {/* ------------------------------------------------------------------ */}
-      <div className="bg-bg-surface rounded-xl shadow-sm p-6">
-        <h3 className="text-base font-semibold text-text-secondary mb-4">{t('recentGrades')}</h3>
-        {recentGrades.length === 0 ? (
-          <EmptyState title={t('noGradesYet')} />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead>
-                <tr className="border-b border-border-subtle">
-                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
-                    {t('assignment')}
-                  </th>
-                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide">
-                    {t('course')}
-                  </th>
-                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    {t('score')}
-                  </th>
-                  <th className="pb-3 pr-4 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    {t('grade')}
-                  </th>
-                  <th className="pb-3 font-semibold text-text-muted text-xs uppercase tracking-wide text-right">
-                    {t('date')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle">
-                {recentGrades.slice(0, 5).map((g, idx) => (
-                  <tr key={idx} className="hover:bg-bg-subtle transition-colors">
-                    <td className="py-3 pr-4 font-medium text-text-primary">{g.assignmentName}</td>
-                    <td className="py-3 pr-4 text-text-muted text-xs">{g.courseName}</td>
-                    <td className="py-3 pr-4 text-right font-semibold text-text-secondary">
-                      {g.grade}
-                    </td>
-                    <td className="py-3 pr-4 text-right">
-                      <Badge
-                        variant={gradeVariant(g.letterGrade)}
-                        label={g.letterGrade}
-                      />
-                    </td>
-                    <td className="py-3 text-right text-text-muted text-xs">
-                      {new Date(g.gradedAt).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+          {/* Past assignments */}
+          {pastAssignments.length > 0 && (
+            <section>
+              <h3 className="text-base font-semibold text-text-secondary mb-3">
+                {t('pastAssignments')}
+              </h3>
+              <StudentPastAssignments assignments={pastAssignments} />
+            </section>
+          )}
+
+          {/* Announcements */}
+          <section>
+            <h3 className="text-base font-semibold text-text-secondary mb-3">
+              {t('announcements')}
+            </h3>
+            <AnnouncementsPlaceholder />
+          </section>
+        </div>
       </div>
     </div>
   );

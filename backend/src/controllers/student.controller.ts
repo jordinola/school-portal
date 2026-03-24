@@ -151,3 +151,75 @@ export async function getReportCard(
     next(error);
   }
 }
+
+export async function getMeAssignments(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const status = (req.query['status'] as string) === 'past' ? 'past' : 'pending';
+    const result = await studentService.getStudentAssignments(userId, status);
+    res.json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMeSchedule(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const result = await studentService.getStudentSchedule(userId);
+    res.json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMeCourses(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const result = await studentService.getStudentCourses(userId);
+    res.json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMyClasses(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const classes = await studentService.getStudentClasses(userId);
+    res.json({ data: classes });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Student not found') {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+}
+
+export async function getMySessionAttendance(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const sessionId = parseInt(req.params['sessionId'] as string, 10);
+    if (isNaN(sessionId)) {
+      res.status(400).json({ error: 'Invalid sessionId' });
+      return;
+    }
+    const result = await studentService.getStudentSessionAttendance(userId, sessionId);
+    res.json({ data: result });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Student not found') {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+}

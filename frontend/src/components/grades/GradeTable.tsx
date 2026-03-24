@@ -13,9 +13,11 @@ interface GradeTableProps {
 }
 
 /** Returns a percentage as a 0–100 number, or null if data is missing. */
-function calcPercent(pointsEarned: number, totalPoints: number): number | null {
-  if (!totalPoints) return null;
-  return Math.round((pointsEarned / totalPoints) * 100);
+function calcPercent(score: string | null, totalPoints: number): number | null {
+  if (!score || !totalPoints) return null;
+  const numScore = parseFloat(score);
+  if (isNaN(numScore)) return null;
+  return Math.round((numScore / totalPoints) * 100);
 }
 
 /** Letter grade derived from percentage. */
@@ -102,7 +104,7 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
         <tbody className="divide-y divide-border-subtle">
           {grades.map((grade) => {
             const totalPoints = grade.assignment?.totalPoints ?? 0;
-            const percent = calcPercent(grade.pointsEarned, totalPoints);
+            const percent = calcPercent(grade.score, totalPoints);
             const studentName = grade.enrollment?.student
               ? `${grade.enrollment.student.user.firstName} ${grade.enrollment.student.user.lastName}`
               : '—';
@@ -133,7 +135,7 @@ export function GradeTable({ grades, showStudent = false }: GradeTableProps) {
                   />
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums text-text-secondary">
-                  {grade.pointsEarned} / {totalPoints || '?'}
+                  {grade.score ?? '—'} {totalPoints ? `/ ${totalPoints}` : ''}
                 </td>
                 <td className="px-4 py-3">
                   <PercentCell percent={percent} />

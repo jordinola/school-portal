@@ -27,18 +27,17 @@ export async function getById(req: Request, res: Response, next: NextFunction) {
 export async function create(req: Request, res: Response, next: NextFunction) {
   try {
     const classId = Number(req.params['classId']);
-    const { title, description, assignmentType, totalPoints, weightPercentage, dueDate } =
+    const { title, description, assignmentType, classSessionId, dueDate } =
       req.body as {
         title: string;
         description?: string;
         assignmentType?: string;
-        totalPoints: number;
-        weightPercentage?: number;
+        classSessionId?: number;
         dueDate?: string;
       };
 
-    if (!title || totalPoints === undefined) {
-      res.status(400).json({ error: 'title and totalPoints are required' });
+    if (!title) {
+      res.status(400).json({ error: 'title is required' });
       return;
     }
 
@@ -46,8 +45,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
       title,
       description,
       assignmentType,
-      totalPoints,
-      weightPercentage,
+      classSessionId,
       dueDate,
     });
     res.status(201).json({ data, message: 'Assignment created successfully' });
@@ -115,4 +113,14 @@ export async function linkMaterial(req: Request, res: Response, next: NextFuncti
     const data = await assignmentService.linkMaterial(assignmentId, Number(materialId), isRequired);
     res.json({ data, message: 'Material linked to assignment successfully' });
   } catch (error) { next(error); }
+}
+
+export async function getAssignmentGrades(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const assignmentId = Number(req.params['id']);
+    const data = await assignmentService.getAssignmentGrades(assignmentId);
+    res.json({ data });
+  } catch (error) {
+    next(error);
+  }
 }
