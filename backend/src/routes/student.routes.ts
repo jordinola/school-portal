@@ -41,6 +41,13 @@ router.get('/search', authenticate, studentController.search);
 router.get('/me/assignments', authenticate, authorize('Student'), studentController.getMeAssignments);
 router.get('/me/schedule', authenticate, authorize('Student'), studentController.getMeSchedule);
 router.get('/me/courses', authenticate, authorize('Student'), studentController.getMeCourses);
+router.get('/me/classes', authenticate, authorize('Student'), studentController.getMyClasses);
+router.get(
+  '/me/sessions/:sessionId/attendance',
+  authenticate,
+  authorize('Student'),
+  studentController.getMySessionAttendance,
+);
 
 /**
  * @swagger

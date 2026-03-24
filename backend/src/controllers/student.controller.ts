@@ -182,3 +182,44 @@ export async function getMeCourses(req: Request, res: Response, next: NextFuncti
     next(error);
   }
 }
+
+export async function getMyClasses(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const classes = await studentService.getStudentClasses(userId);
+    res.json({ data: classes });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Student not found') {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+}
+
+export async function getMySessionAttendance(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const sessionId = parseInt(req.params['sessionId'] as string, 10);
+    if (isNaN(sessionId)) {
+      res.status(400).json({ error: 'Invalid sessionId' });
+      return;
+    }
+    const result = await studentService.getStudentSessionAttendance(userId, sessionId);
+    res.json({ data: result });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Student not found') {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    next(error);
+  }
+}

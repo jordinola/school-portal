@@ -627,6 +627,97 @@ export async function getStudentCourses(userId: number): Promise<StudentCourseIt
   }));
 }
 
+// Returns all active-enrolled classes for the authenticated student.
+export async function getStudentClasses(userId: number) {
+  const student = await prisma.student.findUnique({
+    where: { userId },
+    select: { studentId: true },
+  });
+  if (!student) throw new Error('Student not found');
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { studentId: student.studentId, status: 'Enrolled' },
+    include: {
+      class: {
+        include: {
+          course: { select: { courseId: true, courseName: true, courseCode: true } },
+          teacher: {
+            include: {
+              user: { select: { firstName: true, lastName: true } },
+            },
+          },
+          section: {
+            include: {
+              gradeLevel: { select: { gradeLevelId: true, levelName: true } },
+            },
+          },
+          academicYear: { select: { academicYearId: true, yearName: true } },
+          scheduleSlots: {
+            select: {
+              scheduleSlotId: true,
+              dayOfWeek: true,
+              startTime: true,
+              endTime: true,
+              roomNumber: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: { enrollmentDate: 'desc' },
+  });
+
+  return enrollments.map((e) => ({
+    enrollmentId: e.enrollmentId,
+    classId: e.class.classId,
+    className: e.class.className,
+    course: e.class.course,
+    teacher: e.class.teacher,
+    section: e.class.section,
+    academicYear: e.class.academicYear,
+    scheduleSlots: e.class.scheduleSlots,
+    currentEnrollment: e.class.currentEnrollment,
+  }));
+}
+
+// Returns the attendance status for the authenticated student at a specific session.
+export async function getStudentSessionAttendance(
+  userId: number,
+  sessionId: number,
+): Promise<{ status: 'Present' | 'Absent' | 'Late' | 'Excused' | null }> {
+  const student = await prisma.student.findUnique({
+    where: { userId },
+    select: { studentId: true },
+  });
+  if (!student) throw new Error('Student not found');
+
+  const session = await prisma.classSession.findUnique({
+    where: { classSessionId: sessionId },
+    select: { scheduleSlotId: true, date: true, scheduleSlot: { select: { classId: true } } },
+  });
+  if (!session) return { status: null };
+
+  const enrollment = await prisma.enrollment.findFirst({
+    where: {
+      studentId: student.studentId,
+      classId: session.scheduleSlot.classId,
+      status: 'Enrolled',
+    },
+    select: { enrollmentId: true },
+  });
+  if (!enrollment) return { status: null };
+
+  const record = await prisma.attendance.findFirst({
+    where: {
+      enrollmentId: enrollment.enrollmentId,
+      attendanceDate: session.date,
+    },
+    select: { status: true },
+  });
+
+  return { status: (record?.status as 'Present' | 'Absent' | 'Late' | 'Excused') ?? null };
+}
+
 // Report card: grades summary per enrollment
 export async function getReportCard(studentId: number) {
   const enrollments = await prisma.enrollment.findMany({

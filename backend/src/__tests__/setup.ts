@@ -110,6 +110,7 @@ jest.mock('../lib/prisma', () => ({
     },
     enrollment: {
       findMany: jest.fn(),
+      findFirst: jest.fn(),
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
