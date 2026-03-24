@@ -45,7 +45,8 @@
     "Present": "Presente",
     "Absent": "Ausente",
     "Late": "Tarde",
-    "Excused": "Justificado"
+    "Excused": "Justificado",
+    "notRecorded": "Sin registro"
   },
   "homework": "Tarea",
   "addHomework": "+ Agregar tarea",

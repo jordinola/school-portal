@@ -160,20 +160,32 @@ export default function SessionDetail({ classId, session, onSaved, initialAssign
       {isStudent ? (
         <>
           <hr className="border-gray-200" />
-          <div className="space-y-1">
+          <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-700">{t('attendance')}</h3>
             {studentAttendance === 'loading' ? (
-              <p className="text-sm text-gray-400">…</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-400">
+                …
+              </span>
             ) : studentAttendance === 'Present' ? (
-              <p className="text-sm text-green-700 font-medium">✓ {t('attendanceStatus.Present')}</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                ✓ {t('attendanceStatus.Present')}
+              </span>
             ) : studentAttendance === 'Absent' ? (
-              <p className="text-sm text-red-600 font-medium">✗ {t('attendanceStatus.Absent')}</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                ✗ {t('attendanceStatus.Absent')}
+              </span>
             ) : studentAttendance === 'Late' ? (
-              <p className="text-sm text-yellow-600 font-medium">⏱ {t('attendanceStatus.Late')}</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+                ⏱ {t('attendanceStatus.Late')}
+              </span>
             ) : studentAttendance === 'Excused' ? (
-              <p className="text-sm text-blue-600 font-medium">◎ {t('attendanceStatus.Excused')}</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                ◎ {t('attendanceStatus.Excused')}
+              </span>
             ) : (
-              <p className="text-sm text-gray-400">No attendance recorded</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-400">
+                — {t('attendanceStatus.notRecorded')}
+              </span>
             )}
           </div>
         </>

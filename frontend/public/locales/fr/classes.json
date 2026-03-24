@@ -45,7 +45,8 @@
     "Present": "Présent",
     "Absent": "Absent",
     "Late": "En retard",
-    "Excused": "Excusé"
+    "Excused": "Excusé",
+    "notRecorded": "Non enregistré"
   },
   "homework": "Devoir",
   "addHomework": "+ Ajouter un devoir",
