@@ -7,6 +7,7 @@ import * as sessionController from '../controllers/classSession.controller';
 import * as classMaterialController from '../controllers/classMaterial.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorize } from '../middleware/authorize';
+import { uploadSingle } from '../middleware/upload.middleware';
 
 const router: IRouter = Router();
 
@@ -49,5 +50,9 @@ router.put('/:classId/sessions/:sessionId', authenticate, authorize('Teacher', '
 // Session attendance
 router.get('/:classId/sessions/:sessionId/attendance', authenticate, sessionController.getSessionAttendance);
 router.put('/:classId/sessions/:sessionId/attendance', authenticate, authorize('Teacher', 'Administrator'), sessionController.bulkUpsertAttendance);
+
+// Session material routes
+router.post('/:classId/sessions/:sessionId/materials', authenticate, authorize('Teacher', 'Administrator'), uploadSingle, sessionController.addSessionMaterial);
+router.delete('/:classId/sessions/:sessionId/materials/:materialId', authenticate, authorize('Teacher', 'Administrator'), sessionController.removeSessionMaterial);
 
 export default router;
