@@ -153,6 +153,12 @@ enum SchoolLevelType {
   Secondary
 }
 
+enum MaterialDeliveryStatus {
+  Pending
+  PartiallyDelivered
+  Delivered
+}
+
 enum GradeLevelHistoryStatus {
   InProgress
   Promoted
@@ -209,8 +215,9 @@ model User {
   grantedPermissions   MaterialPermission[] @relation("PermissionGranter")
   materialPermissions  MaterialPermission[] @relation("UserPermission")
   materialAccessLogs   MaterialAccessLog[]
-  createdStudents      Student[]            @relation("StudentCreator")
-  createdSessions      ClassSession[]       @relation("SessionCreator")
+  createdStudents          Student[]                 @relation("StudentCreator")
+  createdSessions          ClassSession[]            @relation("SessionCreator")
+  materialDeliveryUpdates  StudentMaterialDelivery[] @relation("MaterialDeliveryUpdater")
 
   @@map("users")
 }
@@ -510,15 +517,16 @@ model Class {
   currentEnrollment Int    @default(0) @map("current_enrollment")
   sectionId         Int    @map("section_id")
 
-  academicYear  AcademicYear   @relation(fields: [academicYearId], references: [academicYearId], onDelete: Restrict)
-  course        Course         @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
-  teacher       Teacher        @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
-  enrollments   Enrollment[]
-  assignments   Assignment[]
-  materials     CourseMaterial[]
-  announcements Announcement[]
-  section       Section        @relation(fields: [sectionId], references: [sectionId], onDelete: Restrict)
-  scheduleSlots ScheduleSlot[]
+  academicYear   AcademicYear    @relation(fields: [academicYearId], references: [academicYearId], onDelete: Restrict)
+  course         Course          @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+  teacher        Teacher         @relation(fields: [teacherId], references: [teacherId], onDelete: Cascade)
+  enrollments    Enrollment[]
+  assignments    Assignment[]
+  materials      CourseMaterial[]
+  announcements  Announcement[]
+  section        Section         @relation(fields: [sectionId], references: [sectionId], onDelete: Restrict)
+  scheduleSlots  ScheduleSlot[]
+  classMaterials ClassMaterial[]
 
   @@unique([courseId, sectionId, academicYearId])
   @@map("classes")
@@ -560,6 +568,35 @@ model ClassSession {
   @@map("class_sessions")
 }
 
+model ClassMaterial {
+  id        Int      @id @default(autoincrement())
+  classId   Int      @map("class_id")
+  name      String   @db.VarChar(300)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  class      Class                     @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  deliveries StudentMaterialDelivery[]
+
+  @@map("class_materials")
+}
+
+model StudentMaterialDelivery {
+  id              Int                    @id @default(autoincrement())
+  classMaterialId Int                    @map("class_material_id")
+  enrollmentId    Int                    @map("enrollment_id")
+  status          MaterialDeliveryStatus @default(Pending)
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  updatedBy       Int                    @map("updated_by")
+
+  classMaterial ClassMaterial @relation(fields: [classMaterialId], references: [id], onDelete: Cascade)
+  enrollment    Enrollment    @relation(fields: [enrollmentId], references: [enrollmentId], onDelete: Cascade)
+  updater       User          @relation("MaterialDeliveryUpdater", fields: [updatedBy], references: [userId], onDelete: Restrict)
+
+  @@unique([classMaterialId, enrollmentId])
+  @@map("student_material_deliveries")
+}
+
 model Enrollment {
   enrollmentId    Int              @id @default(autoincrement()) @map("enrollment_id")
   studentId       Int              @map("student_id")
@@ -569,12 +606,13 @@ model Enrollment {
   finalGrade      String?          @map("final_grade") @db.VarChar(5)
   finalPercentage Decimal?         @map("final_percentage") @db.Decimal(5, 2)
 
-  student      Student             @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
-  class        Class               @relation(fields: [classId], references: [classId], onDelete: Cascade)
-  grades       Grade[]
-  attendance   Attendance[]
-  submissions  StudentSubmission[]
-  periodGrades PeriodGrade[]
+  student            Student                   @relation(fields: [studentId], references: [studentId], onDelete: Cascade)
+  class              Class                     @relation(fields: [classId], references: [classId], onDelete: Cascade)
+  grades             Grade[]
+  attendance         Attendance[]
+  submissions        StudentSubmission[]
+  periodGrades       PeriodGrade[]
+  materialDeliveries StudentMaterialDelivery[]
 
   @@unique([studentId, classId])
   @@map("enrollments")
