@@ -84,6 +84,11 @@ describe('Session Material Service', () => {
       }, fakeFile);
 
       expect(result.fileUrl).toBe('/files/materials/TestClass/2026-03-24/test.pptx');
+      expect(prisma.courseMaterial.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ fileUrl: '/files/materials/TestClass/2026-03-24/test.pptx' }),
+        })
+      );
     });
   });
 
@@ -118,6 +123,20 @@ describe('Session Material Service', () => {
     it('rejects with 404 when material not found', async () => {
       (prisma.courseMaterial.findUnique as jest.Mock).mockResolvedValue(null);
       await expect(service.deleteSessionMaterial(99, 1)).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it('soft-deletes without calling storage.delete when fileUrl is null', async () => {
+      const materialWithNoFile = { ...mockMaterial, fileUrl: null };
+      (prisma.courseMaterial.findUnique as jest.Mock).mockResolvedValue(materialWithNoFile);
+      (prisma.courseMaterial.update as jest.Mock).mockResolvedValue({ ...materialWithNoFile, status: 'Archived' });
+
+      const { getStorageService } = jest.requireMock('../lib/storage') as { getStorageService: () => { delete: jest.Mock } };
+      const storageMock = getStorageService();
+
+      await service.deleteSessionMaterial(10, 1);
+
+      expect(prisma.courseMaterial.update).toHaveBeenCalled();
+      expect(storageMock.delete).not.toHaveBeenCalled();
     });
   });
 });

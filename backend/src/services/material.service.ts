@@ -171,7 +171,7 @@ export async function createSessionMaterial(
   return { ...created, fileUrl };
 }
 
-export async function deleteSessionMaterial(materialId: number, sessionId: number) {
+export async function deleteSessionMaterial(materialId: number, _sessionId: number) {
   const material = await prisma.courseMaterial.findUnique({ where: { materialId } });
   if (!material) throw makeError('Material not found', 404);
 
