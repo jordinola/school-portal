@@ -54,6 +54,8 @@ export interface StudentScheduleResult {
   }>;
   recessStartTime: string | null;
   recessEndTime: string | null;
+  recess2StartTime: string | null;
+  recess2EndTime: string | null;
 }
 
 export interface StudentFilters {
@@ -587,6 +589,8 @@ export async function getStudentSchedule(userId: number): Promise<StudentSchedul
     slots,
     recessStartTime: schoolLevel?.recessStartTime ?? null,
     recessEndTime: schoolLevel?.recessEndTime ?? null,
+    recess2StartTime: schoolLevel?.recess2StartTime ?? null,
+    recess2EndTime: schoolLevel?.recess2EndTime ?? null,
   };
 }
 

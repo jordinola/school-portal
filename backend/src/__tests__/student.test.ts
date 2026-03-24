@@ -311,6 +311,8 @@ describe('Student Service', () => {
           schoolLevel: {
             recessStartTime: '10:00',
             recessEndTime: '10:20',
+            recess2StartTime: '12:30',
+            recess2EndTime: '13:00',
           },
         },
       },
@@ -329,6 +331,8 @@ describe('Student Service', () => {
       expect(result.slots).toHaveLength(1);
       expect(result.recessStartTime).toBe('10:00');
       expect(result.recessEndTime).toBe('10:20');
+      expect(result.recess2StartTime).toBe('12:30');
+      expect(result.recess2EndTime).toBe('13:00');
     });
 
     it('returns null recess times when no grade level history exists', async () => {
