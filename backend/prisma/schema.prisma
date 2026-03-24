@@ -569,8 +569,8 @@ model ClassSession {
 }
 
 model ClassMaterial {
-  id        Int      @id @default(autoincrement())
-  classId   Int      @map("class_id")
+  classMaterialId Int      @id @default(autoincrement()) @map("class_material_id")
+  classId         Int      @map("class_id")
   name      String   @db.VarChar(300)
   sortOrder Int      @default(0) @map("sort_order")
   createdAt DateTime @default(now()) @map("created_at")
@@ -582,14 +582,14 @@ model ClassMaterial {
 }
 
 model StudentMaterialDelivery {
-  id              Int                    @id @default(autoincrement())
-  classMaterialId Int                    @map("class_material_id")
+  studentMaterialDeliveryId Int                    @id @default(autoincrement()) @map("student_material_delivery_id")
+  classMaterialId           Int                    @map("class_material_id")
   enrollmentId    Int                    @map("enrollment_id")
   status          MaterialDeliveryStatus @default(Pending)
   updatedAt       DateTime               @updatedAt @map("updated_at")
   updatedBy       Int                    @map("updated_by")
 
-  classMaterial ClassMaterial @relation(fields: [classMaterialId], references: [id], onDelete: Cascade)
+  classMaterial ClassMaterial @relation(fields: [classMaterialId], references: [classMaterialId], onDelete: Cascade)
   enrollment    Enrollment    @relation(fields: [enrollmentId], references: [enrollmentId], onDelete: Cascade)
   updater       User          @relation("MaterialDeliveryUpdater", fields: [updatedBy], references: [userId], onDelete: Restrict)
 
