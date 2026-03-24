@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import apiClient from '@/lib/axios';
 import SessionTimeline from './SessionTimeline';
@@ -12,7 +12,9 @@ import type { ClassSession, ClassDetail, CreateSessionForm } from '@/types/class
 export default function ClassPage() {
   const { t } = useTranslation('classes');
   const params = useParams();
+  const searchParams = useSearchParams();
   const classId = Number(params['classId']);
+  const targetSessionId = searchParams.get('sessionId') ? Number(searchParams.get('sessionId')) : null;
 
   const [classDetail, setClassDetail] = useState<ClassDetail | null>(null);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
@@ -31,10 +33,13 @@ export default function ClassPage() {
       setSessions(res.data.data);
       if (res.data.data.length > 0 && !hasAutoSelected.current) {
         hasAutoSelected.current = true;
-        setSelectedSession(res.data.data[0]);
+        const target = targetSessionId
+          ? (res.data.data.find((s) => s.classSessionId === targetSessionId) ?? res.data.data[0])
+          : res.data.data[0];
+        setSelectedSession(target);
       }
     }).catch(() => { setSessionsError(true); });
-  }, [classId]);
+  }, [classId, targetSessionId]);
 
   useEffect(() => {
     apiClient.get<{ data: ClassDetail }>(`/api/classes/${classId}`).then((res) => {

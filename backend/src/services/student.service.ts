@@ -29,6 +29,8 @@ export interface StudentAssignmentItem {
   dueDate: string | null;
   courseName: string;
   score: string | null;
+  classId: number;
+  classSessionId: number | null;
 }
 
 export interface StudentCourseItem {
@@ -477,6 +479,7 @@ export async function getStudentAssignments(
       assignmentType: true,
       dueDate: true,
       classId: true,
+      classSessionId: true,
     },
   });
 
@@ -522,6 +525,8 @@ export async function getStudentAssignments(
       dueDate: a.dueDate ? a.dueDate.toISOString() : null,
       courseName,
       score,
+      classId: a.classId,
+      classSessionId: a.classSessionId ?? null,
     });
   }
 

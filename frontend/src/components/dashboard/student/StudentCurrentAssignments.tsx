@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
 
@@ -9,6 +10,8 @@ interface PendingAssignment {
   assignmentType: string | null;
   dueDate: string | null;
   courseName: string;
+  classId: number;
+  classSessionId: number | null;
 }
 
 interface StudentCurrentAssignmentsProps {
@@ -50,14 +53,16 @@ export function StudentCurrentAssignments({ assignments }: StudentCurrentAssignm
                   {dueDateLabel}
                 </p>
               </div>
-              <button
-                type="button"
+              <Link
+                href={
+                  a.classSessionId
+                    ? `/classes/${a.classId}?sessionId=${a.classSessionId}`
+                    : `/classes/${a.classId}`
+                }
                 className="shrink-0 text-xs font-medium text-blue-600 hover:underline"
-                disabled
-                title="Available in Plan 3"
               >
                 {t('view')}
-              </button>
+              </Link>
             </li>
           );
         })}

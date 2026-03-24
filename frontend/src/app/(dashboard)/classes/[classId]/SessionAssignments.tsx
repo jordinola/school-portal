@@ -11,6 +11,14 @@ import { useAuthStore } from '@/store/authStore';
 import type { SessionAssignment } from '@/types/classSession';
 import type { AssignmentFormValues, AssignmentType } from '@/types/grade';
 
+interface AssignmentDetail {
+  assignmentId: number;
+  title: string;
+  description: string | null;
+  assignmentType: string | null;
+  dueDate: string | null;
+}
+
 const ASSIGNMENT_TYPES: AssignmentType[] = [
   'Homework', 'Quiz', 'Exam', 'Project', 'Presentation', 'Other',
 ];
@@ -53,6 +61,22 @@ export default function SessionAssignments({
 
   const [showForm, setShowForm] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [viewingAssignment, setViewingAssignment] = useState<AssignmentDetail | null>(null);
+  const [viewLoading, setViewLoading] = useState(false);
+
+  const handleViewAssignment = async (assignmentId: number) => {
+    if (viewingAssignment?.assignmentId === assignmentId) {
+      setViewingAssignment(null);
+      return;
+    }
+    setViewLoading(true);
+    try {
+      const res = await apiClient.get<{ data: AssignmentDetail }>(`/api/assignments/${assignmentId}`);
+      setViewingAssignment(res.data.data);
+    } finally {
+      setViewLoading(false);
+    }
+  };
 
   const {
     register,
@@ -225,33 +249,78 @@ export default function SessionAssignments({
       ) : (
         <ul className="divide-y divide-gray-100 rounded-md border border-gray-200 overflow-hidden">
           {assignments.map((a) => (
-            <li key={a.assignmentId} className="px-3 py-2 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-sm font-medium text-gray-800 truncate">{a.title}</div>
-                <div className="flex gap-2 mt-0.5">
-                  {a.assignmentType && (
-                    <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-                      {t(`assignmentTypes.${a.assignmentType}`)}
-                    </span>
+            <li key={a.assignmentId}>
+              <div className="px-3 py-2 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-gray-800 truncate">{a.title}</div>
+                  <div className="flex gap-2 mt-0.5">
+                    {a.assignmentType && (
+                      <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                        {t(`assignmentTypes.${a.assignmentType}`)}
+                      </span>
+                    )}
+                    {a.dueDate && (
+                      <span className="text-xs text-gray-500">
+                        {t('dueDate')} {new Date(a.dueDate).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {isTeacher ? (
+                  <button
+                    onClick={() =>
+                      router.push(
+                        `/classes/${classId}/sessions/${sessionId}/assignments/${a.assignmentId}/grade`
+                      )
+                    }
+                    className="shrink-0 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 whitespace-nowrap"
+                  >
+                    {t('gradeStudents')}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleViewAssignment(a.assignmentId)}
+                    disabled={viewLoading}
+                    className="shrink-0 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 whitespace-nowrap disabled:opacity-50"
+                  >
+                    {viewingAssignment?.assignmentId === a.assignmentId ? t('close') : t('view')}
+                  </button>
+                )}
+              </div>
+
+              {/* Read-only detail panel for students */}
+              {!isTeacher && viewingAssignment?.assignmentId === a.assignmentId && (
+                <div className="mx-3 mb-3 rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3">
+                  {/* Type */}
+                  {viewingAssignment.assignmentType && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 mb-0.5">{t('assignmentType')}</p>
+                      <p className="text-sm text-gray-800">{t(`assignmentTypes.${viewingAssignment.assignmentType}`)}</p>
+                    </div>
                   )}
-                  {a.dueDate && (
-                    <span className="text-xs text-gray-500">
-                      {t('dueDate')} {new Date(a.dueDate).toLocaleDateString()}
-                    </span>
+
+                  {/* Title */}
+                  <div>
+                    <p className="text-xs font-semibold text-gray-500 mb-0.5">{t('assignmentTitle')}</p>
+                    <p className="text-sm text-gray-800">{viewingAssignment.title}</p>
+                  </div>
+
+                  {/* Description */}
+                  {viewingAssignment.description && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 mb-0.5">{t('assignmentDescription')}</p>
+                      <p className="text-sm text-gray-800 whitespace-pre-wrap">{viewingAssignment.description}</p>
+                    </div>
+                  )}
+
+                  {/* Due date */}
+                  {viewingAssignment.dueDate && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 mb-0.5">{t('assignmentDueDate')}</p>
+                      <p className="text-sm text-gray-800">{new Date(viewingAssignment.dueDate).toLocaleDateString()}</p>
+                    </div>
                   )}
                 </div>
-              </div>
-              {isTeacher && (
-                <button
-                  onClick={() =>
-                    router.push(
-                      `/classes/${classId}/sessions/${sessionId}/assignments/${a.assignmentId}/grade`
-                    )
-                  }
-                  className="shrink-0 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 whitespace-nowrap"
-                >
-                  {t('gradeStudents')}
-                </button>
               )}
             </li>
           ))}

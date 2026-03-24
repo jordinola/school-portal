@@ -23,6 +23,8 @@ interface AssignmentItem {
   dueDate: string | null;
   courseName: string;
   score: string | null;
+  classId: number;
+  classSessionId: number | null;
 }
 
 interface CourseItem {
@@ -127,8 +129,8 @@ export function StudentDashboard() {
 
       {/* Two-column body */}
       <div className="flex gap-6">
-        {/* Left column (2/5) */}
-        <div className="w-2/5 shrink-0 space-y-6">
+        {/* Left column (3/5) */}
+        <div className="w-3/5 shrink-0 space-y-6">
           {/* Schedule */}
           <section>
             <div className="flex items-center justify-between mb-3">

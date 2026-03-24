@@ -76,6 +76,8 @@
   "addAssignment": "+ Add Assignment",
   "noAssignments": "No assignments for this session",
   "gradeStudents": "Grade students",
+  "view": "View",
+  "close": "Close",
   "assignmentType": "Type",
   "selectAssignmentType": "Select type",
   "assignmentTitle": "Title",

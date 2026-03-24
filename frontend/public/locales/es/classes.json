@@ -76,6 +76,8 @@
   "addAssignment": "+ Agregar actividad",
   "noAssignments": "Sin actividades para esta sesión",
   "gradeStudents": "Calificar estudiantes",
+  "view": "Ver",
+  "close": "Cerrar",
   "assignmentType": "Tipo",
   "selectAssignmentType": "Selecciona el tipo",
   "assignmentTitle": "Título",

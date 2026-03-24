@@ -76,6 +76,8 @@
   "addAssignment": "+ Ajouter une activité",
   "noAssignments": "Aucune activité pour cette séance",
   "gradeStudents": "Noter les élèves",
+  "view": "Voir",
+  "close": "Fermer",
   "assignmentType": "Type",
   "selectAssignmentType": "Sélectionner le type",
   "assignmentTitle": "Titre",
