@@ -1,5 +1,5 @@
 import { prisma } from '../lib/prisma';
-import { AssignmentType } from '@prisma/client';
+import { AssignmentType, EnrollmentStatus } from '@prisma/client';
 
 export async function getClassAssignments(classId: number) {
   return prisma.assignment.findMany({
@@ -80,13 +80,11 @@ export async function getAssignmentGrades(assignmentId: number) {
   const assignment = await prisma.assignment.findUnique({
     where: { assignmentId },
     select: {
-      assignmentId: true,
       title: true,
       assignmentType: true,
       dueDate: true,
       class: {
         select: {
-          classId: true,
           section: {
             select: {
               gradeLevel: {
@@ -99,7 +97,7 @@ export async function getAssignmentGrades(assignmentId: number) {
             },
           },
           enrollments: {
-            where: { status: 'Enrolled' },
+            where: { status: EnrollmentStatus.Enrolled },
             select: {
               enrollmentId: true,
               student: {
@@ -123,6 +121,10 @@ export async function getAssignmentGrades(assignmentId: number) {
   });
 
   if (!assignment) throw Object.assign(new Error('Assignment not found'), { statusCode: 404 });
+
+  if (!assignment.class?.section?.gradeLevel?.schoolLevel) {
+    throw Object.assign(new Error('Class hierarchy is incomplete for this assignment'), { statusCode: 422 });
+  }
 
   const schoolLevelType = assignment.class.section.gradeLevel.schoolLevel.type as string;
 
