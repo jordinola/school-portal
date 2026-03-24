@@ -135,9 +135,9 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
     try {
       const updates = grid.rows.flatMap((row) =>
         grid.materials.map((mat) => ({
-          classMaterialId: mat.id,
+          classMaterialId: mat.classMaterialId,
           enrollmentId: row.enrollmentId,
-          status: localStatuses[`${mat.id}:${row.enrollmentId}`] ?? 'Pending',
+          status: localStatuses[`${mat.classMaterialId}:${row.enrollmentId}`] ?? 'Pending',
         }))
       );
       await apiClient.put(`/api/classes/${classId}/class-materials/delivery`, { updates });
@@ -159,11 +159,11 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
         {materials.length > 0 && (
           <ul className="divide-y divide-border-subtle rounded-md border border-border-subtle overflow-hidden">
             {materials.map((m) => (
-              <li key={m.id} className="flex items-center justify-between px-3 py-2 gap-3">
+              <li key={m.classMaterialId} className="flex items-center justify-between px-3 py-2 gap-3">
                 <span className="text-sm text-text-primary">{m.name}</span>
                 <button
                   type="button"
-                  onClick={() => handleDelete(m.id)}
+                  onClick={() => handleDelete(m.classMaterialId)}
                   className="text-xs text-red-500 hover:underline shrink-0"
                 >
                   {t('deleteSupplyItem')}
@@ -206,7 +206,7 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
                 <tr>
                   <th className="px-3 py-2 text-left text-xs font-semibold text-text-secondary">{t('studentColumn')}</th>
                   {grid.materials.map((m) => (
-                    <th key={m.id} className="px-3 py-2 text-left text-xs font-semibold text-text-secondary">
+                    <th key={m.classMaterialId} className="px-3 py-2 text-left text-xs font-semibold text-text-secondary">
                       {m.name}
                     </th>
                   ))}
@@ -217,11 +217,11 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
                   <tr key={row.enrollmentId}>
                     <td className="px-3 py-2 text-sm text-text-primary whitespace-nowrap">{row.studentName}</td>
                     {grid.materials.map((mat) => (
-                      <td key={mat.id} className="px-3 py-2">
+                      <td key={mat.classMaterialId} className="px-3 py-2">
                         <select
-                          value={localStatuses[`${mat.id}:${row.enrollmentId}`] ?? 'Pending'}
+                          value={localStatuses[`${mat.classMaterialId}:${row.enrollmentId}`] ?? 'Pending'}
                           onChange={(e) =>
-                            handleStatusChange(mat.id, row.enrollmentId, e.target.value as MaterialDeliveryStatus)
+                            handleStatusChange(mat.classMaterialId, row.enrollmentId, e.target.value as MaterialDeliveryStatus)
                           }
                           className="rounded border border-border-subtle px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                         >

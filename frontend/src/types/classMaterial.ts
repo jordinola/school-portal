@@ -1,7 +1,7 @@
 export type MaterialDeliveryStatus = 'Pending' | 'PartiallyDelivered' | 'Delivered';
 
 export interface ClassMaterial {
-  id: number;
+  classMaterialId: number;
   classId: number;
   name: string;
   sortOrder: number;
