@@ -37,6 +37,11 @@ const router: IRouter = Router();
 // IMPORTANT: /search must come before /:id to avoid route conflicts
 router.get('/search', authenticate, studentController.search);
 
+// Self-service student endpoints (must be before /:id to avoid route conflicts)
+router.get('/me/assignments', authenticate, authorize('Student'), studentController.getMeAssignments);
+router.get('/me/schedule', authenticate, authorize('Student'), studentController.getMeSchedule);
+router.get('/me/courses', authenticate, authorize('Student'), studentController.getMeCourses);
+
 /**
  * @swagger
  * /api/students:

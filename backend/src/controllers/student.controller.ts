@@ -151,3 +151,34 @@ export async function getReportCard(
     next(error);
   }
 }
+
+export async function getMeAssignments(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const status = (req.query['status'] as string) === 'past' ? 'past' : 'pending';
+    const result = await studentService.getStudentAssignments(userId, status);
+    res.json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMeSchedule(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const result = await studentService.getStudentSchedule(userId);
+    res.json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMeCourses(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.userId;
+    const result = await studentService.getStudentCourses(userId);
+    res.json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+}
