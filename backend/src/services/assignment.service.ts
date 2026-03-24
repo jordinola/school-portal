@@ -122,13 +122,17 @@ export async function getAssignmentGrades(assignmentId: number) {
 
   if (!assignment) throw Object.assign(new Error('Assignment not found'), { statusCode: 404 });
 
-  if (!assignment.class?.section?.gradeLevel?.schoolLevel) {
+  const cls = assignment.class;
+  if (!cls) {
+    throw Object.assign(new Error('Class not found for this assignment'), { statusCode: 422 });
+  }
+  if (!cls.section?.gradeLevel?.schoolLevel) {
     throw Object.assign(new Error('Class hierarchy is incomplete for this assignment'), { statusCode: 422 });
   }
 
-  const schoolLevelType = assignment.class.section.gradeLevel.schoolLevel.type as string;
+  const schoolLevelType = cls.section.gradeLevel.schoolLevel.type as string;
 
-  const students = assignment.class.enrollments.map((enrollment) => {
+  const students = cls.enrollments.map((enrollment) => {
     const grade = enrollment.grades[0] ?? null;
     return {
       enrollmentId: enrollment.enrollmentId,
