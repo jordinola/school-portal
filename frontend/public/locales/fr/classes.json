@@ -162,5 +162,12 @@
   "deleteMaterialConfirm": "Supprimer ce matériau ?",
   "addMaterialSaving": "Téléversement...",
   "addMaterialError": "Échec de l'ajout du matériau.",
-  "deleteMaterialError": "Échec de la suppression du matériau."
+  "deleteMaterialError": "Échec de la suppression du matériau.",
+  "detailsTab": "Détails",
+  "editDetails": "Modifier les détails",
+  "updateStatus": "Mettre à jour le statut",
+  "backToSupplyList": "Retour",
+  "statusUpdateHeading": "État de remise par élève",
+  "studentStatusSaved": "Statut enregistré",
+  "studentStatusError": "Erreur lors de la sauvegarde"
 }

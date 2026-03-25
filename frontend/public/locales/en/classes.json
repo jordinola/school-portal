@@ -162,5 +162,12 @@
   "deleteMaterialConfirm": "Remove this material?",
   "addMaterialSaving": "Uploading...",
   "addMaterialError": "Failed to add material.",
-  "deleteMaterialError": "Failed to remove material."
+  "deleteMaterialError": "Failed to remove material.",
+  "detailsTab": "Details",
+  "editDetails": "Edit Details",
+  "updateStatus": "Update Status",
+  "backToSupplyList": "Back",
+  "statusUpdateHeading": "Student Delivery Status",
+  "studentStatusSaved": "Status saved",
+  "studentStatusError": "Failed to save status"
 }

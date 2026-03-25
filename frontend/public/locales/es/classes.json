@@ -162,5 +162,12 @@
   "deleteMaterialConfirm": "¿Eliminar este material?",
   "addMaterialSaving": "Subiendo...",
   "addMaterialError": "Error al agregar el material.",
-  "deleteMaterialError": "Error al eliminar el material."
+  "deleteMaterialError": "Error al eliminar el material.",
+  "detailsTab": "Detalles",
+  "editDetails": "Editar detalles",
+  "updateStatus": "Actualizar Estado",
+  "backToSupplyList": "Volver",
+  "statusUpdateHeading": "Estado de entrega por estudiante",
+  "studentStatusSaved": "Estado guardado",
+  "studentStatusError": "Error al guardar el estado"
 }
