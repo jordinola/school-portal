@@ -64,11 +64,17 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
   const [addingItem, setAddingItem] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
-  // Delivery grid state
+  // View state
+  const [view, setView] = useState<'supplyList' | 'statusUpdate'>('supplyList');
+
+  // Status update view state
   const [grid, setGrid] = useState<DeliveryGrid | null>(null);
+  const [gridLoading, setGridLoading] = useState(false);
+  const [gridError, setGridError] = useState<string | null>(null);
   const [localStatuses, setLocalStatuses] = useState<Record<string, MaterialDeliveryStatus>>({});
-  const [savingDelivery, setSavingDelivery] = useState(false);
-  const [deliveryMsg, setDeliveryMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [expandedEnrollmentId, setExpandedEnrollmentId] = useState<number | null>(null);
+  const [savingFor, setSavingFor] = useState<number | null>(null);
+  const [saveMsg, setSaveMsg] = useState<Record<number, { type: 'success' | 'error'; text: string }>>({});
 
   const loadMaterials = useCallback(() => {
     apiClient
@@ -77,27 +83,7 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
       .catch(() => setListError(t('loadMaterialsError')));
   }, [classId, t]);
 
-  const loadGrid = useCallback(() => {
-    apiClient
-      .get<{ data: DeliveryGrid }>(`/api/classes/${classId}/class-materials/delivery`)
-      .then((res) => {
-        setGrid(res.data.data);
-        // Initialize localStatuses from loaded data
-        const init: Record<string, MaterialDeliveryStatus> = {};
-        for (const row of res.data.data.rows) {
-          for (const [matId, status] of Object.entries(row.statuses)) {
-            init[`${matId}:${row.enrollmentId}`] = status as MaterialDeliveryStatus;
-          }
-        }
-        setLocalStatuses(init);
-      })
-      .catch(() => {/* grid load silently degrades */});
-  }, [classId]);
-
-  useEffect(() => {
-    loadMaterials();
-    loadGrid();
-  }, [loadMaterials, loadGrid]);
+  useEffect(() => { loadMaterials(); }, [loadMaterials]);
 
   const handleAddItem = async () => {
     if (!newItemName.trim()) return;
@@ -106,7 +92,6 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
       await apiClient.post(`/api/classes/${classId}/class-materials`, { name: newItemName.trim() });
       setNewItemName('');
       loadMaterials();
-      loadGrid();
     } catch {
       setListError(t('loadMaterialsError'));
     } finally {
@@ -118,141 +103,228 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
     try {
       await apiClient.delete(`/api/classes/${classId}/class-materials/${materialId}`);
       loadMaterials();
-      loadGrid();
     } catch {
       setListError(t('loadMaterialsError'));
     }
   };
 
-  const handleStatusChange = (materialId: number, enrollmentId: number, status: MaterialDeliveryStatus) => {
-    setLocalStatuses((prev) => ({ ...prev, [`${materialId}:${enrollmentId}`]: status }));
-  };
-
-  const handleSaveDelivery = async () => {
-    if (!grid) return;
-    setSavingDelivery(true);
-    setDeliveryMsg(null);
+  const handleOpenStatusUpdate = async () => {
+    setGridLoading(true);
+    setGridError(null);
     try {
-      const updates = grid.rows.flatMap((row) =>
-        grid.materials.map((mat) => ({
-          classMaterialId: mat.classMaterialId,
-          enrollmentId: row.enrollmentId,
-          status: localStatuses[`${mat.classMaterialId}:${row.enrollmentId}`] ?? 'Pending',
-        }))
+      const res = await apiClient.get<{ data: DeliveryGrid }>(
+        `/api/classes/${classId}/class-materials/delivery`
       );
-      await apiClient.put(`/api/classes/${classId}/class-materials/delivery`, { updates });
-      setDeliveryMsg({ type: 'success', text: t('deliverySuccess') });
+      const data = res.data.data;
+      setGrid(data);
+      const init: Record<string, MaterialDeliveryStatus> = {};
+      for (const row of data.rows) {
+        for (const [matId, status] of Object.entries(row.statuses)) {
+          init[`${matId}:${row.enrollmentId}`] = status as MaterialDeliveryStatus;
+        }
+      }
+      setLocalStatuses(init);
+      setExpandedEnrollmentId(null);
+      setSaveMsg({});
+      setView('statusUpdate');
     } catch {
-      setDeliveryMsg({ type: 'error', text: t('deliveryError') });
+      setGridError(t('loadMaterialsError'));
     } finally {
-      setSavingDelivery(false);
+      setGridLoading(false);
     }
   };
 
-  return (
-    <div className="space-y-8">
-      {/* Supply List */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-text-primary">{t('supplyList')}</h3>
-        {listError && <p className="text-xs text-red-500">{listError}</p>}
+  const handleToggleStudent = (enrollmentId: number) => {
+    setExpandedEnrollmentId((prev) => (prev === enrollmentId ? null : enrollmentId));
+  };
 
-        {materials.length > 0 && (
-          <ul className="divide-y divide-border-subtle rounded-md border border-border-subtle overflow-hidden">
-            {materials.map((m) => (
-              <li key={m.classMaterialId} className="flex items-center justify-between px-3 py-2 gap-3">
-                <span className="text-sm text-text-primary">{m.name}</span>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(m.classMaterialId)}
-                  className="text-xs text-red-500 hover:underline shrink-0"
-                >
-                  {t('deleteSupplyItem')}
-                </button>
-              </li>
-            ))}
-          </ul>
+  const handleStatusChange = (
+    materialId: number,
+    enrollmentId: number,
+    status: MaterialDeliveryStatus
+  ) => {
+    setLocalStatuses((prev) => ({ ...prev, [`${materialId}:${enrollmentId}`]: status }));
+  };
+
+  const handleSaveStudent = async (enrollmentId: number) => {
+    if (!grid) return;
+    setSavingFor(enrollmentId);
+    try {
+      const updates = grid.materials.map((mat) => ({
+        classMaterialId: mat.classMaterialId,
+        enrollmentId,
+        status: localStatuses[`${mat.classMaterialId}:${enrollmentId}`] ?? 'Pending',
+      }));
+      await apiClient.put(`/api/classes/${classId}/class-materials/delivery`, { updates });
+      setSaveMsg((prev) => ({
+        ...prev,
+        [enrollmentId]: { type: 'success', text: t('studentStatusSaved') },
+      }));
+      setExpandedEnrollmentId(null);
+    } catch {
+      setSaveMsg((prev) => ({
+        ...prev,
+        [enrollmentId]: { type: 'error', text: t('studentStatusError') },
+      }));
+    } finally {
+      setSavingFor(null);
+    }
+  };
+
+  // ── Status Update view ────────────────────────────────────────────────────
+  if (view === 'statusUpdate') {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => setView('supplyList')}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            ← {t('backToSupplyList')}
+          </button>
+          <h3 className="text-sm font-semibold text-gray-900">{t('statusUpdateHeading')}</h3>
+        </div>
+
+        {gridLoading && <p className="text-sm text-gray-400">{t('saving')}</p>}
+        {gridError && <p className="text-sm text-red-500">{gridError}</p>}
+
+        {grid && grid.rows.length === 0 && (
+          <p className="text-sm text-gray-400">{t('noEnrolledStudents')}</p>
         )}
 
-        {materials.length === 0 && <p className="text-sm text-text-muted">{t('noSupplyItems')}</p>}
+        {grid && grid.rows.length > 0 && (
+          <ul className="divide-y divide-gray-100 rounded-md border border-gray-200 overflow-hidden">
+            {grid.rows.map((row) => {
+              const isExpanded = expandedEnrollmentId === row.enrollmentId;
+              return (
+                <li key={row.enrollmentId}>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleStudent(row.enrollmentId)}
+                    className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50"
+                  >
+                    <span className="text-sm font-medium text-gray-900">{row.studentName}</span>
+                    <span className="text-xs text-gray-400">{isExpanded ? '▼' : '▶'}</span>
+                  </button>
 
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={newItemName}
-            onChange={(e) => setNewItemName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleAddItem()}
-            placeholder={t('supplyItemPlaceholder')}
-            maxLength={300}
-            className="flex-1 rounded border border-border-subtle px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
+                  {isExpanded && (
+                    <div className="px-4 pb-4 space-y-3 bg-gray-50 border-t border-gray-100">
+                      <ul className="space-y-2 pt-3">
+                        {grid.materials.map((mat) => (
+                          <li key={mat.classMaterialId} className="flex items-center justify-between gap-3">
+                            <span className="text-sm text-gray-800">{mat.name}</span>
+                            <select
+                              value={
+                                localStatuses[`${mat.classMaterialId}:${row.enrollmentId}`] ?? 'Pending'
+                              }
+                              onChange={(e) =>
+                                handleStatusChange(
+                                  mat.classMaterialId,
+                                  row.enrollmentId,
+                                  e.target.value as MaterialDeliveryStatus
+                                )
+                              }
+                              className="rounded border border-gray-300 px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            >
+                              {DELIVERY_OPTIONS.map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {t(`deliveryStatus.${opt}`)}
+                                </option>
+                              ))}
+                            </select>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveStudent(row.enrollmentId)}
+                          disabled={savingFor === row.enrollmentId}
+                          className="rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                        >
+                          {savingFor === row.enrollmentId ? t('saving') : t('save')}
+                        </button>
+                        {saveMsg[row.enrollmentId] && (
+                          <span
+                            className={`text-xs ${
+                              saveMsg[row.enrollmentId].type === 'success'
+                                ? 'text-green-600'
+                                : 'text-red-500'
+                            }`}
+                          >
+                            {saveMsg[row.enrollmentId].text}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  // ── Supply List view ──────────────────────────────────────────────────────
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-900">{t('supplyList')}</h3>
+        {materials.length > 0 && (
           <button
             type="button"
-            onClick={handleAddItem}
-            disabled={addingItem || !newItemName.trim()}
-            className="rounded bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90 disabled:opacity-50"
+            onClick={handleOpenStatusUpdate}
+            disabled={gridLoading}
+            className="rounded border border-blue-300 px-3 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50"
           >
-            {t('addSupplyItem')}
+            {gridLoading ? t('saving') : t('updateStatus')}
           </button>
-        </div>
+        )}
       </div>
 
-      {/* Delivery Tracking */}
-      {grid && grid.materials.length > 0 && grid.rows.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-text-primary">{t('deliveryTracking')}</h3>
-          <div className="overflow-x-auto rounded-md border border-border-subtle">
-            <table className="min-w-full text-sm">
-              <thead className="bg-bg-subtle">
-                <tr>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-text-secondary">{t('studentColumn')}</th>
-                  {grid.materials.map((m) => (
-                    <th key={m.classMaterialId} className="px-3 py-2 text-left text-xs font-semibold text-text-secondary">
-                      {m.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle">
-                {grid.rows.map((row) => (
-                  <tr key={row.enrollmentId}>
-                    <td className="px-3 py-2 text-sm text-text-primary whitespace-nowrap">{row.studentName}</td>
-                    {grid.materials.map((mat) => (
-                      <td key={mat.classMaterialId} className="px-3 py-2">
-                        <select
-                          value={localStatuses[`${mat.classMaterialId}:${row.enrollmentId}`] ?? 'Pending'}
-                          onChange={(e) =>
-                            handleStatusChange(mat.classMaterialId, row.enrollmentId, e.target.value as MaterialDeliveryStatus)
-                          }
-                          className="rounded border border-border-subtle px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                        >
-                          {DELIVERY_OPTIONS.map((opt) => (
-                            <option key={opt} value={opt}>{t(`deliveryStatus.${opt}`)}</option>
-                          ))}
-                        </select>
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      {listError && <p className="text-xs text-red-500">{listError}</p>}
 
-          {deliveryMsg && (
-            <p className={`text-xs ${deliveryMsg.type === 'success' ? 'text-green-600' : 'text-red-500'}`}>
-              {deliveryMsg.text}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={handleSaveDelivery}
-            disabled={savingDelivery}
-            className="rounded bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
-          >
-            {savingDelivery ? t('savingDelivery') : t('saveDelivery')}
-          </button>
-        </div>
+      {materials.length > 0 && (
+        <ul className="divide-y divide-gray-100 rounded-md border border-gray-200 overflow-hidden">
+          {materials.map((m) => (
+            <li key={m.classMaterialId} className="flex items-center justify-between px-3 py-2 gap-3">
+              <span className="text-sm text-gray-800">{m.name}</span>
+              <button
+                type="button"
+                onClick={() => handleDelete(m.classMaterialId)}
+                className="text-xs text-red-500 hover:underline shrink-0"
+              >
+                {t('deleteSupplyItem')}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
+
+      {materials.length === 0 && <p className="text-sm text-gray-400">{t('noSupplyItems')}</p>}
+
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={newItemName}
+          onChange={(e) => setNewItemName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleAddItem()}
+          placeholder={t('supplyItemPlaceholder')}
+          maxLength={300}
+          className="flex-1 rounded border border-gray-200 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <button
+          type="button"
+          onClick={handleAddItem}
+          disabled={addingItem || !newItemName.trim()}
+          className="rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          {t('addSupplyItem')}
+        </button>
+      </div>
     </div>
   );
 }
