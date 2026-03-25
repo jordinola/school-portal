@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import SessionTimeline from './SessionTimeline';
 import SessionDetail from './SessionDetail';
 import ClassMaterialsTab from './ClassMaterialsTab';
+import ClassDetailsTab from './ClassDetailsTab';
 import type { ClassSession, ClassDetail, CreateSessionForm } from '@/types/classSession';
 
 export default function ClassPage() {
@@ -17,12 +18,13 @@ export default function ClassPage() {
   const searchParams = useSearchParams();
   const { user } = useAuthStore();
   const isStudent = user?.roles?.includes('Student') ?? false;
+  const isAdmin = user?.roles?.includes('Administrator') ?? false;
   const classId = Number(params['classId']);
   const targetSessionId = searchParams.get('sessionId') ? Number(searchParams.get('sessionId')) : null;
   const targetAssignmentId = searchParams.get('assignmentId') ? Number(searchParams.get('assignmentId')) : null;
 
-  type Tab = 'sessions' | 'materials';
-  const [activeTab, setActiveTab] = useState<Tab>('sessions');
+  type Tab = 'details' | 'sessions' | 'materials';
+  const [activeTab, setActiveTab] = useState<Tab>('details');
 
   const [classDetail, setClassDetail] = useState<ClassDetail | null>(null);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
@@ -51,12 +53,17 @@ export default function ClassPage() {
     }).catch(() => { setSessionsError(true); });
   }, [classId, targetSessionId, isStudent]);
 
+  const loadClassDetail = useCallback(() => {
+    apiClient
+      .get<{ data: ClassDetail }>(`/api/classes/${classId}`)
+      .then((res) => setClassDetail(res.data.data))
+      .catch(() => setNotFound(true));
+  }, [classId]);
+
   useEffect(() => {
-    apiClient.get<{ data: ClassDetail }>(`/api/classes/${classId}`).then((res) => {
-      setClassDetail(res.data.data);
-    }).catch(() => setNotFound(true));
+    loadClassDetail();
     loadSessions();
-  }, [classId, loadSessions]);
+  }, [loadClassDetail, loadSessions]);
 
   const handleLogSession = useCallback(async () => {
     if (!newDate) return;
@@ -92,6 +99,7 @@ export default function ClassPage() {
     .join(', ') ?? '';
 
   const tabs: { key: Tab; label: string }[] = [
+    { key: 'details', label: t('detailsTab') },
     { key: 'sessions', label: t('sessions') },
     { key: 'materials', label: t('materialsTab') },
   ];
@@ -135,6 +143,18 @@ export default function ClassPage() {
           </button>
         ))}
       </div>
+
+      {/* Details tab */}
+      {activeTab === 'details' && (
+        <div role="tabpanel" className="flex-1 overflow-y-auto p-6">
+          <ClassDetailsTab
+            classId={classId}
+            classDetail={classDetail}
+            isAdmin={isAdmin}
+            onUpdated={loadClassDetail}
+          />
+        </div>
+      )}
 
       {/* Sessions tab */}
       {activeTab === 'sessions' && (
