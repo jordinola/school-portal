@@ -156,6 +156,13 @@ function TeacherMaterialsView({ classId }: { classId: number }) {
         status: localStatuses[`${mat.classMaterialId}:${enrollmentId}`] ?? 'Pending',
       }));
       await apiClient.put(`/api/classes/${classId}/class-materials/delivery`, { updates });
+      setLocalStatuses((prev) => {
+        const next = { ...prev };
+        for (const u of updates) {
+          next[`${u.classMaterialId}:${enrollmentId}`] = u.status;
+        }
+        return next;
+      });
       setSaveMsg((prev) => ({
         ...prev,
         [enrollmentId]: { type: 'success', text: t('studentStatusSaved') },

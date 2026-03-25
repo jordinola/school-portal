@@ -202,6 +202,7 @@ export default function ClassesPage() {
   const [filterSection, setFilterSection] = useState<number | ''>('');
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
 
   const [studentClasses, setStudentClasses] = useState<StudentClass[]>([]);
@@ -234,6 +235,7 @@ export default function ClassesPage() {
   const load = useCallback(() => {
     if (!selectedYearId) return;
     setLoading(true);
+    setLoadError(null);
     const params: Record<string, string> = { academicYearId: String(selectedYearId) };
     if (filterSection) params['sectionId'] = String(filterSection);
     apiClient
@@ -245,9 +247,9 @@ export default function ClassesPage() {
         }
         setClasses(data);
       })
-      .catch(() => setClasses([]))
+      .catch(() => { setClasses([]); setLoadError(t('loadError')); })
       .finally(() => setLoading(false));
-  }, [selectedYearId, filterGl, filterSection]);
+  }, [selectedYearId, filterGl, filterSection, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -328,6 +330,8 @@ export default function ClassesPage() {
           </select>
         )}
       </div>
+
+      {loadError && <p className="text-sm text-red-500">{loadError}</p>}
 
       {/* Card grid */}
       {loading ? (
