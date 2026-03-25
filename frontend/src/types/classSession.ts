@@ -63,8 +63,9 @@ export interface CreateSessionForm {
 export interface ClassDetail {
   classId: number;
   className: string;
+  maxCapacity: number | null;
   course: { courseId: number; courseName: string };
-  section: { sectionId: number; sectionName: string; gradeLevel: { levelName: string } };
+  section: { sectionId: number; sectionName: string; gradeLevel: { gradeLevelId: number; levelName: string } };
   teacher: { teacherId: number; user: { firstName: string; lastName: string } };
   academicYear: { academicYearId: number; yearName: string; startDate: string; endDate: string };
   scheduleSlots: Array<{
