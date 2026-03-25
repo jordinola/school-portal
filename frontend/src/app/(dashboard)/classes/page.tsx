@@ -207,9 +207,6 @@ export default function ClassesPage() {
   const [studentClasses, setStudentClasses] = useState<StudentClass[]>([]);
   const [studentClassesLoading, setStudentClassesLoading] = useState(false);
   const [studentClassesError, setStudentClassesError] = useState<string | null>(null);
-  const [editTarget, setEditTarget] = useState<ClassRecord | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<ClassRecord | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Load academic years on mount; default to current
   useEffect(() => {
@@ -265,22 +262,6 @@ export default function ClassesPage() {
       .finally(() => setStudentClassesLoading(false));
   }, [isStudent, t]);
 
-  const handleDelete = useCallback(async (cls: ClassRecord) => {
-    setDeleteError(null);
-    try {
-      await apiClient.delete(`/api/classes/${cls.classId}`);
-      setDeleteTarget(null);
-      load();
-    } catch (err: unknown) {
-      const e = err as { response?: { status?: number } };
-      if (e.response?.status === 422) {
-        setDeleteError(t('deleteBlocked'));
-      } else {
-        setDeleteError(t('deleteError'));
-      }
-    }
-  }, [load, t]);
-
   if (isStudent) {
     return (
       <StudentClassCards
@@ -298,7 +279,7 @@ export default function ClassesPage() {
         <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
         {isAdmin && (
           <button
-            onClick={() => { setEditTarget(null); setShowModal(true); }}
+            onClick={() => setShowModal(true)}
             className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             + {t('addClass')}
@@ -348,94 +329,49 @@ export default function ClassesPage() {
         )}
       </div>
 
-      {/* Table */}
+      {/* Card grid */}
       {loading ? (
         <div className="py-8 text-center text-gray-400 text-sm">Loading…</div>
       ) : classes.length === 0 ? (
         <div className="py-8 text-center text-gray-400 text-sm">{t('noClasses')}</div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">
-              <tr>
-                <th className="px-4 py-3">{t('course')}</th>
-                <th className="px-4 py-3">{t('teacher')}</th>
-                <th className="px-4 py-3">{t('gradeLevel')}</th>
-                <th className="px-4 py-3">{t('section')}</th>
-                <th className="px-4 py-3">{t('className')}</th>
-                <th className="px-4 py-3">{t('enrolled')}</th>
-                <th className="px-4 py-3" />
-                {isAdmin && <th className="px-4 py-3" />}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {classes.map((cls) => (
-                <tr key={cls.classId} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium">{cls.course.courseName}</td>
-                  <td className="px-4 py-3 text-gray-600">
-                    {cls.teacher.user.firstName} {cls.teacher.user.lastName}
-                  </td>
-                  <td className="px-4 py-3 text-gray-600">{cls.section.gradeLevel.levelName}</td>
-                  <td className="px-4 py-3 text-gray-600">{cls.section.sectionName}</td>
-                  <td className="px-4 py-3 text-gray-600">{cls.className}</td>
-                  <td className="px-4 py-3 text-gray-600">
-                    {cls.currentEnrollment}
-                    {cls.maxCapacity ? ` / ${cls.maxCapacity}` : ''}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/classes/${cls.classId}`}
-                      className="text-blue-600 hover:underline text-xs font-medium"
-                    >
-                      {t('viewSessions')}
-                    </Link>
-                  </td>
-                  {isAdmin && (
-                    <td className="px-4 py-3">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => { setEditTarget(cls); setShowModal(true); }}
-                          className="text-blue-600 hover:underline text-xs"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => { setDeleteTarget(cls); setDeleteError(null); }}
-                          disabled={cls._count.enrollments > 0}
-                          title={cls._count.enrollments > 0 ? t('deleteBlocked') : undefined}
-                          className="text-red-600 hover:underline text-xs disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Delete confirmation */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl space-y-4">
-            <p className="text-sm text-gray-700">{t('deleteConfirm')}</p>
-            <p className="text-sm font-medium">{deleteTarget.className}</p>
-            {deleteError && <p className="text-sm text-red-600">{deleteError}</p>}
-            <div className="flex justify-end gap-3">
-              <button onClick={() => setDeleteTarget(null)} className="text-sm text-gray-600 hover:underline">
-                {t('cancel')}
-              </button>
-              <button
-                onClick={() => handleDelete(deleteTarget)}
-                className="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-              >
-                {t('deleteClass')}
-              </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {classes.map((cls) => (
+            <div key={cls.classId} className="rounded-xl border border-gray-200 bg-white overflow-hidden shadow-sm">
+              {/* Indigo header */}
+              <div className="bg-indigo-700 text-white px-4 py-3">
+                <p className="font-bold text-sm leading-snug">{cls.className}</p>
+                <p className="text-xs opacity-75 mt-0.5">
+                  {cls.section.gradeLevel.levelName} — {cls.section.sectionName}
+                </p>
+              </div>
+              {/* Body */}
+              <div className="px-4 py-3 space-y-1.5 text-xs text-gray-600">
+                <p>
+                  <span className="font-medium text-gray-700">{t('teacher')}:</span>{' '}
+                  {cls.teacher.user.firstName} {cls.teacher.user.lastName}
+                </p>
+                <p>
+                  <span className="font-medium text-gray-700">{t('academicYear')}:</span>{' '}
+                  {cls.academicYear.yearName}
+                </p>
+                <div className="pt-1">
+                  <span className="inline-block bg-violet-100 text-violet-700 rounded-full px-2.5 py-0.5 text-xs font-medium">
+                    {cls.currentEnrollment} {t('enrolled')}
+                  </span>
+                </div>
+              </div>
+              {/* Footer */}
+              <div className="px-4 py-3 border-t border-gray-100 flex justify-end">
+                <Link
+                  href={`/classes/${cls.classId}`}
+                  className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                >
+                  {t('view')} →
+                </Link>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       )}
 
@@ -443,9 +379,9 @@ export default function ClassesPage() {
       {showModal && selectedYearId && (
         <ClassModal
           academicYearId={selectedYearId}
-          editTarget={editTarget}
-          onSuccess={() => { setShowModal(false); setEditTarget(null); load(); }}
-          onClose={() => { setShowModal(false); setEditTarget(null); }}
+          editTarget={null}
+          onSuccess={() => { setShowModal(false); load(); }}
+          onClose={() => setShowModal(false)}
         />
       )}
     </div>
