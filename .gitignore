@@ -10,3 +10,6 @@ node_modules
 # Keep the example file tracked
 !.env.example
 .superpowers/
+
+# Local file uploads (dev only)
+materials/

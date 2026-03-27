@@ -78,6 +78,11 @@ app.use('/api', periodGradeRouter);
 app.use('/api', uploadRouter);
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
+// Serve locally-uploaded materials (dev only — cloud provider serves directly in prod)
+if (!process.env['STORAGE_PROVIDER']) {
+  app.use('/files/materials', express.static(path.join(process.cwd(), 'materials')));
+}
+
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);

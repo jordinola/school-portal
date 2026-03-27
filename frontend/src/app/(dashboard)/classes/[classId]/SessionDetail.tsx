@@ -135,6 +135,12 @@ export default function SessionDetail({ classId, session, onSaved, initialAssign
             materials={detail.materials}
             classId={classId}
             sessionId={session.classSessionId}
+            onMaterialsChanged={() =>
+              apiClient
+                .get<{ data: ClassSessionDetail }>(`/api/classes/${classId}/sessions/${session.classSessionId}`)
+                .then((res) => setDetail(res.data.data))
+                .catch(() => {/* re-fetch failed silently */})
+            }
           />
         </>
       )}
