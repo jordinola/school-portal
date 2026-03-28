@@ -12,6 +12,7 @@ import { StudentCourseCards } from '@/components/dashboard/student/StudentCourse
 import { StudentCurrentAssignments } from '@/components/dashboard/student/StudentCurrentAssignments';
 import { StudentPastAssignments } from '@/components/dashboard/student/StudentPastAssignments';
 import { AnnouncementsPlaceholder } from '@/components/dashboard/student/AnnouncementsPlaceholder';
+import { AttendanceChart } from '@/components/dashboard/student/AttendanceChart';
 import { useAuthStore } from '@/store/authStore';
 import type { StudentDashboard as StudentDashboardData } from '@/types/analytics';
 import type { ScheduleSlot } from '@/types/scheduleSlot';
@@ -184,6 +185,14 @@ export function StudentDashboard() {
               <StudentPastAssignments assignments={pastAssignments} />
             </section>
           )}
+
+          {/* Attendance chart */}
+          <AttendanceChart
+            present={attendanceSummary.present}
+            absent={attendanceSummary.absent}
+            late={attendanceSummary.late}
+            attendanceRate={attendanceSummary.attendanceRate}
+          />
 
           {/* Announcements */}
           <section>
