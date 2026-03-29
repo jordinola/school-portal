@@ -94,7 +94,7 @@
   <div class="icon">🏫</div>
   <div>
     <h1>School Portal — Database Diagram</h1>
-    <p>37 tables · PostgreSQL · Generated from <code>backend/prisma/schema.prisma</code></p>
+    <p>41 tables · PostgreSQL · Generated from <code>backend/prisma/schema.prisma</code></p>
   </div>
 </header>
 
@@ -102,8 +102,8 @@
   <button class="active" onclick="show('user-auth', this)">User &amp; Auth<span class="badge">3</span></button>
   <button onclick="show('people', this)">People<span class="badge">7</span></button>
   <button onclick="show('academic', this)">Academic Structure<span class="badge">12</span></button>
-  <button onclick="show('learning', this)">Classes &amp; Learning<span class="badge">7</span></button>
-  <button onclick="show('materials', this)">Materials<span class="badge">6</span></button>
+  <button onclick="show('learning', this)">Classes &amp; Learning<span class="badge">9</span></button>
+  <button onclick="show('materials', this)">Materials<span class="badge">8</span></button>
   <button onclick="show('communication', this)">Communication<span class="badge">4</span></button>
 </nav>
 
@@ -128,7 +128,10 @@ erDiagram
         string   phone_number
         date     date_of_birth
         enum     gender
+        string   address
         string   city
+        string   state
+        string   postal_code
         string   country
         string   nationality
         string   profile_picture_url
@@ -173,23 +176,24 @@ erDiagram
         enum   status
     }
     students {
-        int    student_id     PK
-        int    user_id        FK
-        string student_number UK
+        int    student_id                    PK
+        int    user_id                       FK
+        string student_number               UK
         date   enrollment_date
         date   graduation_date
         string blood_group
         string emergency_contact_name
         string emergency_contact_phone
+        string emergency_contact_relationship
         string medical_conditions
         string allergies
         enum   status
-        int    created_by     FK
+        int    created_by                    FK
     }
     teachers {
-        int     teacher_id       PK
-        int     user_id          FK
-        string  employee_number  UK
+        int     teacher_id          PK
+        int     user_id             FK
+        string  employee_number     UK
         date    hire_date
         string  specialization
         string  qualification
@@ -197,8 +201,8 @@ erDiagram
         decimal salary
         enum    employment_type
         enum    status
-        int     school_level_id  FK
-        int     department_id    FK
+        int     school_level_id     FK
+        int     department_id       FK
     }
     parents {
         int    parent_id  PK
@@ -215,27 +219,28 @@ erDiagram
         boolean is_primary_contact
     }
     emergency_contacts {
-        int     contact_id   PK
-        int     student_id   FK
-        string  full_name
-        string  relationship
-        string  phone
-        string  email
-        boolean is_primary
+        int      contact_id   PK
+        int      student_id   FK
+        string   full_name
+        string   relationship
+        string   phone
+        string   email
+        string   address
+        boolean  is_primary
         datetime created_at
     }
     student_health {
-        int    health_id               PK
-        int    student_id              FK
-        string blood_type
-        string allergies
-        string medical_conditions
-        string medications
-        string doctor_name
-        string doctor_phone
-        string insurance_provider
-        string insurance_policy_number
-        string activity_restrictions
+        int      health_id               PK
+        int      student_id              FK
+        string   blood_type
+        string   allergies
+        string   medical_conditions
+        json     medications
+        string   doctor_name
+        string   doctor_phone
+        string   insurance_provider
+        string   insurance_policy_number
+        string   activity_restrictions
         datetime updated_at
     }
 
@@ -262,10 +267,14 @@ erDiagram
     <pre class="mermaid" id="diag-academic">
 erDiagram
     school_levels {
-        int    school_level_id PK
-        enum   type            UK
+        int    school_level_id    PK
+        enum   type               UK
         string name
         string description
+        string recess_start_time
+        string recess_end_time
+        string recess2_start_time
+        string recess2_end_time
     }
     grade_levels {
         int    grade_level_id  PK
@@ -297,31 +306,31 @@ erDiagram
         decimal budget
     }
     department_school_levels {
-        int id             PK
-        int department_id  FK
+        int id              PK
+        int department_id   FK
         int school_level_id FK
     }
     courses {
-        int     course_id    PK
-        string  course_code  UK
-        string  course_name
-        string  description
-        int     credits
-        boolean is_mandatory
-        enum    status
-        int     department_id FK
+        int      course_id    PK
+        string   course_code  UK
+        string   course_name
+        string   description
+        int      credits
+        boolean  is_mandatory
+        enum     status
+        int      department_id FK
         datetime created_at
         datetime updated_at
     }
     course_school_levels {
-        int id             PK
-        int course_id      FK
+        int id              PK
+        int course_id       FK
         int school_level_id FK
     }
     course_grade_levels {
-        int id               PK
-        int course_id        FK
-        int grade_level_id   FK
+        int id             PK
+        int course_id      FK
+        int grade_level_id FK
     }
     sections {
         int      section_id       PK
@@ -348,22 +357,22 @@ erDiagram
         datetime updated_at
     }
 
-    school_levels  ||--o{ grade_levels                : "has"
-    school_levels  ||--o{ department_school_levels     : "in"
-    school_levels  ||--o{ course_school_levels         : "in"
-    school_levels  ||--o{ teachers                    : "belongs to"
-    departments    ||--o{ department_school_levels     : "has"
-    departments    ||--o{ courses                     : "owns"
-    departments    ||--o{ teachers                    : "has"
-    courses        ||--o{ course_school_levels         : "has"
-    courses        ||--o{ course_grade_levels          : "assigned to"
-    grade_levels   ||--o{ sections                    : "has"
-    grade_levels   ||--o{ course_grade_levels          : "used in"
-    academic_years ||--o{ terms                       : "has"
-    academic_years ||--o{ sections                    : "has"
-    academic_years ||--o{ student_grade_level_history  : "tracks"
-    teachers       ||--o{ sections                    : "tutors"
-    sections       ||--o{ student_grade_level_history  : "recorded in"
+    school_levels  ||--o{ grade_levels                 : "has"
+    school_levels  ||--o{ department_school_levels      : "in"
+    school_levels  ||--o{ course_school_levels          : "in"
+    school_levels  ||--o{ teachers                     : "belongs to"
+    departments    ||--o{ department_school_levels      : "has"
+    departments    ||--o{ courses                      : "owns"
+    departments    ||--o{ teachers                     : "has"
+    courses        ||--o{ course_school_levels          : "has"
+    courses        ||--o{ course_grade_levels           : "assigned to"
+    grade_levels   ||--o{ sections                     : "has"
+    grade_levels   ||--o{ course_grade_levels           : "used in"
+    academic_years ||--o{ terms                        : "has"
+    academic_years ||--o{ sections                     : "has"
+    academic_years ||--o{ student_grade_level_history   : "tracks"
+    teachers       ||--o{ sections                     : "tutors"
+    sections       ||--o{ student_grade_level_history   : "recorded in"
     </pre>
   </div>
 </div>
@@ -374,41 +383,58 @@ erDiagram
 <div id="learning" class="section">
   <div class="section-header">
     <h2>Classes &amp; Learning</h2>
-    <p>Classes, enrollments, assignments, grades, period grades, attendance, and student submissions</p>
+    <p>Classes, schedule slots, sessions, enrollments, assignments, grades, period grades, attendance, and student submissions</p>
   </div>
   <div class="diagram-card">
     <pre class="mermaid" id="diag-learning">
 erDiagram
     classes {
-        int    class_id           PK
-        int    course_id          FK
-        int    term_id            FK
-        int    teacher_id         FK
-        string class_name
-        string room_number
-        string schedule_days
-        string start_time
-        string end_time
-        int    max_capacity
-        int    current_enrollment
-        int    section_id         FK
+        int     class_id           PK
+        int     academic_year_id   FK
+        int     course_id          FK
+        int     teacher_id         FK
+        int     section_id         FK
+        string  class_name
+        int     max_capacity
+        int     current_enrollment
+    }
+    schedule_slots {
+        int      schedule_slot_id PK
+        int      class_id         FK
+        enum     day_of_week
+        string   start_time
+        string   end_time
+        string   room_number
+        datetime created_at
+        datetime updated_at
+    }
+    class_sessions {
+        int      class_session_id  PK
+        int      schedule_slot_id  FK
+        date     date
+        string   topic
+        string   notes
+        int      created_by        FK
+        datetime created_at
+        datetime updated_at
     }
     enrollments {
-        int     enrollment_id    PK
-        int     student_id       FK
-        int     class_id         FK
+        int     enrollment_id   PK
+        int     student_id      FK
+        int     class_id        FK
         date    enrollment_date
         enum    status
         string  final_grade
         decimal final_percentage
     }
     assignments {
-        int     assignment_id     PK
-        int     class_id          FK
-        string  title
-        enum    assignment_type
-        decimal total_points
-        decimal weight_percentage
+        int      assignment_id     PK
+        int      class_id          FK
+        int      class_session_id  FK
+        string   title
+        enum     assignment_type
+        decimal  total_points
+        decimal  weight_percentage
         datetime due_date
         datetime assigned_date
     }
@@ -416,20 +442,20 @@ erDiagram
         int      grade_id        PK
         int      enrollment_id   FK
         int      assignment_id   FK
-        decimal  points_earned
+        string   score
         datetime submission_date
         datetime graded_date
         string   feedback
         int      graded_by       FK
     }
     period_grades {
-        int     period_grade_id PK
-        int     enrollment_id   FK
-        int     term_id         FK
-        decimal numeric_grade
-        string  letter_grade
-        string  notes
-        int     graded_by       FK
+        int      period_grade_id PK
+        int      enrollment_id   FK
+        int      term_id         FK
+        decimal  numeric_grade
+        string   letter_grade
+        string   notes
+        int      graded_by       FK
         datetime created_at
         datetime updated_at
     }
@@ -444,27 +470,30 @@ erDiagram
         datetime marked_at
     }
     student_submissions {
-        int     submission_id    PK
-        int     enrollment_id    FK
-        int     assignment_id    FK
-        string  submission_url
-        string  file_type
-        decimal file_size_mb
-        enum    storage_provider
+        int      submission_id    PK
+        int      enrollment_id    FK
+        int      assignment_id    FK
+        string   submission_url
+        string   file_type
+        decimal  file_size_mb
+        enum     storage_provider
         datetime submitted_date
-        boolean is_late
-        int     version
-        enum    submission_status
+        boolean  is_late
+        int      version
+        enum     submission_status
     }
 
-    classes     ||--o{ enrollments         : "has"
-    classes     ||--o{ assignments         : "has"
-    enrollments ||--o{ grades              : "has"
-    enrollments ||--o{ period_grades       : "has"
-    enrollments ||--o{ attendance          : "tracks"
-    enrollments ||--o{ student_submissions : "has"
-    assignments ||--o{ grades              : "assessed by"
-    assignments ||--o{ student_submissions : "receives"
+    classes          ||--o{ schedule_slots      : "has"
+    classes          ||--o{ enrollments         : "has"
+    classes          ||--o{ assignments         : "has"
+    schedule_slots   ||--o{ class_sessions      : "generates"
+    class_sessions   ||--o{ assignments         : "linked to"
+    enrollments      ||--o{ grades              : "has"
+    enrollments      ||--o{ period_grades       : "has"
+    enrollments      ||--o{ attendance          : "tracks"
+    enrollments      ||--o{ student_submissions : "has"
+    assignments      ||--o{ grades              : "assessed by"
+    assignments      ||--o{ student_submissions : "receives"
     </pre>
   </div>
 </div>
@@ -475,24 +504,42 @@ erDiagram
 <div id="materials" class="section">
   <div class="section-header">
     <h2>Materials</h2>
-    <p>Course materials, assignment attachments, resource categories, permissions, and access logs</p>
+    <p>Course materials, class material lists, delivery tracking, assignment attachments, resource categories, permissions, and access logs</p>
   </div>
   <div class="diagram-card">
     <pre class="mermaid" id="diag-materials">
 erDiagram
     course_materials {
-        int     material_id      PK
-        int     class_id         FK
-        string  title
-        string  description
-        enum    material_type
-        string  file_url
-        decimal file_size_mb
-        enum    storage_provider
-        string  thumbnail_url
+        int      material_id      PK
+        int      class_id         FK
+        int      class_session_id FK
+        string   title
+        string   description
+        enum     material_type
+        string   file_url
+        string   external_url
+        string   notes
+        decimal  file_size_mb
+        enum     storage_provider
+        string   thumbnail_url
         datetime upload_date
-        int     uploaded_by      FK
-        enum    status
+        int      uploaded_by      FK
+        enum     status
+    }
+    class_materials {
+        int      class_material_id PK
+        int      class_id          FK
+        string   name
+        int      sort_order
+        datetime created_at
+    }
+    student_material_deliveries {
+        int      student_material_delivery_id PK
+        int      class_material_id            FK
+        int      enrollment_id                FK
+        enum     status
+        datetime updated_at
+        int      updated_by                   FK
     }
     assignment_materials {
         int      assignment_material_id PK
@@ -535,11 +582,13 @@ erDiagram
         string   user_agent
     }
 
-    course_materials    ||--o{ assignment_materials : "linked via"
-    course_materials    ||--o{ material_categories  : "tagged with"
-    course_materials    ||--o{ material_permissions : "governed by"
-    course_materials    ||--o{ material_access_log  : "logged in"
-    resource_categories ||--o{ material_categories  : "categorises"
+    course_materials    ||--o{ assignment_materials            : "linked via"
+    course_materials    ||--o{ material_categories             : "tagged with"
+    course_materials    ||--o{ material_permissions            : "governed by"
+    course_materials    ||--o{ material_access_log             : "logged in"
+    class_materials     ||--o{ student_material_deliveries     : "tracked via"
+    resource_categories ||--o{ material_categories             : "categorises"
+    resource_categories ||--o{ resource_categories             : "parent of"
     </pre>
   </div>
 </div>
@@ -611,6 +660,7 @@ erDiagram
     users ||--o{ messages      : "sends"
     users ||--o{ notifications : "receives"
     users ||--o{ events        : "creates"
+    messages ||--o{ messages   : "replies to"
     </pre>
   </div>
 </div>
