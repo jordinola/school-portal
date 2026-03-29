@@ -24,7 +24,7 @@ export default function ClassPage() {
   const targetAssignmentId = searchParams.get('assignmentId') ? Number(searchParams.get('assignmentId')) : null;
 
   type Tab = 'details' | 'sessions' | 'materials';
-  const [activeTab, setActiveTab] = useState<Tab>('details');
+  const [activeTab, setActiveTab] = useState<Tab>(targetSessionId ? 'sessions' : 'details');
 
   const [classDetail, setClassDetail] = useState<ClassDetail | null>(null);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
