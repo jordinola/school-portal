@@ -144,10 +144,10 @@ erDiagram
     Course ||--o{ CourseSchoolLevel : scoped_to
     Course ||--o{ CourseGradeLevel : taught_at
 
-    Class ||--o{ ScheduleSlot : scheduled_via
-    Class ||--o{ ClassSession : runs
-    Class ||--o{ Enrollment : has
-    Class ||--o{ ClassMaterial : contains
+    SchoolClass ||--o{ ScheduleSlot : scheduled_via
+    SchoolClass ||--o{ ClassSession : runs
+    SchoolClass ||--o{ Enrollment : has
+    SchoolClass ||--o{ ClassMaterial : contains
 
     ClassSession ||--o{ Assignment : has
     Assignment ||--o{ AssignmentMaterial : includes
