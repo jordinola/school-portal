@@ -286,15 +286,15 @@ pnpm prisma:generate
 
 **5. Start backend**
 ```bash
-# From /backend
-pnpm dev
+# From the repo root
+pnpm dev:backend
 # API available at http://localhost:4000
 ```
 
 **6. Start frontend** (in a separate terminal)
 ```bash
-# From /frontend
-pnpm dev
+# From the repo root
+pnpm dev:frontend
 # App available at http://localhost:3000
 ```
 
