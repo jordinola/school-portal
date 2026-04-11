@@ -1,5 +1,8 @@
+import request from 'supertest';
+import { app } from '../app';
 import { prisma } from '../lib/prisma';
 import * as gradeLevelService from '../services/gradeLevel.service';
+import * as jwtUtils from '../utils/jwt';
 
 describe('GradeLevel Service', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -132,16 +135,35 @@ describe('GradeLevel Service', () => {
     });
   });
 
-  describe('assignCourse (via cglService)', () => {
-    it('should call cglService.assign with courseId and gradeLevelId', async () => {
-      const mock = { id: 1, courseId: 3, gradeLevelId: 2 };
-      (prisma.gradeLevel.findUnique as jest.Mock).mockResolvedValue({ schoolLevelId: 1 });
-      (prisma.courseSchoolLevel.findFirst as jest.Mock).mockResolvedValue({ id: 1 });
-      (prisma.courseGradeLevel.create as jest.Mock).mockResolvedValue(mock);
+});
 
-      const cglService = await import('../services/courseGradeLevel.service');
-      const result = await cglService.assign(3, 2);
-      expect(result).toEqual(mock);
-    });
+describe('POST /api/grade-levels/:id/courses', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('should return 201 when course is successfully assigned', async () => {
+    jest.spyOn(jwtUtils, 'verifyToken').mockReturnValue({ userId: 1, roles: ['Administrator'] });
+    (prisma.gradeLevel.findUnique as jest.Mock).mockResolvedValue({ schoolLevelId: 1 });
+    (prisma.courseSchoolLevel.findFirst as jest.Mock).mockResolvedValue({ id: 1 });
+    (prisma.courseGradeLevel.create as jest.Mock).mockResolvedValue({ id: 1, courseId: 3, gradeLevelId: 2 });
+
+    const res = await request(app)
+      .post('/api/grade-levels/2/courses')
+      .set('Authorization', 'Bearer test-token')
+      .send({ courseId: 3 });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data).toMatchObject({ courseId: 3, gradeLevelId: 2 });
+  });
+
+  it('should return 400 when courseId is missing', async () => {
+    jest.spyOn(jwtUtils, 'verifyToken').mockReturnValue({ userId: 1, roles: ['Administrator'] });
+
+    const res = await request(app)
+      .post('/api/grade-levels/2/courses')
+      .set('Authorization', 'Bearer test-token')
+      .send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('courseId is required');
   });
 });
