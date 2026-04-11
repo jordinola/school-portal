@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import apiClient from '@/lib/axios';
+import AssignCourseModal from './AssignCourseModal';
 
 interface CourseSummary {
   courseId: number;
@@ -13,37 +13,54 @@ interface CourseSummary {
   department?: { departmentId: number; departmentName: string } | null;
 }
 
-interface Props { gradeLevelId: number }
+interface Props {
+  gradeLevelId: number;
+  schoolLevelId: number;
+  isAdmin: boolean;
+}
 
-export default function GradeLevelCoursesSection({ gradeLevelId }: Props) {
+export default function GradeLevelCoursesSection({ gradeLevelId, schoolLevelId, isAdmin }: Props) {
   const [courses, setCourses] = useState<CourseSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showAssign, setShowAssign] = useState(false);
 
-  useEffect(() => {
+  const load = () => {
+    setIsLoading(true);
+    setError(null);
     apiClient.get<{ data: CourseSummary[] }>(`/api/grade-levels/${gradeLevelId}/courses`)
       .then((res) => setCourses(res.data.data))
       .catch(() => setError('Failed to load courses.'))
       .finally(() => setIsLoading(false));
-  }, [gradeLevelId]);
+  };
+
+  useEffect(() => { load(); }, [gradeLevelId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const assignedCourseIds = courses.map((c) => c.courseId);
 
   return (
     <div className="rounded-xl border border-border-subtle bg-bg-surface shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
         <div>
           <h2 className="text-base font-semibold text-text-primary">Courses</h2>
-          <p className="text-xs text-text-muted mt-0.5">
-            Assigned to this grade level. Manage from{' '}
-            <Link href={`/courses?gradeLevelId=${gradeLevelId}`} className="text-primary-text hover:underline">
-              Courses
-            </Link>.
-          </p>
+          <p className="text-xs text-text-muted mt-0.5">Courses assigned to this grade level.</p>
         </div>
-        {!isLoading && !error && (
-          <span className="rounded border border-border-subtle px-2 py-0.5 text-xs text-text-muted">
-            {courses.length} course{courses.length !== 1 ? 's' : ''}
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {!isLoading && !error && (
+            <span className="rounded border border-border-subtle px-2 py-0.5 text-xs text-text-muted">
+              {courses.length} course{courses.length !== 1 ? 's' : ''}
+            </span>
+          )}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowAssign(true)}
+              className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-hover transition-colors"
+            >
+              + Assign Course
+            </button>
+          )}
+        </div>
       </div>
 
       {isLoading ? (
@@ -73,6 +90,16 @@ export default function GradeLevelCoursesSection({ gradeLevelId }: Props) {
             );
           })}
         </div>
+      )}
+
+      {showAssign && (
+        <AssignCourseModal
+          gradeLevelId={gradeLevelId}
+          schoolLevelId={schoolLevelId}
+          assignedCourseIds={assignedCourseIds}
+          onSuccess={() => { setShowAssign(false); load(); }}
+          onClose={() => setShowAssign(false)}
+        />
       )}
     </div>
   );
