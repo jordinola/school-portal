@@ -166,4 +166,18 @@ describe('POST /api/grade-levels/:id/courses', () => {
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('courseId is required');
   });
+
+  it('should return 400 when courseId is 0 or negative', async () => {
+    const mockUser = { userId: 1, username: 'admin', roles: [{ role: { name: 'Administrator' } }] };
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser);
+    jest.spyOn(jwtUtils, 'verifyToken').mockReturnValue({ userId: 1, roles: ['Administrator'] });
+
+    const res = await request(app)
+      .post('/api/grade-levels/2/courses')
+      .set('Authorization', 'Bearer test-token')
+      .send({ courseId: 0 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('courseId is required');
+  });
 });
