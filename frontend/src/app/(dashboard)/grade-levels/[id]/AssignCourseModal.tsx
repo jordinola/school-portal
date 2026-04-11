@@ -34,7 +34,7 @@ export default function AssignCourseModal({ gradeLevelId, schoolLevelId, assigne
       })
       .catch(() => setError('Failed to load courses.'))
       .finally(() => setIsLoading(false));
-  }, [schoolLevelId, assignedCourseIds]);
+  }, [schoolLevelId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Group by department name
   const grouped = courses.reduce((acc, c) => {
