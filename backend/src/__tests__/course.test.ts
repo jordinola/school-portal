@@ -76,4 +76,40 @@ describe('Course Service', () => {
       ).rejects.toMatchObject({ statusCode: 422 });
     });
   });
+
+  describe('findById', () => {
+    it('should return null when course not found', async () => {
+      (prisma.course.findUnique as jest.Mock).mockResolvedValue(null);
+      const result = await courseService.findById(99);
+      expect(result).toBeNull();
+    });
+
+    it('should flatten gradeLevels so each entry is a GradeLevelSummary', async () => {
+      const schoolLevel = { schoolLevelId: 1, name: 'Secondary', type: 'Secondary' };
+      const gradeLevel = { gradeLevelId: 2, levelName: 'Grade 7', levelNumber: 1, schoolLevel };
+      (prisma.course.findUnique as jest.Mock).mockResolvedValue({
+        courseId: 1,
+        courseCode: 'MTH-001',
+        courseName: 'Math 1',
+        description: null,
+        credits: 3,
+        departmentId: null,
+        isMandatory: false,
+        status: 'Active',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        schoolLevels: [],
+        department: null,
+        _count: { classes: 0 },
+        gradeLevels: [{ courseId: 1, gradeLevelId: 2, gradeLevel }],
+      });
+
+      const result = await courseService.findById(1);
+
+      expect(result).not.toBeNull();
+      expect(result!.gradeLevels).toHaveLength(1);
+      expect(result!.gradeLevels![0]).toEqual(gradeLevel);
+      expect((result!.gradeLevels![0] as typeof gradeLevel).schoolLevel.name).toBe('Secondary');
+    });
+  });
 });

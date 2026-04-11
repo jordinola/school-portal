@@ -105,7 +105,11 @@ export async function findById(id: number) {
     },
   });
   if (!course) return null;
-  return flattenCourse(course);
+  const flattened = flattenCourse(course);
+  return {
+    ...flattened,
+    gradeLevels: flattened.gradeLevels.map((g: { gradeLevel: unknown }) => g.gradeLevel),
+  };
 }
 
 export async function create(data: CreateCourseInput) {
