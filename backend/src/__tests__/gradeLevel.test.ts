@@ -131,4 +131,17 @@ describe('GradeLevel Service', () => {
       );
     });
   });
+
+  describe('assignCourse (via cglService)', () => {
+    it('should call cglService.assign with courseId and gradeLevelId', async () => {
+      const mock = { id: 1, courseId: 3, gradeLevelId: 2 };
+      (prisma.gradeLevel.findUnique as jest.Mock).mockResolvedValue({ schoolLevelId: 1 });
+      (prisma.courseSchoolLevel.findFirst as jest.Mock).mockResolvedValue({ id: 1 });
+      (prisma.courseGradeLevel.create as jest.Mock).mockResolvedValue(mock);
+
+      const cglService = await import('../services/courseGradeLevel.service');
+      const result = await cglService.assign(3, 2);
+      expect(result).toEqual(mock);
+    });
+  });
 });
