@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import apiClient from '@/lib/axios';
 import AssignCourseModal from './AssignCourseModal';
 
@@ -25,16 +25,16 @@ export default function GradeLevelCoursesSection({ gradeLevelId, schoolLevelId, 
   const [error, setError] = useState<string | null>(null);
   const [showAssign, setShowAssign] = useState(false);
 
-  const load = () => {
+  const load = useCallback(() => {
     setIsLoading(true);
     setError(null);
     apiClient.get<{ data: CourseSummary[] }>(`/api/grade-levels/${gradeLevelId}/courses`)
       .then((res) => setCourses(res.data.data))
       .catch(() => setError('Failed to load courses.'))
       .finally(() => setIsLoading(false));
-  };
+  }, [gradeLevelId]);
 
-  useEffect(() => { load(); }, [gradeLevelId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   const assignedCourseIds = courses.map((c) => c.courseId);
 

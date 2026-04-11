@@ -20,7 +20,7 @@ interface Props {
 }
 
 export default function AssignCourseModal({ gradeLevelId, schoolLevelId, assignedCourseIds, onSuccess, onClose }: Props) {
-  const [courses, setCourses] = useState<CourseOption[]>([]);
+  const [allCourses, setAllCourses] = useState<CourseOption[]>([]);
   const [selectedId, setSelectedId] = useState<number | ''>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,13 +28,12 @@ export default function AssignCourseModal({ gradeLevelId, schoolLevelId, assigne
 
   useEffect(() => {
     apiClient.get<{ data: CourseOption[] }>('/api/courses', { params: { schoolLevelId } })
-      .then((res) => {
-        const available = res.data.data.filter((c) => !assignedCourseIds.includes(c.courseId));
-        setCourses(available);
-      })
+      .then((res) => setAllCourses(res.data.data))
       .catch(() => setError('Failed to load courses.'))
       .finally(() => setIsLoading(false));
-  }, [schoolLevelId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [schoolLevelId]);
+
+  const courses = allCourses.filter((c) => !assignedCourseIds.includes(c.courseId));
 
   // Group by department name
   const grouped = courses.reduce((acc, c) => {
