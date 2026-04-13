@@ -88,6 +88,10 @@ export async function findAll(filters?: CourseFilters) {
   return rows.map(flattenCourse);
 }
 
+type GradeLevelJoinRow = {
+  gradeLevel: { gradeLevelId: number; levelName: string; levelNumber: number; schoolLevel: FlatSchoolLevel };
+};
+
 export async function findById(id: number) {
   const course = await prisma.course.findUnique({
     where: { courseId: id },
@@ -105,7 +109,11 @@ export async function findById(id: number) {
     },
   });
   if (!course) return null;
-  return flattenCourse(course);
+  const flattened = flattenCourse(course);
+  return {
+    ...flattened,
+    gradeLevels: flattened.gradeLevels.map((g: GradeLevelJoinRow) => g.gradeLevel),
+  };
 }
 
 export async function create(data: CreateCourseInput) {

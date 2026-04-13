@@ -72,6 +72,19 @@ export async function getCourses(req: Request, res: Response, next: NextFunction
   }
 }
 
+export async function assignCourse(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const gradeLevelId = parseInt(req.params['id'] as string, 10);
+    if (isNaN(gradeLevelId)) { res.status(400).json({ error: 'Invalid grade level id' }); return; }
+    const { courseId } = req.body as { courseId?: number };
+    if (!courseId || !Number.isInteger(courseId) || courseId <= 0) { res.status(400).json({ error: 'courseId is required' }); return; }
+    const data = await cglService.assign(courseId, gradeLevelId);
+    res.status(201).json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getEligibleStudents(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = parseInt(req.params['id'] as string, 10);

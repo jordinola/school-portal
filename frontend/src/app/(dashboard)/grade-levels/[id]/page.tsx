@@ -201,7 +201,11 @@ export default function GradeLevelDetailPage() {
       )}
 
       {/* Courses */}
-      <GradeLevelCoursesSection gradeLevelId={gradeLevelId} />
+      <GradeLevelCoursesSection
+        gradeLevelId={gradeLevelId}
+        schoolLevelId={gradeLevel.schoolLevel.schoolLevelId}
+        isAdmin={isAdmin}
+      />
 
       {/* Section form modal */}
       {showSectionForm && selectedYearId && !isReadOnly && (
